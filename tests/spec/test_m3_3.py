@@ -124,13 +124,11 @@ def test_sc_t7_small_groups(sc, n: int) -> None:
     ]
     table = sc.group_table(rows, "sector")
     assert len(table) == 1
-    numbers = [v for v in table[0].values() if isinstance(v, (int, float)) and v == v]
-    assert n in numbers
-    assert 7 in numbers
-    if n == 29:
-        assert len(numbers) == 2, f"a statistic is shown: {table[0]}"
-    else:
-        assert len(numbers) > 2, f"no statistic is shown: {table[0]}"
+    numbers = {v for v in table[0].values() if isinstance(v, (int, float)) and v == v}
+    assert {n, 7} <= numbers
+    # Every other number is a statistic; counts are n (rows, intervals) and 7 (companies).
+    statistics = numbers - {n, 7}
+    assert bool(statistics) == (n >= 30), table[0]
 
 
 def test_iv_t1_nineteen_residuals(sc) -> None:
