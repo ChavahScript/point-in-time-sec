@@ -2,7 +2,7 @@
 
 SEC financial statements exactly as they were known on any date, and what goes wrong when you ignore that.
 
-Status on 2026-12-01: specification, test list and plan only. No code, no data and no results exist yet. Every [X] below is a value that has not been measured.
+Status on 2026-12-01: the store, the tests, the leak table and the first back-test exist. Nothing has been locked yet: the early lock is planned for 2026-12-12. An [X] is a value that has not been measured.
 
 ## What it is
 
@@ -21,13 +21,15 @@ Example. Microsoft's fourth quarter of fiscal 2017 can be derived as year minus 
 ## What it does not claim
 
 - It does not say what the market knew. Press releases usually come before the 10-Q. The store says what had been reported in 10-K and 10-Q filings.
-- It does not prove that nothing leaks. Tests on [X] random dates found [X] later facts. Tests find errors; they do not prove there are none.
+- It does not prove that nothing leaks. Tests on 1,000 random dates found 0 later facts. Tests find errors; they do not prove there are none.
 - A second SEC feed is compared with the first. It comes from the same filings, so it is not independent.
-- Not every fourth quarter exists. A year can be restated while its nine months never are, and a division can be sold in the fourth quarter. Then the filings hold no fourth quarter on one basis, and the store refuses the value: [X]% of derived fourth quarters. [docs/SPEC.md](docs/SPEC.md) sections 10.2 and 10.5 show both cases.
+- Not every fourth quarter exists. A year can be restated while its nine months never are, and a division can be sold in the fourth quarter. Then the filings hold no fourth quarter on one basis, and the store refuses the value (the share is in the table below). [docs/SPEC.md](docs/SPEC.md) sections 10.2 and 10.5 show both cases.
+- SEC's files have holes. `2016q3.zip` holds 7 of 480 10-K and 10-Q filings of companies of the store that were accepted from 2016-08-29 to 2016-09-27. The numbers appear later as comparatives, so they are late, and the cohort of 2016-09-30 misses almost all companies concerned. [docs/what-does-not-tie.md](docs/what-does-not-tie.md) has the causes of every mismatch class.
+- 11.9% to 14.5% of the filings of each year from 2019 on, and 27.3% to 29.6% in 2011 to 2017, have no revenue item, because the filer uses a tag outside the list (goods-only tags, utilities, shell companies; `reports/tags.csv`).
 - Days, not minutes. A filing accepted after 17:30 New York time counts from the next business day. A filing that began before 17:30 and was accepted after it is dated one day late.
 - No prices, no returns, no trading strategy.
 - The first lock (2026-12-10) is an extra origin. It is not one of the back-test origins and is reported on its own line. The second one (2027-01-10) is like them. Both look at mostly the same quarter.
-- One live quarter is one draw. The back-test over [X] quarters is the evidence about accuracy. The locked release only shows that the live forecasts came first.
+- One live quarter is one draw. The back-test over 36 quarterly origins is the evidence about accuracy. The locked release only shows that the live forecasts came first.
 - 80% intervals are measured for coverage. Nothing is guaranteed.
 - Nothing here is investment advice, and no share price is used.
 
@@ -53,8 +55,6 @@ The known-at rule in one line: the filing's acceptance time in New York, made co
 
 ## Quick start
 
-None of the `asfiled` and `pytest` commands works yet; they come with step 2.1 of the [plan](docs/PLAN.md). Cloning, the PostgreSQL commands and nothing else work today.
-
 Requirements on macOS: `brew install postgresql@16 uv`. Free disk: 1 GB for the tests, 20 GB for the full history.
 
 ```
@@ -66,7 +66,7 @@ PGBIN=/opt/homebrew/opt/postgresql@16/bin; PGHOME="$HOME/.local/share/as-filed";
 "$PGBIN/createdb" -h /tmp -p 5433 -U asfiled asfiled_test
 ```
 
-Without any SEC access (step 2.1 on), on the committed toy fixtures:
+Without any SEC access, on the committed fixtures:
 
 ```
 uv sync --locked
@@ -75,7 +75,7 @@ uv run asfiled db migrate --test
 CI=true uv run pytest -q
 ```
 
-With SEC data (step 2.1 on): `cp .env.example .env`, put your own name and contact into `SEC_USER_AGENT`, then:
+With SEC data: `cp .env.example .env`, put your own name and contact into `SEC_USER_AGENT`, then:
 
 ```
 uv run --env-file .env asfiled fetch days
@@ -85,7 +85,9 @@ uv run asfiled load fsds 2009q2
 
 The first load should print 19 of 22 filings and 405 of 3,999 numbers kept. [docs/SPEC.md](docs/SPEC.md) section 15 lists every count. `CI=true` leaves out tests of steps that are not finished and tests that need files you do not have.
 
-Ask a question (step 2.3 on, after that load):
+The complete history is 63 zips (5.66 GB transferred, one at a time, two requests a second at most) and 2.8 GB of database: `uv run --env-file .env asfiled fetch fsds --range 2011q1:2026q3 --load --delete`.
+
+Ask a question (after the load of 2009q2):
 
 ```
 "$PGBIN/psql" -h /tmp -p 5433 -U asfiled -d asfiled -c \
@@ -96,40 +98,60 @@ Adobe's 10-Q for May 2009 was accepted at 21:17 on 2009-06-25. On that date the 
 
 ## Results
 
-Nothing is measured yet. Every value will come from the command in its row or above its table. Definitions: [docs/MEASUREMENT.md](docs/MEASUREMENT.md).
+The tables are made from `reports/` by `uv run python scripts/results.py --write`; a test compares them. `reports/runs.csv` names the command, the commit and the time of every file. All tables, also by sector, size and year: [docs/RESULTS.md](docs/RESULTS.md). Definitions: [docs/MEASUREMENT.md](docs/MEASUREMENT.md).
 
+<!-- table store -->
 | Result | Value | Command |
 |---|---|---|
-| Companies, filings, numbers loaded | [X], [X], [X] million | `asfiled db status` |
-| Random dates tested, later facts found | [X], [X] | `pytest -m full_store` |
-| SQL answers compared with the oracle, mismatches | [X], [X] | `pytest -m full_store` |
-| Golden values transcribed from filing documents, matched at the first run, after correction | 60, [X], [X] | `pytest -m golden` |
-| Values compared with a second SEC feed, exact matches | [X], [X]% | `asfiled check feed2` |
-| Balance sheets that tie | [X]% | `asfiled check identity` |
-| Derived fourth quarters refused, by code | [X]% | `asfiled check quarters` |
-| Filings checked for time zone, agreed | 50, [X] | `asfiled check tz` |
-| Planted mistakes tried, caught | 11, [X] | `reports/mutants.csv` |
+| Companies, filings, numbers in the store | 9,944, 272,595, 8,382,731 | `asfiled db status` |
+| Random dates tested, answers read, later facts found | 1,000, 3,950,823, 0 | `pytest -m full_store -k fs_t1` |
+| SQL compared with the Python oracle: `as_of` answers, quarters, trailing sums; mismatches | 348,097, 289,078, 5,453; 0 | `pytest -m full_store -k "fs_t2 or fs_t6"` |
+| Fourth quarters recomputed as year minus nine months, misses | 316,647, 0 | `pytest -m full_store -k fs_t3` |
+| Golden answers from the filing documents, equal at the first run (store; oracle) | 60 of 60 (4 of them: no value expected); 60 | `pytest -m golden`, `scripts/golden_report.py` |
+| Values compared with a second SEC feed, exact matches | 2,000, 2,000 | `asfiled check feed2` |
+| Balance sheets that tie exactly | 99.85% of 543,784 | `asfiled check identity` |
+| Three quarters add up to the nine months (four income items) | [X] of 0 | `asfiled check quarters` |
+| Derived fourth quarters refused, by code | `basis_unknown` [X]; `missing_ytd` [X] | `asfiled check quarters` |
+| Derived fourth quarters against a printed one (2012 to 2020) | [X] | `asfiled check quarters` |
+| Filings checked for time zone, agreed | 50, 50 | `asfiled check tz` |
+| Planted mistakes tried, caught | 11, 11 | `scripts/mutation.py` |
+<!-- end -->
 
-`asfiled leak --d0 2012-01-31 --d1 2026-09-30`:
+The store holds 64 quarterly files and the API filings of 2026-10-01 to 2026-12-01. The golden answers were transcribed from the filing documents in a pass that did not see the store's answers. The second feed comes from the same XBRL filings; at its first run one of the 2,000 values differed, because a rule of this project was wrong (SPEC AP-3, LOG).
 
-| Shortcut | Answers that differ | Facts dated early | Median days early |
-|---|---|---|---|
-| period end | [X]% | [X]% | [X] |
-| period end + 45 or 90 days | [X]% | [X]% | [X] |
-| latest value | [X]% | [X]% | [X] |
-| period end and latest value | [X]% | [X]% | [X] |
+`asfiled leak --d0 2012-01-31 --d1 2026-09-30`, 740 companies, twelve items, 177 month ends, quarterly files only:
 
-`asfiled backtest --data-through 2026-12-10`:
+<!-- table leak -->
+| Shortcut | Answers that differ | Period too early | Period too late | Same period, other value | Facts dated early | Median days early |
+|---|---|---|---|---|---|---|
+| period end | 60.9% | 60.9% | 0.0% | 0.0% | 100.0% | 38 |
+| period end + 45 or 90 days | 11.6% | 0.6% | 11.0% | 0.0% | 2.4% | 6 |
+| latest value | 8.9% | 0.0% | 0.0% | 8.9% | 9.2% | 365 |
+| period end and latest value | 64.0% | 60.9% | 0.0% | 3.0% | 100.0% | 38 |
+<!-- end -->
 
-| Back-test 2018-2026, [X] company-quarters | MASE | Relative error (median) | Wins against last year | 80% interval coverage |
+`asfiled backtest --data-through 2026-12-01`, first run, made after [docs/rules/PREREG.md](docs/rules/PREREG.md) was committed; a second run gave the same bytes:
+
+<!-- table backtest -->
+| Back-test 2018 to 2026, 9,920 company-quarters | MASE | Relative error (median) | Wins against last year | 80% interval coverage |
 |---|---|---|---|---|
-| same quarter last year | [X] | [X]% | | [X]% |
-| same quarter times latest growth | [X] | [X]% | [X]% | [X]% |
-| Foster AR(1) on seasonal differences | [X] | [X]% | [X]% | [X]% |
-| ridge (primary, chosen in advance) | [X] | [X]% | [X]% | [X]% |
-| gradient-boosted trees | [X] | [X]% | [X]% | [X]% |
+| same quarter last year | 1.296 | 11.3% |  | 77.8% |
+| same quarter times latest growth | 0.863 | 5.6% | 68.0% | 79.1% |
+| Foster AR(1) on seasonal differences | 0.879 | 6.3% | 67.7% | 79.3% |
+| ridge (primary, chosen in advance) | 0.803 | 5.9% | 71.0% | 79.7% |
+| gradient-boosted trees | 0.785 | 5.4% | 71.9% | 79.3% |
+<!-- end -->
 
-Difference ridge against last year, 95% interval from a bootstrap over quarters and companies: [X] to [X].
+<!-- table difference -->
+| Scaled error of last_year minus that of the model (above 0: model better) | Point | 95% interval, two-way | 95% interval, blocks of 4 |
+|---|---|---|---|
+| ridge | 0.493 | 0.435 to 0.553 | 0.407 to 0.586 |
+| trees | 0.511 | 0.451 to 0.574 | 0.425 to 0.607 |
+| foster | 0.418 | 0.352 to 0.485 | 0.319 to 0.526 |
+| growth | 0.434 | 0.368 to 0.499 | 0.345 to 0.528 |
+<!-- end -->
+
+MASE is the mean of the absolute error divided by the company's average seasonal change, so 1.0 is the in-sample error of the one-line rule. The primary model and the baseline were fixed before any data was loaded; nothing was tuned after the tables were read. The trees are ahead of ridge (0.785 against 0.803), and the one-line growth rule alone has 0.434 of ridge's 0.493 gain over last year. The 80% intervals of ridge covered 64.3% of the rows of 2020 and 93.0% of those of 2022 ([docs/RESULTS.md](docs/RESULTS.md) section 3). The run with data through 2026-12-10 follows before the early lock; it may only add outcomes (WF-8).
 
 `asfiled score --release lock-2026-12` and `--release lock-2027-01`:
 
@@ -143,8 +165,6 @@ Difference ridge against last year, 95% interval from a bootstrap over quarters 
 
 ## Repository map
 
-Only the documents exist today.
-
 | Path | Contents |
 |---|---|
 | `sql/core/` | as-of rules, fiscal quarters, trailing twelve months, leak table |
@@ -153,8 +173,9 @@ Only the documents exist today.
 | `src/asfiled/` (rest) | downloader, loader, API loader, checks, harness, lock and score, reports, command line |
 | `tests/spec/`, `tests/core/`, `tests/e2e/`, `tests/full/` | specification, property, end-to-end and full-store tests |
 | `tests/fixtures/`, `tests/golden/` | toy fixtures; values transcribed from filing documents |
+| `scripts/` | mutation drill, golden table, result tables, comparison of two back-tests |
 | `reference/`, `manifest/` | items, closed days, list of loaded files with checksums |
-| `reports/`, `release/`, `tableau/` | tables produced by commands |
+| `reports/`, `tableau/` | tables produced by commands; `release/` comes with the first lock |
 | `docs/` | see below |
 
 | Document | Contents |
@@ -162,6 +183,10 @@ Only the documents exist today.
 | [docs/SPEC.md](docs/SPEC.md) | rules, interfaces, worked examples |
 | [docs/TESTING.md](docs/TESTING.md) | every test with its expected value, mutation drill, golden file |
 | [docs/MEASUREMENT.md](docs/MEASUREMENT.md) | what is measured, how, and how results are worded |
+| [docs/RESULTS.md](docs/RESULTS.md) | every result table, made from `reports/` |
+| [docs/what-does-not-tie.md](docs/what-does-not-tie.md) | every class of mismatch with its cause, count and one filing |
+| [docs/rules/PREREG.md](docs/rules/PREREG.md) | rules of the back-test and of both locks, committed before the first run |
+| [docs/LOCK-CHECKLIST.md](docs/LOCK-CHECKLIST.md) | commands of the early lock, 2026-12-11 to 13 |
 | [docs/DATA.md](docs/DATA.md) | sources, terms, sizes, open checks |
 | [docs/PLAN.md](docs/PLAN.md) | milestones, stop lines, what is not done |
 | [docs/AGENT-WORKFLOW.md](docs/AGENT-WORKFLOW.md) | Engineering workflow |
@@ -170,10 +195,10 @@ Only the documents exist today.
 ## Data and licence
 
 - Source: US Securities and Exchange Commission, EDGAR. SEC states that information on its site is public and may be copied and distributed without permission, and asks to be cited (<https://www.sec.gov/about/privacy-information>). No SEC seal or logo is used.
-- SEC asks automated users to send a name and contact in the User-Agent and to stay at or below 10 requests a second. The code is specified to send at most 2 a second and to refuse to run without a contact, which you put in `.env`.
+- SEC asks automated users to send a name and contact in the User-Agent and to stay at or below 10 requests a second. The code sends at most 2 a second and refuses to run without a contact, which you put in `.env`.
 - The network commands are the only ones that need that contact. Everything else runs on committed fixtures.
-- Raw SEC files stay out of the repository. `manifest/fsds.csv` will list each file with its SHA-256.
-- The test fixture will be a small extract of one 2009 file, with company addresses and phone numbers removed.
+- Raw SEC files stay out of the repository. `manifest/fsds.csv` lists each file with its SHA-256.
+- The test fixtures hold one 2009 file with company addresses and phone numbers removed, and the rows of the twelve items of 19 companies for the golden tests.
 - Discount-rate inputs of the later workbook come from the US Treasury and from Aswath Damodaran's public data pages, cited in the cells. Their files are not copied here.
 - Code licence: MIT, see [LICENSE](LICENSE).
 
