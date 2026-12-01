@@ -596,6 +596,8 @@ def run_cohort(args: argparse.Namespace, config: Config) -> int:
         counts = conn.execute(
             "select cohort_date, outcome, companies from report.cohort_count order by 1, 2"
         ).fetchall()
-    write_csv(REPORTS / "cohort_counts.csv", ("cohort_date", "outcome", "companies"), counts)
+    commit = git_commit()
+    header = ("cohort_date", "outcome", "companies", "commit")
+    write_csv(REPORTS / "cohort_counts.csv", header, [(*row, commit) for row in counts])
     print(f"{time.monotonic() - started:.0f} seconds")
     return 0

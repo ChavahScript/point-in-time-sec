@@ -20,7 +20,7 @@ import psycopg
 from asfiled import api, days, db
 from asfiled.config import EXIT_CHECK, EXIT_OK, ROOT, Config, UsageError
 from asfiled.http import Client
-from asfiled.report_basic import print_table, read_csv, write_csv
+from asfiled.report_basic import git_commit, print_table, read_csv, write_csv
 
 REPORTS = ROOT / "reports"
 COHORT = REPORTS / "cohort_2026-09-30.csv"
@@ -46,8 +46,9 @@ def share(part: int, whole: int) -> str:
 
 
 def report(name: str, header: Sequence[str], rows: Sequence[Sequence[Any]]) -> None:
-    """Write one table of reports/ and say so."""
-    write_csv(REPORTS / f"{name}.csv", header, rows)
+    """Write one table of reports/ with the commit of the code, and say so."""
+    commit = git_commit()
+    write_csv(REPORTS / f"{name}.csv", (*header, "commit"), [(*row, commit) for row in rows])
     print(f"reports/{name}.csv: {len(rows)} rows")
 
 
@@ -231,7 +232,7 @@ def cohort_order() -> list[int]:
     return sorted((int(row["cik"]) for row in rows), key=lambda c: digest(COHORT_SALT, f"{c:010d}"))
 
 
-Value = tuple[str, str, str, dt.date, int, Decimal]
+Value = tuple[str, str, str, dt.date, int, Decimal | None]
 """(item, adsh, tag, ddate, qtrs, value)."""
 
 
@@ -254,25 +255,34 @@ def draw_values(values: Iterable[Value], n: int) -> list[Value]:
     return drawn[:n]
 
 
-def compare_value(value: Value, facts: Sequence[Mapping[str, Any]]) -> tuple[str, Decimal | None]:
-    """Equal, or the first cause that can be named. `facts` are the USD facts of the tag."""
+def compare_value(
+    value: Value, facts: Sequence[Mapping[str, Any]]
+) -> tuple[str, Decimal | None, str]:
+    """The class of TESTING CK-T5, the number of the feed, and a detail of the class.
+
+    `facts` are the USD facts of the tag. equal: same accession, tag, rounded period and value.
+    value: another value for that period. period: the same value in another period of the filing.
+    only_fsds: the feed has no such fact. only_api: the number to compare is missing (None).
+    """
     _, adsh, _, ddate, qtrs, stored = value
     mine = [fact for fact in facts if fact["accn"] == adsh]
-    if not mine:
-        return "no_fact_of_this_filing", None
     found = []
     for fact in mine:
         end = dt.date.fromisoformat(fact["end"])
         start = dt.date.fromisoformat(fact["start"]) if fact.get("start") else None
         if (api.round_ddate(end)[0], api.round_qtrs(start, end)) == (ddate, qtrs):
             found.append(Decimal(fact["val"]))
+    if stored is None:
+        return ("only_api", found[0], "") if found else ("equal", None, "missing in both")
     if stored in found:
-        return "equal", stored
+        return "equal", stored, ""
     if found:
-        return "other_value", found[0]
+        return "value", found[0], ""
     if any(Decimal(fact["val"]) == stored for fact in mine):
-        return "same_value_other_period", None
-    return "no_fact_of_this_period", None
+        return "period", stored, "the filing has this value for another period"
+    if mine:
+        return "only_fsds", None, "the filing has this tag for other periods and values"
+    return "only_fsds", None, "no fact of this filing and tag"
 
 
 def usd_facts(companyfacts: Mapping[str, Any], tag: str) -> list[Mapping[str, Any]]:
@@ -300,13 +310,13 @@ def run_feed2(args: argparse.Namespace, config: Config) -> int:
             for value in draw_values(
                 [(i, a, t, d, q, v) for i, a, t, d, q, v in values], per_company
             ):
-                cause, other = compare_value(value, usd_facts(companyfacts, value[2]))
+                cause, other, detail = compare_value(value, usd_facts(companyfacts, value[2]))
                 item, adsh, tag, ddate, qtrs, stored = value
-                table.append((cik, adsh, item, tag, ddate, qtrs, stored, other, cause))
+                table.append((cik, adsh, item, tag, ddate, qtrs, stored, other, cause, detail))
     table.sort(key=lambda row: row[:6])
-    columns = ("cik", "adsh", "item", "tag", "ddate", "qtrs", "stored", "feed", "result")
+    columns = ("cik", "adsh", "item", "tag", "ddate", "qtrs", "stored", "feed", "result", "detail")
     report("feed2", columns, table)
-    counted = Counter(row[-1] for row in table)
+    counted = Counter(row[-2] for row in table)
     summary = [(name, count, share(count, len(table))) for name, count in sorted(counted.items())]
     print_table(("result", "values", "percent"), summary)
     report("feed2_summary", ("result", "values", "percent"), summary)

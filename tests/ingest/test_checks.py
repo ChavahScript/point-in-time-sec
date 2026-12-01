@@ -70,10 +70,12 @@ def test_causes_of_differences() -> None:
         return checks.compare_value(stored, list(facts))[0]
 
     assert cause(fact(5, "2020-03-28")) == "equal"
-    assert cause(fact(6, "2020-03-28")) == "other_value"
-    assert cause(fact(5, "2020-06-30")) == "same_value_other_period"
-    assert cause(fact(7, "2020-06-30")) == "no_fact_of_this_period"
-    assert cause(fact(5, "2020-03-28", "B")) == "no_fact_of_this_filing"
+    assert cause(fact(6, "2020-03-28")) == "value"
+    assert cause(fact(5, "2020-06-30")) == "period"
+    assert cause(fact(7, "2020-06-30")) == "only_fsds"
+    assert cause(fact(5, "2020-03-28", "B")) == "only_fsds"
+    absent = (*stored[:5], None)
+    assert checks.compare_value(absent, [fact(5, "2020-03-28")])[:2] == ("only_api", Decimal(5))
 
 
 @pytest.mark.m2_7
