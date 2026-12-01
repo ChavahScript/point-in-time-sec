@@ -9,6 +9,8 @@ from types import ModuleType
 import pytest
 from spec_support import ROOT
 
+pytestmark = pytest.mark.m2_10
+
 
 @pytest.fixture(scope="module")
 def results() -> ModuleType:
