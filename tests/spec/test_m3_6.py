@@ -341,7 +341,8 @@ def test_pn_t6_early_lock_sets() -> None:
     from asfiled import panel, walk
 
     grid = panel.grid_origins(D("2014-10-10"), D("2027-01-10"))
-    rows = invented_rows([*grid, EARLY], 2, wait=61)
+    # The labels of the extra origin are known before 2027-01-10, so only WF-7 keeps them out.
+    rows = [*invented_rows(grid, 2, wait=61), *invented_rows([EARLY], 2, wait=10)]
     assert panel.cohort_in_force(EARLY) == D("2026-09-30")
     train = walk.training_rows(rows, EARLY, walk.Settings())
     assert max(row.origin for row in train) == D("2026-10-10")
