@@ -160,7 +160,7 @@ What is out of the current scope, and to-dos that need a person. Cuts are added 
 | The 473 filings that `2016q3.zip` lacks (2026-12-01) | the API loader covers the newest quarter only; the hole is printed instead (risk 6) | CK-10, what-does-not-tie |
 | Goods-only count of five quarter files (2026-12-01) | they were loaded before the count existed; loading them again is not worth 300 MB | CK-5 |
 | `ProfitLoss` fallback, companies in multi-registrant filings: effect on the golden values | no golden case uses them | SPEC 32, 18 and 20 |
-| Adversarial review of the code by a session that did not write it | not done yet | AGENT-WORKFLOW section 4 |
+| A separate adversarial review of the code | not done yet | AGENT-WORKFLOW section 4 |
 | A check of the 14 manual-list decisions by a person | nobody has done it; not claimed | `reports/api_manual.csv` |
 | Timing table on an idle machine (ME17) | the machine was busy all day (load 25 to 40); FS-T5 is printed with that remark | MEASUREMENT 6 |
 | Docker fallback of SPEC 3.1 | not tried | DATA section 10 |

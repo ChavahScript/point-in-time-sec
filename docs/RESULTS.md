@@ -21,7 +21,7 @@ All tables between `table` marks are made from the files of `reports/` by `uv ru
 | Planted mistakes tried, caught | 11, 11 | `scripts/mutation.py` |
 <!-- end -->
 
-The golden answers were transcribed from the filing documents by two sessions that did not see the store's values; how far they are independent of each other is in [AGENT-WORKFLOW.md](AGENT-WORKFLOW.md) section 3. Four answers were named as doubtful before the first comparison (`reports/golden.csv`, column `doubtful`). The second feed is not independent: both feeds come from the same XBRL filings.
+The golden answers were transcribed from the filing documents in passes that did not see the store's values; the limits of that are in [AGENT-WORKFLOW.md](AGENT-WORKFLOW.md) section 3.4. Four answers were named as doubtful before the first comparison (`reports/golden.csv`, column `doubtful`). The second feed is not independent: both feeds come from the same XBRL filings.
 
 Cost of the known-at rule (`asfiled report lag`):
 

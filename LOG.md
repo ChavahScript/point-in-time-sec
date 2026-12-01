@@ -74,3 +74,29 @@ Also log, as they happen: a changed default (SPEC section 32), a CHECK that was 
 - Ran: `uv run python scripts/mutation.py --write` at 0cb1b7e, 11 of 11 caught, 578 s; 10 by every test that TESTING 6 named. BS-T5 cannot fail for MU8: in its simulation the quarter shock dominates
 - Changed: BS-T8 is new (the companies carry the spread, so one fixed draw of companies gives too narrow an interval); TESTING 6 names it for MU8 instead of BS-T5, which stays as a test
 - Found: HT-T1 failed under load (30) during MU3 and stood first in the table. The gap was measured at the server, where a delayed start shortens it; it is now measured on the client's side, without the tolerance of 10 ms. A client with a gap of 0.45 s fails
+
+## 2026-12-01 golden comparison
+
+- Joined: g01 to g12 and g13 to g20 into one `golden_20.csv`, byte for byte (4b5a896). The rows of the 19 companies are in `tests/fixtures/golden_rows` (`asfiled export oracle`, 1,070 filings, 39,716 numbers)
+- Ran once: `uv run pytest -q -m golden`, 41 passed, 60 of 60 answers equal (56 numbers, 4 `expect_none`), in the SQL and in the oracle (`reports/golden_first_run.txt`). No transcription error, no store error
+- Limits: the two halves are not independent of each other. The second pass had read the documents of g13 to g20 before the work was split and printed the committed rows of g13 to g20 to copy their format; it knew counts, keys and links of the store, no stored value
+- Doubtful, named before the comparison: g06 net income and total assets, g07 revenue, g08 total assets (`reports/golden.csv`, column `doubtful`)
+- Read: `expect_none` for one item alone means that the store has no value for that item (TESTING 7 does not say it)
+
+## 2026-12-01 checks on the full store
+
+- `check counts`: 2016q3 at 82.7% and 2024q1 at 88.3% of the year before. 2016q3 is a hole of the source: `check index --first 2016-08-15 --last 2016-10-07` finds 473 of 480 filings of 21 open days missing (2016-08-29 to 2016-09-27). 2024q1 is the calendar: 205 10-Ks were filed on Monday 2024-04-01, the last day for smaller filers
+- `check days`: no filing accepted on a closed day. 26 open days have no filing in the store: 18 in the hole of 2016, 6 in 2011 (few filers sent XBRL then), 2020-11-27, 2021-06-18 and 2022-07-05
+- `check tz`: 50 of 50, so default 1 of SPEC 32 is settled. `check identity`: 542,971 of 543,784 pairs equal, 270 off by at most one dollar, 543 more (classes in `reports/identity_summary.csv`)
+- `check feed2`: 1,999 of 2,000 at the first run, 2,000 after AP-3 was corrected
+- `api load`: 258 filings at once, 14 on the manual list, decided from the face of their statements; `check index --first 2026-10-01 --last 2026-11-30 --cohort 2026-09-30`: 272 filings of cohort companies in the daily index, all stored
+- `leak`: 740 companies, 26.6 s. The table was computed again by a throwaway plain-Python program from SPEC 13: all 36 numbers equal (526 s)
+- FS-T1 to FS-T7: 0 later facts in 3,950,823 answers; SQL against oracle 348,097 answers, 289,078 quarters, 5,453 trailing sums, 0 mismatches; 316,647 fourth quarters, 0 misses; 46 training sets clean; 300 panel rows computed again from the oracle on truncated filings, 0 differences
+- Open: the six open days of 2011 and the three of 2020 to 2022 were not looked up in the daily index
+
+## 2026-12-01 first back-test on real data
+
+- Ran: `OMP_NUM_THREADS=1 uv run asfiled backtest --data-through 2026-12-01` at 69ce7c9, 249 s; again at d4ac06f, 186 s; `shasum -a 256 -c` over the 11 tables: 11 OK
+- Result: 9,920 company-quarters of 618 companies at 36 origins. MASE last_year 1.296, growth 0.863, foster 0.879, ridge 0.803, trees 0.785. Ridge against last_year 0.493 (two-way 0.435 to 0.553, blocks of four 0.407 to 0.586). Coverage 77.8 to 79.7%, but 64.3% in 2020 and 93.0% in 2022 (ridge)
+- Read: the trees are ahead of the primary model; most of the gain over last_year is already in the growth rule; ridge chose the smallest alpha and the trees the largest setting of the grid at the newest origin, so the grids end where the choice is. Nothing is changed after this: no model, grid, sample or metric (PREREG)
+- Rehearsal: `panel build --rehearse 2026-11-30` and `lock --info-date 2026-11-30 --dry-run` (235 s): 288 companies, 12 excluded, 257 targets not ended, 11,310 calibration forecasts equal to the back-test, SHA256SUMS OK (`reports/lock-rehearsal-2026-11-30.json`). `score` ran on it in a scratch folder: 0 outcomes yet, as it must be. Nothing was published
