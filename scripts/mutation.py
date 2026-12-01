@@ -5,8 +5,8 @@
     uv run python scripts/mutation.py --write         also write reports/mutants.csv
 
 The drill works on the commit that is HEAD when it starts, not on the working tree, and changes
-neither. Every mutant gets its own copy of the sources and tests in a temporary folder and its own database
-`<test database>_mutation_test` on the test server; both are removed at the end.
+neither. Every mutant gets its own copy of the sources and tests in a temporary folder and its own
+database `<test database>_mutation_test` on the test server; both are removed at the end.
 
 How a mistake is planted. A mutant is described by what it does, not by a line number, so that the
 drill survives an edit of the code. For the SQL mutants the script tries small edits of one file

@@ -55,7 +55,7 @@ def write_results() -> Iterator[None]:
     import psycopg
 
     from asfiled.config import load_config
-    from asfiled.report_basic import git_commit, write_csv
+    from asfiled.report_basic import git_commit, read_csv, write_csv
 
     with psycopg.connect(load_config().dsn) as conn:
         conn.read_only = True
@@ -70,4 +70,7 @@ def write_results() -> Iterator[None]:
     ]
     header = ("test", "name", "value", "seed", "filings", "numbers", "versions", "commit")
     path = Path(__file__).resolve().parents[2] / "reports" / "full_store.csv"
-    write_csv(path, header, rows)
+    # Lines of tests that did not run this time stay, with their own counts and commit.
+    ran = {row[0] for row in rows}
+    kept = [tuple(old[name] for name in header) for old in read_csv(path) if old["test"] not in ran]
+    write_csv(path, header, sorted(kept + rows, key=lambda row: row[0]))
