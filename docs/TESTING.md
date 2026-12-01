@@ -458,8 +458,9 @@ In full-store runs the oracle reads rows exported from `raw`, so it no longer ch
 | FS-T4 | P11 on every training set the harness builds | 46 sets (8 burn-in, 36 scored, 2 live) |
 | FS-T5 | `as_of` and `quarters` timing for 300 companies | 5 dates; print p50 and max |
 | FS-T6 | as FS-T2, companies that were ever in a cohort | 150 dates, 5 companies each |
+| FS-T7 | features, scale, last quarter and label of panel rows, computed again from the oracle that gets only the filings known at the origin | 300 random rows of the grid panel |
 
-Output goes to `reports/full_store.csv` with seed, commit and database counts. FS-T4 runs in M3.6 and again after M3.7 (the sets of 2026-10-10, 2026-12-10 and 2027-01-10 need the newest quarter), the others in M2.10.
+Output goes to `reports/full_store.csv` with seed, commit and database counts. FS-T4 and FS-T7 run in M3.6 and again after M3.7 (the sets of 2026-10-10, 2026-12-10 and 2027-01-10 need the newest quarter), the others in M2.10.
 
 ## 10. When a test is wrong
 
