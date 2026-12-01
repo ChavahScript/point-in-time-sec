@@ -86,7 +86,7 @@ Also log, as they happen: a changed default (SPEC section 32), a CHECK that was 
 ## 2026-12-01 checks on the full store
 
 - `check counts`: 2016q3 at 82.7% and 2024q1 at 88.3% of the year before. 2016q3 is a hole of the source: `check index --first 2016-08-15 --last 2016-10-07` finds 473 of 480 filings of 21 open days missing (2016-08-29 to 2016-09-27). 2024q1 is the calendar: 205 10-Ks were filed on Monday 2024-04-01, the last day for smaller filers
-- `check days`: no filing accepted on a closed day. 26 open days have no filing in the store: 18 in the hole of 2016, 6 in 2011 (few filers sent XBRL then), 2020-11-27, 2021-06-18 and 2022-07-05
+- `check days`: no filing accepted on a closed day. 25 open days have no filing in the store: 16 in the hole of 2016, 6 in 2011 (few filers sent XBRL then), 2020-11-27, 2021-06-18 and 2022-07-05
 - `check tz`: 50 of 50, so default 1 of SPEC 32 is settled. `check identity`: 542,971 of 543,784 pairs equal, 270 off by at most one dollar, 543 more (classes in `reports/identity_summary.csv`)
 - `check feed2`: 1,999 of 2,000 at the first run, 2,000 after AP-3 was corrected
 - `api load`: 258 filings at once, 14 on the manual list, decided from the face of their statements; `check index --first 2026-10-01 --last 2026-11-30 --cohort 2026-09-30`: 272 filings of cohort companies in the daily index, all stored
