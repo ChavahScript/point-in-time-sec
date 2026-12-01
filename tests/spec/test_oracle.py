@@ -212,7 +212,7 @@ def test_read_filing_filter(tmp_path: Path) -> None:
     edges = [
         sub_row("0000000903-20-000001", sic="5999"),
         sub_row("0000000903-20-000002", sic="6800"),
-        sub_row("0000000903-20-000003", fye="", name='O\'NEIL "Q" \x85 \x0c CO'),
+        sub_row("0000000903-20-000003", fye="", name='O\'NEIL "Q" \x85 \x0c \r CO'),
     ]
     filings, facts = read_fsds(write(tmp_path, good + bad + edges, []), item_tags())
     assert facts == []
@@ -763,6 +763,27 @@ def test_qt_8_change_and_change_back_on_one_day() -> None:
     assert (row.value, row.reason, row.value_since) == (10, None, d("2020-06-15"))
 
 
+@m2_4
+def test_qt_8_looks_at_the_first_day_of_the_earlier_value() -> None:
+    """The nine months changed between the first print of 40 and its repeat (QT-8, value_since)."""
+    nine = filing(1, "2019-11-06 16:05", "2019-09-30")
+    year = filing(2, "2020-02-20 16:05", "2019-12-31", form="10-K")
+    repeat = filing(3, "2020-04-15 16:05", "2019-12-31", form="10-K/A")
+    amended = filing(4, "2020-06-15 16:05", "2019-12-31", form="10-K/A")
+    facts = [
+        fact(nine, "2019-09-30", 3, 30),
+        fact(year, "2019-12-31", 4, 40),
+        fact(repeat, "2019-12-31", 4, 40),
+        fact(repeat, "2019-09-30", 3, 29),
+        fact(amended, "2019-12-31", 4, 39),
+    ]
+    oracle = make([nine, year, repeat, amended], facts)
+    row = revenue_rows(oracle, "2020-04-15", 9)[d("2019-12-31")]
+    assert (row.value, row.mixed_basis, row.value_since) == (10, True, d("2020-02-20"))
+    row = revenue_rows(oracle, "2020-06-15", 9)[d("2019-12-31")]
+    assert (row.value, row.mixed_basis, row.reason) == (10, False, None)
+
+
 def two_years(prior: int, restated_nine: int | None, changed: str = "2021-02-19") -> Oracle:
     """Years 2019 and 2020; `prior` is the year 2019 as printed on `changed`."""
     filings = [
@@ -808,6 +829,14 @@ def test_fc_4_no_fye_and_old_changes() -> None:
         new = filing(2, "2019-11-06 16:05", period)
         (row, *_) = make([old, new], [fact(new, "2019-09-30", 1, 5)]).quarters(d("2019-12-31"), [9])
         assert row.reason == reason, period
+
+
+@m2_4
+@pytest.mark.parametrize("form", ["10-KT", "10-QT", "10-KT/A", "10-QT/A"])
+def test_fc_4_transition_form_alone(form: str) -> None:
+    one = filing(1, "2019-05-06 16:05", "2019-03-31", form=form)
+    (row,) = make([one], [fact(one, "2019-03-31", 1, 5)]).quarters(d("2019-12-31"), [9])
+    assert (row.reason, row.value) == ("fye_changed", None)
 
 
 @m2_4
@@ -882,6 +911,27 @@ def test_tt_1_refused_fourth_quarter_gives_the_year() -> None:
     assert answer is not None
     assert (answer.ddate, answer.value, answer.method) == (d("2020-12-31"), 240, "fy")
     assert (answer.rollforward, answer.basis_break, answer.reason) == (None, False, None)
+
+
+@m2_4
+def test_tt_4_rollforward_uses_what_is_known_at_t() -> None:
+    filings, facts = rows_of("toy_a")
+    late = Filing(
+        "0000000001-19-000007",
+        1,
+        "10-Q/A",
+        d("2020-03-31"),
+        "1231",
+        d("2020-05-20"),
+        datetime(2020, 5, 20, 16, 5),
+    )
+    oracle = make([*filings, late], [*facts, fact(late, "2019-03-31", 1, 97)])
+    answer = oracle.ttm(d("2020-05-19"), 1, "revenue")
+    assert answer is not None
+    assert (answer.value, answer.rollforward) == (460, 462)
+    answer = oracle.ttm(d("2020-05-20"), 1, "revenue")
+    assert answer is not None
+    assert (answer.value, answer.rollforward, answer.basis_break) == (460, 463, True)
 
 
 @m2_4
