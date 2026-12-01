@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import contextlib
 import csv
+import datetime as dt
+import hashlib
 import io
 import os
 import subprocess
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -15,6 +18,10 @@ import psycopg
 
 from asfiled.config import ROOT
 
+OUTPUTS = ("reports", "manifest", "tableau", "release")
+"""Folders that commands write to."""
+RUNS = ROOT / "reports" / "runs.csv"
+RUN_COLUMNS = ("file", "command", "commit", "finished_utc", "rows", "sha256")
 VIEW_BYTES_PER_NUMBER = 190
 """Version view with its index, per kept number (SPEC 31)."""
 WINDOW_QUARTERS = 63
@@ -68,12 +75,48 @@ def read_csv(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(file))
 
 
-def git_commit() -> str:
-    """The commit of the code, with `-dirty` if tracked files differ from it."""
-    command = ["git", "-C", str(ROOT), "describe", "--always", "--abbrev=40", "--dirty"]
-    command += ["--exclude", "*"]
+def _git(*args: str) -> str | None:
+    command = ["git", "-C", str(ROOT), *args]
     done = subprocess.run(command, capture_output=True, text=True, check=False)
-    return done.stdout.strip() if done.returncode == 0 else "unknown"
+    return done.stdout.strip() if done.returncode == 0 else None
+
+
+def git_commit() -> str:
+    """The commit of the code, with `-dirty` if a tracked file differs from it.
+
+    Files that commands write (OUTPUTS) do not count: the second of two reports is not dirty
+    because the first one was written.
+    """
+    head = _git("rev-parse", "HEAD")
+    if head is None:
+        return "unknown"
+    ignored = [f":(exclude){name}" for name in OUTPUTS]
+    changed = _git("status", "--porcelain", "--untracked-files=no", "--", ".", *ignored)
+    return f"{head}-dirty" if changed or changed is None else head
+
+
+@contextlib.contextmanager
+def track_runs(command: str) -> Iterator[None]:
+    """Note in reports/runs.csv which command wrote which table, when and at which commit."""
+    before = {path: path.stat().st_mtime_ns for path in _tables()}
+    yield
+    written = [path for path in _tables() if before.get(path) != path.stat().st_mtime_ns]
+    if not written:
+        return
+    now = dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    lines = {row["file"]: tuple(row[name] for name in RUN_COLUMNS) for row in read_csv(RUNS)}
+    commit = git_commit()
+    for path in written:
+        name = path.relative_to(ROOT).as_posix()
+        rows = max(0, path.read_bytes().count(b"\n") - 1)
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        lines[name] = (name, command, commit, now, rows, digest)
+    write_csv(RUNS, RUN_COLUMNS, [lines[name] for name in sorted(lines)])
+
+
+def _tables() -> list[Path]:
+    folders = [ROOT / "reports", ROOT / "tableau"]
+    return [path for folder in folders for path in folder.glob("**/*.csv") if path != RUNS]
 
 
 def print_table(header: Sequence[str], rows: Iterable[Sequence[Any]]) -> None:

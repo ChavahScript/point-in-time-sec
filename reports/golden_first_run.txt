@@ -1,0 +1,6 @@
+command: ASFILED_TEST_DSN=... uv run pytest -q -m golden
+commit: 4b5a896116fb78a7eb03e11db716a25ad91307b8 (tests/golden/golden_20.csv), rows of tests/fixtures/golden_rows
+when: 2026-12-01 17:48 New York, first run of GD-T1 and GD-T2
+.........................................                                [100%]
+41 passed, 1228 deselected in 17.95s
+golden values: 60 answers, 56 numbers and 4 expect_none; equal in the store 60, in the oracle 60

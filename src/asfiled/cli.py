@@ -23,6 +23,7 @@ from asfiled.config import (
     UsageError,
     load_config,
 )
+from asfiled.report_basic import track_runs
 
 Handler = Callable[[argparse.Namespace, Config], int]
 
@@ -181,8 +182,10 @@ def resolve(target: str) -> Handler:
 def main(argv: Sequence[str] | None = None) -> int:
     """Run one command and return its exit code."""
     args = build_parser().parse_args(argv)
+    command = " ".join(["asfiled", *(sys.argv[1:] if argv is None else argv)])
     try:
-        return resolve(args.handler_target)(args, load_config())
+        with track_runs(command):
+            return resolve(args.handler_target)(args, load_config())
     except AsFiledError as error:
         print(f"asfiled: {error}", file=sys.stderr)
         return error.code
