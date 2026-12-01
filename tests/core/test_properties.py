@@ -32,6 +32,11 @@ FORMS = ["10-Q", "10-Q", "10-Q/A", "10-K", "10-K/A"]
 VALUES = [Decimal(v) for v in ("100", "98", "110", "-5")]
 TAGS = [s.REVENUES, s.SALES, "NetIncomeLoss", "ProfitLoss", "Assets"]
 ENDS = [D("2019-06-30"), D("2019-09-30"), D("2019-12-31")]
+SIBLING = {s.REVENUES: s.SALES, s.SALES: s.REVENUES, "NetIncomeLoss": "ProfitLoss"}
+# Closed weekdays and the days before them, where the calendar matters.
+NEAR_CLOSED = [
+    day for day in WINDOW if {day, day + dt.timedelta(days=1)} & {d for d in CLOSED if d in WINDOW}
+]
 per_example = settings(suppress_health_check=[HealthCheck.function_scoped_fixture])
 
 
@@ -54,7 +59,8 @@ def stores(draw: Any) -> list[Doc]:
     """1 to 3 companies and 1 to 10 filings inside half a year."""
     companies = draw(st.integers(1, 3))
     # A few days are shared, so that two filings on one day are not rare.
-    days = draw(st.lists(st.sampled_from(WINDOW), min_size=1, max_size=6))
+    one_day = st.sampled_from(WINDOW) | st.sampled_from(NEAR_CLOSED)
+    days = draw(st.lists(one_day, min_size=1, max_size=6))
     docs: list[Doc] = []
     for number in range(1, draw(st.integers(1, 10)) + 1):
         cik = draw(st.integers(1, companies))
@@ -63,6 +69,13 @@ def stores(draw: Any) -> list[Doc]:
         facts = draw(
             st.lists(nums, min_size=1, max_size=5, unique_by=lambda n: (n.tag, n.ddate, n.qtrs))
         )
+        other = SIBLING.get(facts[0].tag)
+        if other and draw(st.booleans()):
+            extra = Num(other, facts[0].ddate, facts[0].qtrs, draw(st.sampled_from(VALUES)))
+            if (extra.tag, extra.ddate, extra.qtrs) not in {
+                (n.tag, n.ddate, n.qtrs) for n in facts
+            }:
+                facts.append(extra)
         docs.append(
             Doc(
                 adsh_of(cik, draw(st.integers(1, 99)) * 100 + number),

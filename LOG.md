@@ -48,3 +48,8 @@ Also log, as they happen: a changed default (SPEC section 32), a CHECK that was 
 - Found by the drill and the planted leak: PL-T1 and the WF-7 part of PN-T6 could not fail on the first invented data (every label was known before the next origin, or after it); the data of both tests was changed
 - Failing: CK-T5 (names of the classes) and CK-T7 (counts.csv has no commit column; other reports not made yet); GD-T3 and BK-T1 to BK-T4 wait for the golden file and the back-test
 - Open: FS-T3 on all 13 cohorts (only 2026-09-30 is stored), FS-T4, E2E-T3
+
+## 2026-12-01 generator of the property tests strengthened
+
+- Found: with the fixed draws that Hypothesis uses when `CI` is set, `CI=true pytest -q` failed once in the generator test and in SF-T8, which runs it again; two situations were near the limit of 30 (two tags of one item 32)
+- Changed: closed weekdays and a second tag of the same item are drawn more often. Counts over 300 examples now (`pytest tests/core/test_properties.py -k generator_reaches`, one local run): evening acceptance 235, restatement 136, unchanged repeat 116, same-day pair 161, closed weekday skipped 212, two tags of one item 219
