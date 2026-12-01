@@ -1,0 +1,27 @@
+# Engineering log
+
+Newest entry last. Dates are New York dates. Ten lines or fewer per entry. Numbers only if a command produced them; the command stands next to the number.
+
+Template:
+
+```
+## YYYY-MM-DD subject
+- Changed: what exists now that did not before
+- Ran: command, result
+- Findings: what was wrong, how it was found, what was changed
+- Open: questions, with the section of SPEC or DATA
+```
+
+Also log, as they happen: a changed default (SPEC section 32), a CHECK that was settled and how, a reposted SEC file, a failed run, a changed expected value, a cut, an error found after publication.
+
+## 2026-12-01 specification drafted and checked
+
+- Changed: the specification, test list, data notes and measurement plan were drafted on 2026-11-30, then checked against primary sources and recomputed with separate throwaway code on 2026-12-01. No code, data or result exists.
+- Ran (2026-11-30 and 12-01, outside this repository, code deleted): the worked examples of SPEC 7 to 13 and 16 to 28, computed twice; a synthetic load of 4.32 million rows in PostgreSQL 16.13 for the size and time estimates of SPEC 5 and 31.
+- Ran today: a script over the calendar and digest vectors; the five cohort digests (SPEC 18), the golden and re-performance digests (TESTING 5 and 7), 49, 8 and 36 origins (SPEC 19) and the month-end window of 2026-12-10 (SPEC 27.7) all came out as printed.
+- Findings of the check: a restated year gave a fourth quarter nobody reported (26,448 million for Microsoft's fiscal 2016) and a sold division gave negative revenue, so the basis rules QT-8 and QT-9 were added; the linear solver does not notice dependent columns, so RG-3 asks for a rank test; interval ranks computed in floating point are one too small, so IV-1 asks for exact ranks; a holiday list misses EDGAR closures, so closed days come from the daily index; the API's fiscal year end is not rounded, so AP-9 copies it; a workbook candidate (Badger Meter) failed its rule and was replaced; the newest quarter moved before the back-test.
+- Changed today: early lock with information date 2026-12-10 added (SPEC 27.7, EL-1 to EL-10). Gaps it showed and that were fixed: the extra origin could have entered training, tuning and calibration of the January lock (WF-7); the end of the data was not a parameter (WF-8); AP-8 did not cover a 10-K; labels of companies that left the cohort (AP-11); filings decided after a lock (AP-12); the window of 8-K notes (27.3); one rules file for both locks (27.1).
+- Changed today: golden values are transcribed from the filing documents in a separate pass; the workbook is a later milestone written by a script; everything but the network commands works without `.env` (EN-3).
+- Note: while a workbook candidate was checked, one page under sec.gov/cgi-bin was opened, which robots.txt disallows. Its content is not used; DL-8 forbids it for the code.
+- Not checked: the open rows of DATA section 10, among them the time zone of `accepted` beyond three filings, the full list of closed days, the tie rule of SEC's month-end rounding, the posting date of 2026q4.zip, the immutability setting, the Docker fallback, the text of Foster (1977). The rules added today have no worked example beyond their dates. The network was not used today.
+- Open: 32 defaults in SPEC section 32; the CHECK list in DATA section 10.
