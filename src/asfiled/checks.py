@@ -31,6 +31,7 @@ TZ_PER_SEASON = 25
 TZ_FROM = dt.datetime(2012, 1, 1)
 FEED_COMPANIES = 100
 Q4_YEARS = (2012, 2020)
+POWERS = (10, 100, 1000, 10**6)
 Q_ITEMS = ("revenue", "cost_of_revenue", "operating_income", "net_income")
 REFUSALS = ("no_fye", "fye_changed", "off_calendar", "missing_ytd", "basis_unknown")
 
@@ -119,18 +120,51 @@ IDENTITY_SQL = """
 """
 
 
+IDENTITY_CLASSES = (
+    "equal",
+    "up_to_one_dollar",
+    "one_side_zero",
+    "opposite_sign",
+    "power_of_ten",
+    "below_0.1_percent",
+    "0.1_to_5_percent",
+    "above_5_percent",
+)
+
+
+def identity_class(assets: Decimal, other: Decimal) -> str:
+    """How far the two totals of one balance sheet are apart. The first class that fits."""
+    gap, larger = abs(assets - other), max(abs(assets), abs(other))
+    smaller = min(abs(assets), abs(other))
+    if gap == 0:
+        return "equal"
+    if gap <= 1:
+        return "up_to_one_dollar"
+    if smaller == 0:
+        return "one_side_zero"
+    if assets == -other:
+        return "opposite_sign"
+    if any(abs(larger / smaller / power - 1) < Decimal("0.001") for power in POWERS):
+        return "power_of_ten"
+    if 1000 * gap < larger:
+        return "below_0.1_percent"
+    return "0.1_to_5_percent" if 20 * gap <= larger else "above_5_percent"
+
+
 def run_identity(args: argparse.Namespace, config: Config) -> int:
     """CK-2: every balance sheet that does not tie by more than one dollar is listed."""
     with db.connect(config.dsn) as conn:
-        rows = conn.execute(IDENTITY_SQL).fetchall()
-    equal = sum(assets == other for *_, assets, other in rows)
-    misses = [(*row, row[3] - row[4]) for row in rows if abs(row[3] - row[4]) > 1]
-    header = ("pairs", "equal", "equal_percent", "off_by_more_than_one_dollar")
-    summary = [(len(rows), equal, share(equal, len(rows)), len(misses))]
-    print_table(header, summary)
-    report("identity_summary", header, summary)
+        rows = [
+            (*row, identity_class(row[3], row[4])) for row in conn.execute(IDENTITY_SQL).fetchall()
+        ]
+    counts = Counter(row[-1] for row in rows)
+    summary = [(name, counts[name], share(counts[name], len(rows))) for name in IDENTITY_CLASSES]
+    summary.append(("pairs", len(rows), share(len(rows), len(rows))))
+    print_table(("class", "pairs", "percent"), summary)
+    report("identity_summary", ("class", "pairs", "percent"), summary)
+    misses = [(*row[:5], row[3] - row[4], row[5]) for row in rows if abs(row[3] - row[4]) > 1]
     columns = ("adsh", "cik", "ddate", "total_assets", "liabilities_and_equity", "difference")
-    report("identity", columns, misses)
+    report("identity", (*columns, "class"), misses)
     return EXIT_OK
 
 

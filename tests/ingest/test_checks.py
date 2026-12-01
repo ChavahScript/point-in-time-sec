@@ -114,3 +114,22 @@ def test_quarters_of_a_year() -> None:
     assert (count.rows, count.values, count.derived, count.derived_nonpositive) == (4, 3, 1, 1)
     assert (count.checked, count.ties, count.refused_fourth) == (1, 0, {"basis_unknown": 1})
     assert misses == [(1, "A", "revenue", D("2020-09-30"), Decimal(19), Decimal(20))]
+
+
+@pytest.mark.m2_7
+@pytest.mark.parametrize(
+    ("assets", "other", "name"),
+    [
+        ("100", "100.0000", "equal"),
+        ("100", "101", "up_to_one_dollar"),
+        ("100", "0", "one_side_zero"),
+        ("5000", "-5000", "opposite_sign"),
+        ("1499592", "1499592000", "power_of_ten"),
+        ("127457", "12757", "power_of_ten"),
+        ("6141462000", "6141461000", "below_0.1_percent"),
+        ("1092000", "1047000", "0.1_to_5_percent"),
+        ("1000", "-900", "above_5_percent"),
+    ],
+)
+def test_classes_of_balance_sheets(assets: str, other: str, name: str) -> None:
+    assert checks.identity_class(Decimal(assets), Decimal(other)) == name
