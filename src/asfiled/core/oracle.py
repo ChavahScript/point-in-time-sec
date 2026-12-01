@@ -151,14 +151,17 @@ def keep_number(row: Mapping[str, str], kept: Collection[str], tags: Collection[
 
 
 def unique_facts(facts: Iterable[Fact]) -> list[Fact]:
-    """OR-6: the same number twice is kept once, two different numbers are an error."""
+    """OR-6: the same number twice is kept once; a number with two values is not kept."""
     seen: dict[tuple[str, str, date, int], Fact] = {}
+    refused: set[tuple[str, str, date, int]] = set()
     for fact in facts:
         key = (fact.adsh, fact.tag, fact.ddate, fact.qtrs)
+        if key in refused:
+            continue
         first = seen.setdefault(key, fact)
         if first.value != fact.value:
-            name = f"{fact.adsh}, {fact.tag}, {fact.ddate}, {fact.qtrs}"
-            raise ValueError(f"two values for ({name}): {first.value} and {fact.value}")
+            del seen[key]
+            refused.add(key)
     return list(seen.values())
 
 

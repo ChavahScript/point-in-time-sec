@@ -269,9 +269,9 @@ def test_read_same_key_twice(tmp_path: Path) -> None:
     same = [num_row("100.0000"), num_row("100", version="us-gaap/2020")]
     _, facts = read_fsds(write(tmp_path, [sub_row()], same), item_tags())
     assert len(facts) == 1
-    other = [num_row("100.0000"), num_row("101", version="us-gaap/2020")]
-    with pytest.raises(ValueError, match=A):
-        read_fsds(write(tmp_path, [sub_row()], other), item_tags())
+    other = [num_row("100.0000"), num_row("101", version="us-gaap/2020"), num_row("100")]
+    _, facts = read_fsds(write(tmp_path, [sub_row()], other), item_tags())
+    assert facts == []
 
 
 # Errors and imports (OR-T5, OR-T6)
@@ -281,10 +281,8 @@ def test_read_same_key_twice(tmp_path: Path) -> None:
 def test_or_t5_duplicates_and_unknown_filing() -> None:
     one = filing(1, "2020-05-06 16:05", "2020-03-31")
     first = fact(one, "2020-03-31", 1, 100)
-    with pytest.raises(ValueError, match=one.adsh) as error:
-        make([one], [first, fact(one, "2020-03-31", 1, 101)])
-    for part in ("Revenues", "2020-03-31"):
-        assert part in str(error.value)
+    other = fact(one, "2020-03-31", 1, 101)
+    assert make([one], [first, other, first]).as_of(d("2020-12-31"), [9]) == {}
     kept = make([one], [first, fact(one, "2020-03-31", 1, "100.0000")])
     assert kept.as_of(d("2020-12-31"), [9])[(9, "revenue", d("2020-03-31"), 1)][5] == 1
     with pytest.raises(KeyError, match="0000000008-19-000001"):

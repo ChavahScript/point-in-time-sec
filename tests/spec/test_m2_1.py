@@ -613,15 +613,18 @@ def test_ld_t5_quotes(empty, tmp_path: Path) -> None:
     )
 
 
-def test_ld_t6_conflict(empty, tmp_path: Path) -> None:
-    from asfiled.config import AsFiledError
-
-    nums = [s.num_row(A, value="100"), s.num_row(A, value="101", version="us-gaap/2019")]
-    with pytest.raises(AsFiledError) as caught:
-        load_rows(empty, tmp_path / "c", [s.sub_row(A)], nums)
-    assert re.search(r"\b100(\.0000)?\b", str(caught.value))
-    assert re.search(r"\b101(\.0000)?\b", str(caught.value))
-    assert rows_in_raw(empty) == (0, 0, 0)
+def test_ld_t6_two_values(empty, tmp_path: Path) -> None:
+    nums = [
+        s.num_row(A, value="100"),
+        s.num_row(A, value="101", version="us-gaap/2019"),
+        s.num_row(A, value="100", version="us-gaap/2018"),
+        s.num_row(A, tag="NetIncomeLoss", value="7"),
+    ]
+    result = load_rows(empty, tmp_path / "c", [s.sub_row(A)], nums)
+    assert result.counts.num_rejected["two_values"] == 3
+    assert (result.counts.num_kept, result.counts.balanced()) == (1, True)
+    assert [key[:2] for key in result.two_values] == [(A, "Revenues")]
+    assert rows_in_raw(empty) == (1, 1, 1)
 
 
 def test_ld_t7_same_value_twice(empty, tmp_path: Path) -> None:

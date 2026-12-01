@@ -118,7 +118,7 @@ Each row is one test or one parametrised group. "Same" means equal as numbers, e
 | LD-T3 | crash injected after 200 numbers | no rows from that batch (LD-9) |
 | LD-T4 | same name, one byte changed | stops, prints both hashes (LD-7) |
 | LD-T5 | a footnote that contains `"` and a name that contains `'` | row count unchanged (LD-1) |
-| LD-T6 | two rows, same key, different version, different value | batch aborted, both printed (LD-5) |
+| LD-T6 | three rows, same key, values 100, 101, 100, and one other number; then 26 keys with two values each | none of the three kept, `two_values` 3, the key printed without values, the other number loaded; batch aborted (LD-5) |
 | LD-T7 | two rows, same key, same value | one kept, `duplicate_same` 1 |
 | LD-T8 | rows with non-blank segments, coreg, uom `shares`, blank value, qtrs 5 | each counted under its own reason, in the order of LD-3 |
 | LD-T9 | a value `12345678901234567890.1234` | stored exactly (DM-3) |
@@ -162,7 +162,7 @@ Each row is one test or one parametrised group. "Same" means equal as numbers, e
 | OR-T2 | the KA vectors | same dates |
 | OR-T3 | AO-T2 to AO-T14 | same answers from `Oracle.as_of` |
 | OR-T4 | fixtures fsds_2009q2, toy_a, toy_cal, leak_toy, msft_fy2017, adbe_fy2025; every known_date and the days before and after it | SQL answer equals oracle answer, both directions, every field (over the fixtures that exist) |
-| OR-T5 | duplicate fact key with another value; with the same value; fact of an unknown filing | `ValueError` with the key; kept once; `KeyError` (OR-6) |
+| OR-T5 | duplicate fact key with another value; with the same value; fact of an unknown filing | none of them kept; kept once; `KeyError` (OR-6) |
 | OR-T6 | the module's syntax tree | imports only standard-library modules (OR-2) |
 
 ### M2.5 Property tests (`m2_5`)

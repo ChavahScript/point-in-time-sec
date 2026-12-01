@@ -683,7 +683,7 @@ class Oracle:
 - [OR-3] It uses `Decimal` and compares exactly. No tolerance.
 - [OR-4] It is written from this file and the published interface, separately from the SQL and without reading `sql/core/`.
 - [OR-5] Speed does not matter. 20 companies at 10 dates within 60 seconds is enough.
-- [OR-6] Errors: a second row with the same (adsh, tag, ddate, qtrs) and another value raises `ValueError` with the key; with the same value it is kept once. A fact of an unknown adsh raises `KeyError`.
+- [OR-6] A second row with the same (adsh, tag, ddate, qtrs) and another value: none of the rows of that key is kept (LD-5); with the same value it is kept once. A fact of an unknown adsh raises `KeyError`.
 
 Limit of the idea: both versions come from one specification. Agreement does not prove the specification. The golden file, transcribed from the filing documents (TESTING.md section 7), is the check on the specification.
 
@@ -813,9 +813,10 @@ Steps: read `sub.txt` from the zip without extracting it; keep filings; stream `
 | 6 | `coreg` | coreg is blank |
 | 7 | `blank_value` | value is not blank |
 | 8 | `long_duration` | qtrs is 0 to 4 |
+| 9 | `two_values` | no other row of the file gives the same (filing, tag, ddate, qtrs) another value (LD-5; a rule about several rows, counted last) |
 
 - [LD-4] Reject counts by reason plus kept equals rows read, for both files.
-- [LD-5] Two kept numbers with the same (filing, tag, ddate, qtrs) and different values: abort the batch and print both. Same value: keep one and count it as `duplicate_same`.
+- [LD-5] Two numbers of one file that pass rules 1 to 8 with the same (filing, tag, ddate, qtrs) and different values: none of the rows of that key is kept, each is counted as `two_values`, and the key is printed without its values. The rest of the file is loaded. More than 25 such keys in one file: abort the batch. Same value: keep one and count it as `duplicate_same`. Why: 2012q1 breaks the key of SEC's own readme (4.2) once, in 149,540 numbers (cash at the end of 2008 in one 10-K for 2011); choosing one of the two would be a guess.
 - [LD-6] Loading the same (source, name, sha256) again changes nothing and exits 0.
 - [LD-7] A file with a known name and a new sha256 means SEC reposted it: stop and print both hashes. `--replace` loads it only after the counts were compared and the comparison is in LOG.md. The old rows are deleted in the same transaction and LOG.md gets a line.
 - [LD-8] `accepted` loses its `.0` suffix and is stored without a time zone. `accepted_precision` is `m`.

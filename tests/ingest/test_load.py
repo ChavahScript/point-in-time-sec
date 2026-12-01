@@ -214,10 +214,32 @@ def test_tab_inside_a_segment_or_a_footnote(empty: psycopg.Connection, tmp_path:
         load.load_folder(empty, bad, refresh=False)
 
 
-def test_conflicting_values_abort(empty: psycopg.Connection, tmp_path: Path) -> None:
-    nums = [num_row(), num_row(value="101.0000", version="us-gaap/2018")]
-    with pytest.raises(AsFiledError, match=r"100\.0000 and 101\.0000"):
-        load.load_folder(empty, write(tmp_path / "c", [sub_row()], nums), refresh=False)
+def test_two_values_refuse_the_key_and_not_the_file(
+    empty: psycopg.Connection, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    nums = [
+        num_row(),
+        num_row(value="101.0000", version="us-gaap/2018"),
+        num_row(value="100.0000", version="us-gaap/2017"),
+        num_row(tag="Assets", qtrs="0", value="7"),
+    ]
+    result = load.load_folder(empty, write(tmp_path / "c", [sub_row()], nums), refresh=False)
+    assert result.counts.num_rejected["two_values"] == 3
+    assert (result.counts.num_kept, result.counts.balanced()) == (1, True)
+    assert empty.execute("select tag, value from raw.num").fetchall() == [
+        ("Assets", Decimal("7.0000"))
+    ]
+    load.print_result("c", result)
+    printed = capsys.readouterr().out
+    assert f"two values, none kept (LD-5): {A} Revenues 2020-03-31 qtrs 1" in printed
+    assert "101" not in printed
+
+
+def test_too_many_keys_with_two_values_abort(empty: psycopg.Connection, tmp_path: Path) -> None:
+    days = [f"{2000 + i}0331" for i in range(load.MAX_TWO_VALUES + 1)]
+    nums = [num_row(value=v, ddate=d, version=f"us-gaap/20{v}") for d in days for v in ("18", "19")]
+    with pytest.raises(AsFiledError, match="more than 25 numbers with two values"):
+        load.load_folder(empty, write(tmp_path / "m", [sub_row()], nums), refresh=False)
     assert rows(empty) == 0
 
 
@@ -255,7 +277,7 @@ def test_every_number_reason_in_order(empty: psycopg.Connection, tmp_path: Path)
         merged |= change
         nums.append(num_row() | merged)
     counts = load.load_folder(empty, write(tmp_path / "n", [sub_row()], nums), refresh=False).counts
-    assert counts.num_rejected == dict.fromkeys(NUM_REASONS, 2)
+    assert counts.num_rejected == dict.fromkeys(NUM_REASONS[:-1], 2)  # two_values is no row rule
     assert counts.num_kept == 0
 
 

@@ -25,3 +25,11 @@ Also log, as they happen: a changed default (SPEC section 32), a CHECK that was 
 - Note: while a workbook candidate was checked, one page under sec.gov/cgi-bin was opened, which robots.txt disallows. Its content is not used; DL-8 forbids it for the code.
 - Not checked: the open rows of DATA section 10, among them the time zone of `accepted` beyond three filings, the full list of closed days, the tie rule of SEC's month-end rounding, the posting date of 2026q4.zip, the immutability setting, the Docker fallback, the text of Foster (1977). The rules added today have no worked example beyond their dates. The network was not used today.
 - Open: 32 defaults in SPEC section 32; the CHECK list in DATA section 10.
+
+## 2026-12-01 LD-5 changed: refuse the number, not the file
+
+- Found: loading 2012q1 stopped under the old LD-5. One key of 149,540 has two values in the same file (10-K for 2011, cash at the end of 2008, same version, no segment, no co-registrant). 58 other quarters have no such case. SEC's readme calls this key unique (SPEC 4.2)
+- Changed: none of the rows of such a key is kept; they are counted as `two_values` and the key is printed without values; more than 25 such keys in one file still abort the batch (LD-3 rule 9, LD-5, OR-6, LD-T6, OR-T5). Loader, oracle and tests changed in one commit, from the specification
+- Why: either value would be a guess; losing a whole quarter or a whole 10-K for one number would be worse
+- Command and result: `pytest tests/ingest/test_load.py tests/spec/test_m2_1.py tests/spec/test_oracle.py`, 240 passed
+- Open: the manifest column `two_values` is empty for the 59 files loaded before this change; none of them had a case, or they would have aborted

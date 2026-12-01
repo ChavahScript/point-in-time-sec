@@ -25,6 +25,7 @@ NUM_REASONS = (
     "coreg",
     "blank_value",
     "long_duration",
+    "two_values",
 )
 MANIFEST_COLUMNS = (
     "quarter",

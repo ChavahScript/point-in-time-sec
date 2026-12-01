@@ -59,6 +59,7 @@ REVENUE_TAGS = (
     "SalesRevenueNet",
 )
 SMALLEST = Decimal("0.0001")
+MAX_TWO_VALUES = 25
 NumKey = tuple[str, str, dt.date, int]
 """(adsh, tag, ddate, qtrs)."""
 
@@ -133,6 +134,8 @@ class Parsed:
     already: dict[str, Filing]
     already_numbers: dict[NumKey, Decimal]
     counts: Counts
+    two_values: list[NumKey] = field(default_factory=list)
+    """Keys for which one file holds two values; none of their rows is kept (LD-5)."""
 
 
 @dataclass
@@ -144,6 +147,7 @@ class LoadResult:
     batch_id: int
     differences: list[Difference]
     stored_only: int = 0
+    two_values: list[NumKey] = field(default_factory=list)
 
 
 class FolderSource:
@@ -329,6 +333,7 @@ def read_numbers(
     kept = {adsh.encode("ascii"): adsh for adsh in parsed.filings}
     already = {adsh.encode("ascii"): adsh for adsh in parsed.already}
     goods: set[str] = set()
+    refused: set[NumKey] = set()
     with source.open("num.txt") as file:
         for cells in read_table(file, "num.txt", NUM_FIELDS):
             counts.num_read += 1
@@ -347,6 +352,9 @@ def read_numbers(
                     goods.add(adsh)
                 continue
             key, value = _number(adsh, cells)
+            if key in refused:
+                counts.num_rejected["two_values"] += 1
+                continue
             before = parsed.numbers.get(key)
             if before is None:
                 parsed.numbers[key] = value
@@ -356,10 +364,16 @@ def read_numbers(
             elif before == value:
                 counts.duplicate_same += 1
             else:
-                raise AsFiledError(
-                    f"two values for {adsh} {key[1]} {key[2]} qtrs {key[3]}: {before} and {value}. "
-                    "The batch was not loaded (LD-5)."
-                )
+                del parsed.numbers[key]
+                counts.num_kept -= 1
+                counts.num_rejected["two_values"] += 2
+                parsed.two_values.append(key)
+                refused.add(key)
+                if len(refused) > MAX_TWO_VALUES:
+                    raise AsFiledError(
+                        f"more than {MAX_TWO_VALUES} numbers with two values in one file, the last "
+                        f"{adsh} {key[1]} {key[2]} qtrs {key[3]}. The batch was not loaded (LD-5)."
+                    )
     goods -= {adsh for adsh, tag, _, _ in parsed.numbers if tag in REVENUE_TAGS}
     counts.goods_only = len(goods)
 
@@ -554,7 +568,7 @@ def load_source(
         differences, stored_only = compare_already(conn, parsed)
         if refresh:
             db.refresh_views(conn)
-    return LoadResult(True, parsed.counts, batch_id, differences, stored_only)
+    return LoadResult(True, parsed.counts, batch_id, differences, stored_only, parsed.two_values)
 
 
 def _counts_of(flat: dict[str, int]) -> Counts:
@@ -564,7 +578,7 @@ def _counts_of(flat: dict[str, int]) -> Counts:
         sub_rejected=Counter({reason: flat[reason] for reason in SUB_REASONS}),
         num_read=flat["num_read"],
         num_kept=flat["num_kept"],
-        num_rejected=Counter({reason: flat[reason] for reason in NUM_REASONS}),
+        num_rejected=Counter({reason: flat.get(reason, 0) for reason in NUM_REASONS}),
         duplicate_same=flat["duplicate_same"],
         n_10k=flat["n_10k"],
         n_10q=flat["n_10q"],
@@ -604,6 +618,8 @@ def print_result(name: str, result: LoadResult) -> None:
     for reason in NUM_REASONS:
         print(f"  {reason}: {counts.num_rejected[reason]:,}")
     print(f"  duplicate_same: {counts.duplicate_same:,}")
+    for adsh, tag, ddate, qtrs in result.two_values:
+        print(f"  two values, none kept (LD-5): {adsh} {tag} {ddate} qtrs {qtrs}")
     print(f"{name}: 10-K {counts.n_10k:,}, 10-Q {counts.n_10q:,}")
     for d in result.differences:
         print(
