@@ -129,8 +129,11 @@ def print_table(header: Sequence[str], rows: Iterable[Sequence[Any]]) -> None:
         )
 
 
-def print_status(conn: psycopg.Connection) -> None:
-    """Counts, bytes per row and the projected size for the whole load window (DATA 7)."""
+def print_status(conn: psycopg.Connection, path: Path | None = None) -> None:
+    """Counts, bytes per row and the projected size for the whole load window (DATA 7).
+
+    With a path the table is written too.
+    """
     companies, filings, numbers = conn.execute(
         "select (select count(distinct cik) from raw.filing),"
         " (select count(*) from raw.filing),"
@@ -160,6 +163,9 @@ def print_status(conn: psycopg.Connection) -> None:
         rows += [("versions", versions), ("version view bytes", size)]
     rows += _projection(conn, numbers, raw_bytes)
     print_table(("what", "value"), rows)
+    if path is not None:
+        commit = git_commit()
+        write_csv(path, ("what", "value", "commit"), [(*row, commit) for row in rows])
 
 
 def _projection(

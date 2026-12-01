@@ -223,5 +223,5 @@ def run_status(args: argparse.Namespace, config: Config) -> int:
     with connect(chosen_dsn(args, config)) as conn:
         if conn.execute("select to_regclass('raw.num')").fetchone()[0] is None:
             raise UsageError("the database has no tables; run: uv run asfiled db migrate")
-        print_status(conn)
+        print_status(conn, ROOT / "reports" / "store.csv" if args.write else None)
     return 0

@@ -70,6 +70,8 @@ def _store_commands(top: argparse._SubParsersAction) -> None:
     ):
         cmd = _add(db, name, f"asfiled.db:run_{name}", text)
         cmd.add_argument("--test", action="store_true", help="use ASFILED_TEST_DSN")
+        if name == "status":
+            cmd.add_argument("--write", action="store_true", help="write reports/store.csv")
 
     fetch = _group(top, "fetch", "download from SEC (needs SEC_USER_AGENT)")
     cmd = _add(fetch, "fsds", "asfiled.fsds:run_fetch", "download quarterly zips")
