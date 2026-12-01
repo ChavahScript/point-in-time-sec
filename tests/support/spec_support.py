@@ -449,3 +449,43 @@ class ScratchDatabase:
     def __exit__(self, *args: object) -> None:
         with psycopg.connect(self.admin, autocommit=True) as conn:
             conn.execute(f'drop database if exists "{self.name}" with (force)')
+
+
+def revenue_history(
+    cik: int,
+    values: Sequence[int | str],
+    first_end: dt.date,
+    *,
+    year_end: int = 12,
+    tag: str = REVENUES,
+    lag: int = 40,
+    nciks: int = 1,
+    sic: int = 7372,
+) -> list[Doc]:
+    """One filing per quarter, accepted `lag` days after the quarter end at 16:05, filed that day.
+
+    A 10-Q prints the quarter and the year to date, a 10-K the year alone. Years that start before
+    `first_end` print only what the values give.
+    """
+    docs: list[Doc] = []
+    amounts = [Decimal(v) for v in values]
+    for i, amount in enumerate(amounts):
+        end = month_end(first_end, 3 * i)
+        fq = ((end.month - year_end) % 12) // 3 or 4
+        nums = [] if fq == 4 else [Num(tag, end, 1, amount)]
+        if fq > 1 and i + 1 >= fq:
+            nums.append(Num(tag, end, fq, sum(amounts[i + 1 - fq : i + 1], Decimal(0))))
+        docs.append(
+            Doc(
+                adsh_of(cik, i + 1),
+                cik,
+                "10-K" if fq == 4 else "10-Q",
+                end,
+                dt.datetime.combine(end + dt.timedelta(days=lag), dt.time(16, 5)),
+                tuple(nums),
+                fye=f"{year_end:02d}{month_end(dt.date(2019, year_end, 1)).day}",
+                nciks=nciks,
+                sic=sic,
+            )
+        )
+    return docs
