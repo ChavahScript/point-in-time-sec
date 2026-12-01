@@ -1,0 +1,12 @@
+mutant,change,planted_at,caught,first_failing_test,failing_tests,named_but_not_failing,commit
+MU1,ignore the cut-off: use the acceptance day,sql/core/as_of.sql:54,yes,test_ka_t1_to_t11[KA-T6],11,,90b3c6123e4a07c505c0f43385cabac5b55c81cc
+MU2,filter by period end instead of known_date,sql/core/as_of.sql:156,yes,test_ao_t3_adobe_the_evening_and_the_day_after,52,,90b3c6123e4a07c505c0f43385cabac5b55c81cc
+MU3,take the first known version instead of the last,sql/core/as_of.sql:156,yes,test_ao_t3_adobe_the_evening_and_the_day_after,60,,90b3c6123e4a07c505c0f43385cabac5b55c81cc
+MU4,Q4 from the nine months known at T,sql/core/quarters.sql:195,yes,test_qt_t4_microsoft,15,,90b3c6123e4a07c505c0f43385cabac5b55c81cc
+MU5,value_since = known_date of the last version,sql/core/as_of.sql:141,yes,test_ao_t5_value_since_of_a_repeat,37,,90b3c6123e4a07c505c0f43385cabac5b55c81cc
+MU6,drop the segments filter in the loader,src/asfiled/load.py:303,yes,test_ld_t1_counts,12,,90b3c6123e4a07c505c0f43385cabac5b55c81cc
+MU7,< instead of <= on known_date,sql/core/as_of.sql:156,yes,test_ao_t3_adobe_the_evening_and_the_day_after,60,,90b3c6123e4a07c505c0f43385cabac5b55c81cc
+MU8,bootstrap draws companies once for all draws,src/asfiled/core/bootstrap.py:88,yes,test_bs_t2_two_way,3,test_bs_t5_,90b3c6123e4a07c505c0f43385cabac5b55c81cc
+MU9,no basis rule: drop QT-8,sql/core/quarters.sql:183,yes,test_qt_t2_toy_a,19,,90b3c6123e4a07c505c0f43385cabac5b55c81cc
+MU10,QT-9 without the check that the previous year changed on that very day,sql/core/quarters.sql:61,yes,test_qt_t5_adobe[2026-01-15-2025-6194],6,,90b3c6123e4a07c505c0f43385cabac5b55c81cc
+MU11,the extra origin is allowed into R(T),src/asfiled/walk.py:88,yes,test_pn_t6_early_lock_sets,2,,90b3c6123e4a07c505c0f43385cabac5b55c81cc
