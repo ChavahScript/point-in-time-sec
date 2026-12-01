@@ -1,0 +1,2 @@
+quarter,url,sha256,bytes,fetched_at_utc,loaded_at_utc,sub_read,sub_kept,num_read,num_kept,form,not_us,no_sic,financial,already_loaded,filing_not_kept,tag_not_in_list,not_us_gaap,not_usd,segments,coreg,blank_value,long_duration,duplicate_same,n_10k,n_10q,tool_commit
+2009q2,https://www.sec.gov/files/dera/data/financial-statement-data-sets/2009q2.zip,09d38a3fdea044be2728488ecb000fef8b5220fda805c601d2337afd1da333a8,144894,2026-12-01T21:08:43Z,2026-12-01T21:08:43Z,22,19,3999,405,2,1,0,0,0,646,2818,94,0,36,0,0,0,0,1,16,7fa666760966f6e987a1fdb95fc1522c101049fc

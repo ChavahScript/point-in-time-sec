@@ -14,15 +14,19 @@ from asfiled.report_basic import read_csv, write_csv
 
 URL = "https://www.sec.gov/Archives/edgar/daily-index/{year}/QTR{quarter}/index.json"
 FUTURE = ROOT / "reference" / "closed_days_future.csv"
+OPEN = ROOT / "reference" / "edgar_open_days.csv"
+"""Weekdays without an index file on which EDGAR accepted a filing all the same, with one filing
+each as evidence."""
 TARGET = ROOT / "reference" / "edgar_closed_days.csv"
 FIRST_YEAR = 2011
-INDEX_NAME = re.compile(r"form\.(\d{8})\.idx")
+INDEX_NAME = re.compile(r"form\.(\d{8})\.idx(?:\.gz)?")
 Quarter = tuple[int, int]
 Row = tuple[dt.date, str, str]
 
 
 def listing_days(listing: Mapping[str, Any]) -> set[dt.date]:
-    """Days that have a `form.YYYYMMDD.idx` in one quarterly listing."""
+    """Days that have a `form.YYYYMMDD.idx` in one quarterly listing. Some older quarters hold
+    `form.YYYYMMDD.idx.gz` instead."""
     names = [item["name"] for item in listing["directory"]["item"]]
     found = [match.group(1) for name in names if (match := INDEX_NAME.fullmatch(name))]
     return {dt.datetime.strptime(text, "%Y%m%d").date() for text in found}
@@ -37,18 +41,22 @@ def quarter_bounds(quarter: Quarter) -> tuple[dt.date, dt.date]:
 
 
 def closed_days(
-    listings: Mapping[Quarter, Mapping[str, Any]], future: Iterable[Mapping[str, str]]
+    listings: Mapping[Quarter, Mapping[str, Any]],
+    future: Iterable[Mapping[str, str]],
+    proven_open: Iterable[dt.date] = (),
 ) -> list[Row]:
     """Weekdays without an index file, and later days from the future file.
 
     Days after the last listed file are not past days. A weekday of a quarter whose listing is
-    missing counts as not listed, so it comes from the future file too.
+    missing counts as not listed, so it comes from the future file too. A day of `proven_open` is
+    open although its index file is missing.
     """
     future_rows = {dt.date.fromisoformat(row["day"]): row for row in future}
     open_days = set().union(*(listing_days(listing) for listing in listings.values()))
     if not open_days:
         raise AsFiledError("the listings hold no form.YYYYMMDD.idx file; nothing was written")
     last = max(open_days)
+    open_days |= set(proven_open)
     covered: set[dt.date] = set()
     rows: list[Row] = []
     for quarter in sorted(listings):
@@ -76,7 +84,8 @@ def run_fetch(args: argparse.Namespace, config: Config) -> int:
     with Client.from_config(config) as client:
         for year, number in wanted:
             listings[year, number] = client.get_json(URL.format(year=year, quarter=number))
-    rows = closed_days(listings, read_csv(FUTURE))
+    proven = [dt.date.fromisoformat(row["day"]) for row in read_csv(OPEN)]
+    rows = closed_days(listings, read_csv(FUTURE), proven)
     write_csv(TARGET, ("day", "reason", "source"), rows)
     print(f"{len(wanted)} listings read, {len(rows)} closed days written")
     return 0
