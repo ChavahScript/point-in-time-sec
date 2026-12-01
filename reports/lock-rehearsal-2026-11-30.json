@@ -1,0 +1,135 @@
+{
+ "info_date": "2026-11-30",
+ "data_through": "2026-11-30",
+ "dry_run": true,
+ "commit": "a7aae0a49578201d78a23afb81f3dd8a504f04bf",
+ "uv_lock_sha256": "3981cdceeb57d09b5fc25df1f46fd0a12c3d3037cc3d03f4749076f16080079a",
+ "commands": [
+  "asfiled panel build",
+  "asfiled backtest --data-through 2026-11-30",
+  "asfiled lock --info-date 2026-11-30 --dry-run"
+ ],
+ "platform": {
+  "system": "macOS-26.2-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "python": "3.13.18",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "scikit-learn": "1.9.1",
+  "OMP_NUM_THREADS": "1"
+ },
+ "panel": {
+  "panel_grid.csv": "db691a19196d2e81bebb1e995c0202323aec1586360b2b4442652379a4cf323b",
+  "panel_2026-11-30.csv": "0b1877a679cac9d10dad8c8e04a8cbdfe6a551aeefa88f7b0a79ed2b97643e64",
+  "commit": "0cb1b7e5ece0cd5d3111d654d79455be43d4f5c2",
+  "through": "2026-12-01"
+ },
+ "store": {
+  "companies": 9944,
+  "filings": 272595,
+  "numbers": 8382731,
+  "versions": 7889753
+ },
+ "exclusions_checked_at_new_york": "2026-12-01T18:29:47",
+ "submissions_folders": {
+  "2026-12-01": 296
+ },
+ "counts": {
+  "cohort": 300,
+  "lines_of_exclusions": {
+   "already_reported_8k": 8,
+   "already_reported_filing": 1,
+   "no_panel_row": 4,
+   "note_202_before_end": 14,
+   "note_701_801": 201
+  },
+  "excluded_companies": 12,
+  "forecast_companies": 288,
+  "target_not_ended_at_check": 257
+ },
+ "calibration_forecasts_equal_to_backtest": 11310,
+ "manual_list_decisions": [
+  {
+   "adsh": "0001628280-26-074580",
+   "decision": "accept",
+   "note": "10-K for 2026 prints total revenue 1,795,384 for 2025 and 1,855,985 for 2024 (thousands); AMES shown as discontinued operations for all periods"
+  },
+  {
+   "adsh": "0001193125-26-445748",
+   "decision": "accept",
+   "note": "10-Q prints sales 315,998 and nine months 740,324 for 2025 (thousands); Hecla Quebec (Casa Berardi) recast as discontinued operation"
+  },
+  {
+   "adsh": "0001193125-26-431231",
+   "decision": "tag:Revenues",
+   "note": "10-Q prints both tags with 197,114 and 453,435 for 2026 (thousands); Revenues is rank 1 and its nine months 2025 of 345,437 equal the stored number"
+  },
+  {
+   "adsh": "0000798354-26-000042",
+   "decision": "tag:RevenueFromContractWithCustomerExcludingAssessedTax",
+   "note": "10-Q prints total revenue 5,263 and 15,909 for 2025 (millions), equal to the stored numbers; only this tag is in the filing"
+  },
+  {
+   "adsh": "0000833640-26-000156",
+   "decision": "tag:RevenueFromContractWithCustomerExcludingAssessedTax",
+   "note": "10-Q prints net revenue 118,919 and 340,300 for 2025 (thousands), equal to the stored numbers; only this tag is in the filing"
+  },
+  {
+   "adsh": "0000883984-26-000050",
+   "decision": "tag:Revenues",
+   "note": "10-Q prints total revenues 536,990 and 1,690,558 for 2025 (thousands), equal to the stored numbers; both tags have the same numbers, Revenues is rank 1"
+  },
+  {
+   "adsh": "0001437749-26-035891",
+   "decision": "tag:RevenueFromContractWithCustomerExcludingAssessedTax",
+   "note": "10-Q prints total revenues 28,384 and 78,307 for 2025 (thousands), equal to the stored numbers; only this tag is in the filing"
+  },
+  {
+   "adsh": "0001299130-26-000138",
+   "decision": "tag:RevenueFromContractWithCustomerExcludingAssessedTax",
+   "note": "10-Q prints total revenue 38,441 and 115,360 for 2025 (thousands), equal to the stored numbers; both tags have the same numbers, this one has the better rank"
+  },
+  {
+   "adsh": "0001628280-26-069624",
+   "decision": "accept",
+   "note": "10-Q prints revenue 1,001 and nine months 2,790 for 2025 in whole millions; the 10-Q of 2025 printed 1,001.3 and 2,790.2"
+  },
+  {
+   "adsh": "0001193125-26-448566",
+   "decision": "accept",
+   "note": "10-Q prints revenue 490.8 and nine months 1,319.3 for 2025 (millions); TheFork shown as discontinued operation since the second quarter of 2026"
+  },
+  {
+   "adsh": "0001555280-26-000050",
+   "decision": "accept",
+   "note": "10-Q prints revenue 2,400 as previously reported and 2,422 as recast (millions): change of the fiscal year end of subsidiaries outside the US"
+  },
+  {
+   "adsh": "0001740332-26-000031",
+   "decision": "accept",
+   "note": "10-Q prints revenue 703 and nine months 2,108 for 2025 (millions); ADI shown as discontinued operations, prior periods recast"
+  },
+  {
+   "adsh": "0001772016-26-000027",
+   "decision": "tag:Revenues",
+   "note": "10-K prints net sales 2,316.6 for 2025 and 1,996.2 for 2024 (millions), equal to the stored numbers; both tags have the same numbers, Revenues is rank 1"
+  },
+  {
+   "adsh": "0001785424-26-000009",
+   "decision": "accept",
+   "note": "10-Q prints total revenues 443,296 and nine months 1,311,925 for 2025 (thousands), the numbers of CCFI, the accounting acquirer in the merger of 2026-08-11; the series of this registrant jumps (SPEC 31)"
+  }
+ ],
+ "rehearsal": true,
+ "seconds": 235,
+ "load_average": "about 30",
+ "sha256sums": [
+  "652a7d816a7abf381522a529827bde6da5a727eea7374fc6d1f3d2b579a7b32b  backtest.csv",
+  "17d4d532e0bc4b90665e0e6c7b2606764922ca2662f4fb6eb4eb443ac4611625  cohort_2026-09-30.csv",
+  "7adfdd55415cd103aebbd76ba50068de1706006c4b7010e0fdbbe6549349fe9c  exclusions.csv",
+  "e6f3c8fd35fea87c83439531ba9e99b6cc4e466c66d53e616df9321abed0b109  forecasts.csv",
+  "a852eebf2ae679bfcc82d1e0e70581d5906f5f0c914d93fb0affb3547c03c9ca  manifest.json",
+  "38759870fcae75bfe443a5c878ab75c87dc2b74ae51879d41716dcbbce774a30  prereg.md"
+ ],
+ "note": "Rehearsal of the early lock on a past date (docs/LOCK-CHECKLIST.md section 6). The forecasts are not published and not committed."
+}
