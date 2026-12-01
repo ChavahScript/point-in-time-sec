@@ -13,7 +13,7 @@ import pytest
 
 from asfiled import cli, lock, panel, score, walk
 from asfiled.api import Submission
-from asfiled.config import UsageError
+from asfiled.config import ROOT, UsageError
 from asfiled.report_basic import read_csv, write_csv
 
 pytestmark = pytest.mark.m3_9
@@ -75,6 +75,8 @@ def test_reported_quarters_are_excluded(row) -> None:
     assert reasons(ended, publication, sub("8-K", "2026-12-03T07:00:00", "2.02")) == [
         "already_reported_8k"
     ]
+    last_day = sub("8-K", "2026-10-31T07:00:00", "2.02")
+    assert reasons(ended, publication, last_day) == ["note_202_before_end"]
     filing = sub("10-Q", "2026-12-11T16:30:00", report="2026-10-30")
     assert reasons(ended, publication, filing) == ["already_reported_filing"]
     january = replace(row, target_end=D("2026-12-31"))
@@ -95,6 +97,12 @@ def test_named_dates(tmp_path) -> None:
     with pytest.raises(UsageError, match=r"2026-12-10, 2027-01-10") as error:
         lock.require_named(D("2026-11-10"), path)
     assert error.value.code == 2
+
+
+def test_committed_rules_file() -> None:
+    """SPEC 27.1: the rules file names these two dates and no other."""
+    text = (ROOT / "docs" / "rules" / "PREREG.md").read_text()
+    assert lock.named_dates(text) == [D("2026-12-10"), D("2027-01-10")]
 
 
 def test_time_of_a_lock() -> None:

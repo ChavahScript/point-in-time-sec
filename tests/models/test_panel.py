@@ -94,6 +94,8 @@ def test_companies_without_a_row() -> None:
     assert panel.make_row(origin, MEMBER, {}) == "no_revenue"
     assert panel.make_row(origin, MEMBER, {"revenue": {last: refused}}) == "refused_calendar"
     assert panel.make_row(origin, MEMBER, {"revenue": revenue | {gap: refused}}) == "missing_lags"
+    eleven = {"revenue": quarters(LONG[1:], last)}
+    assert panel.make_row(origin, MEMBER, eleven) == "missing_lags"
     flat = {"revenue": quarters([100.0] * 12, last)}
     assert panel.make_row(origin, MEMBER, flat) == "no_scale"
     negative = {"revenue": quarters([100.0, 120] * 4 + [-5.0] * 4, last)}
@@ -121,6 +123,7 @@ def test_labels_and_reasons() -> None:
     )
     assert reason(first_known={key: (D("2018-02-20"), -1.0)}) == "nonpositive"
     assert reason(first_known={key: (D("2017-12-20"), 7.0)}) == "known_before"
+    assert reason(first_known={key: (origin, 7.0)}) == "known_before"
     assert reason(refused=frozenset({key})) == "refused"
     assert reason() == "no_later_filing"
     assert reason(filings={1: [(D("2018-02-01"), D("2017-09-30"))]}) == "late"

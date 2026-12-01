@@ -55,6 +55,24 @@ def test_ties_go_to_the_stronger_setting() -> None:
     assert len(walk.TREES_GRID) == 6
 
 
+def test_targets_are_clipped_in_training_only(invented_rows, monkeypatch) -> None:
+    rows = invented_rows(30, panel.grid_origins(D("2014-10-10"), D("2016-07-10")))
+    train = walk.training_rows(rows, D("2016-07-10"), LOW)
+    X, z = walk.features(train), walk.targets(train)
+    wild = z.copy()
+    wild[:20] = 100 * np.sign(z[:20])
+    limited = np.clip(wild, -5, 5)
+    for model, setting in (("ridge", 1.0), ("trees", (7, 0.1))):
+        made = walk.predict_with(model, setting, X, wild, X)
+        assert np.array_equal(made, walk.predict_with(model, setting, X, limited, X))
+    far = [replace(row, label=row.last_year + 100 * row.scale) for row in train]
+    guess = {1000.0: 5.0, 100.0: 8.0, 10.0: 4.0, 1.0: 3.0, 0.1: 2.0}
+    monkeypatch.setattr(
+        walk, "predict_with", lambda model, setting, X, z, new: np.full(len(new), guess[setting])
+    )
+    assert walk.tune("ridge", far, LOW) == (100.0, False)
+
+
 def test_default_settings_with_few_fitting_rows(invented_rows) -> None:
     rows = invented_rows(30, panel.grid_origins(D("2014-10-10"), D("2016-07-10")))
     train = walk.training_rows(rows, D("2016-07-10"), LOW)

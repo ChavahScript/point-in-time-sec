@@ -96,7 +96,7 @@ def company(rng: random.Random, cik: int, n_quarters: int) -> tuple[list[Filing]
 
 
 def panel_rows(n_companies: int, origins: list[dt.date], seed: int = 1) -> list[PanelRow]:
-    """One row per company and origin. A label becomes known 20 to 80 days after the origin."""
+    """One row per company and origin. A label becomes known 20 to 130 days after the origin."""
     rows = []
     for i in range(n_companies):
         rng = random.Random(f"{seed} {i}")
@@ -126,7 +126,7 @@ def panel_rows(n_companies: int, origins: list[dt.date], seed: int = 1) -> list[
             row = make_row(origin, member, {"revenue": revenue})
             if isinstance(row, str):
                 continue
-            wait = random.Random(f"{seed} {i} {origin}").randrange(20, 80)
+            wait = random.Random(f"{seed} {i} {origin}").randrange(20, 130)
             late = origin + dt.timedelta(days=wait)
             rows.append(replace(row, label=level[k + 1], label_known=late))
     return sorted(rows, key=lambda row: (row.origin, row.cik))
