@@ -117,6 +117,7 @@ def test_real_fixture_counts(empty: psycopg.Connection) -> None:
     expected |= {"form": 2, "not_us": 1, "filing_not_kept": 646, "tag_not_in_list": 2818}
     expected |= {"not_us_gaap": 94, "segments": 36, "sub_read": 22, "sub_kept": 19}
     expected |= {"num_read": 3999, "num_kept": 405, "duplicate_same": 0, "n_10k": 1, "n_10q": 16}
+    expected |= {"goods_only": 0}
     assert result.counts.as_dict() == expected
     assert result.counts.balanced()
     assert empty.execute(
@@ -199,6 +200,13 @@ def test_conflicting_values_abort(empty: psycopg.Connection, tmp_path: Path) -> 
     with pytest.raises(AsFiledError, match=r"100\.0000 and 101\.0000"):
         load.load_folder(empty, write(tmp_path / "c", [sub_row()], nums), refresh=False)
     assert rows(empty) == 0
+
+
+def test_filings_with_only_the_goods_tag(empty: psycopg.Connection, tmp_path: Path) -> None:
+    goods = {"tag": "SalesRevenueGoodsNet"}
+    nums = [num_row(**goods), num_row(), num_row(B, **goods), num_row(B, tag="Assets", qtrs="0")]
+    folder = write(tmp_path / "g", [sub_row(), sub_row(B)], nums)
+    assert load.load_folder(empty, folder, refresh=False).counts.goods_only == 1
 
 
 def test_same_value_twice(empty: psycopg.Connection, tmp_path: Path) -> None:

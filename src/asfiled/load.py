@@ -49,6 +49,15 @@ SUB_FIELDS = (
 NUM_FIELDS = ("adsh", "tag", "version", "ddate", "qtrs", "uom", "segments", "coreg", "value")
 ADSH = re.compile(r"\d{10}-\d{2}-\d{6}")
 ACCEPTED = re.compile(r"(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})(?:\.0)?")
+GOODS_TAG = b"SalesRevenueGoodsNet"
+"""Not one of the 22 tags. Filings that have no other revenue tag are counted for CK-5."""
+GOODS_TAGS = frozenset({GOODS_TAG})
+REVENUE_TAGS = (
+    "Revenues",
+    "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "RevenueFromContractWithCustomerIncludingAssessedTax",
+    "SalesRevenueNet",
+)
 SMALLEST = Decimal("0.0001")
 NumKey = tuple[str, str, dt.date, int]
 """(adsh, tag, ddate, qtrs)."""
@@ -86,7 +95,7 @@ class Difference:
 
 @dataclass
 class Counts:
-    """Rows read and kept, rejects by reason. `balanced` is LD-4."""
+    """Rows read and kept, rejects by reason. `balanced` is LD-4. `goods_only` is for CK-5."""
 
     sub_read: int = 0
     sub_kept: int = 0
@@ -97,6 +106,7 @@ class Counts:
     duplicate_same: int = 0
     n_10k: int = 0
     n_10q: int = 0
+    goods_only: int = 0
 
     def balanced(self) -> bool:
         sub = self.sub_kept + self.sub_rejected.total()
@@ -110,7 +120,8 @@ class Counts:
         result |= {reason: self.sub_rejected[reason] for reason in SUB_REASONS}
         result |= {reason: self.num_rejected[reason] for reason in NUM_REASONS}
         result |= {"duplicate_same": self.duplicate_same}
-        return result | {"n_10k": self.n_10k, "n_10q": self.n_10q}
+        result |= {"n_10k": self.n_10k, "n_10q": self.n_10q}
+        return result | {"goods_only": self.goods_only}
 
 
 @dataclass
@@ -317,6 +328,7 @@ def read_numbers(
     counts = parsed.counts
     kept = {adsh.encode("ascii"): adsh for adsh in parsed.filings}
     already = {adsh.encode("ascii"): adsh for adsh in parsed.already}
+    goods: set[str] = set()
     with source.open("num.txt") as file:
         for cells in read_table(file, "num.txt", NUM_FIELDS):
             counts.num_read += 1
@@ -331,6 +343,8 @@ def read_numbers(
             reason = reject_number(cells, tags)
             if reason is not None:
                 counts.num_rejected[reason] += 1
+                if cells[1] == GOODS_TAG and reject_number(cells, GOODS_TAGS) is None:
+                    goods.add(adsh)
                 continue
             key, value = _number(adsh, cells)
             before = parsed.numbers.get(key)
@@ -346,6 +360,8 @@ def read_numbers(
                     f"two values for {adsh} {key[1]} {key[2]} qtrs {key[3]}: {before} and {value}. "
                     "The batch was not loaded (LD-5)."
                 )
+    goods -= {adsh for adsh, tag, _, _ in parsed.numbers if tag in REVENUE_TAGS}
+    counts.goods_only = len(goods)
 
 
 def _number(adsh: str, cells: list[bytes]) -> tuple[NumKey, Decimal]:
@@ -552,6 +568,7 @@ def _counts_of(flat: dict[str, int]) -> Counts:
         duplicate_same=flat["duplicate_same"],
         n_10k=flat["n_10k"],
         n_10q=flat["n_10q"],
+        goods_only=flat.get("goods_only", 0),
     )
 
 
