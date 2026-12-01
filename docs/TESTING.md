@@ -451,10 +451,11 @@ In full-store runs the oracle reads rows exported from `raw`, so it no longer ch
 | ID | What | Size |
 |---|---|---|
 | FS-T1 | P1 and P7 on random dates, uniform from 2011-06-30 to 2026-09-30, seed 20261130 | 1,000 dates, 20 random companies each |
-| FS-T2 | P2 on random dates | 100 dates, 5 companies each |
+| FS-T2 | P2 on random dates, also `quarters` and `ttm` | 100 dates, 5 companies each |
 | FS-T3 | P8 on every `fy_minus_ytd3` row at 12 dates | all companies that were ever in a cohort |
 | FS-T4 | P11 on every training set the harness builds | 46 sets (8 burn-in, 36 scored, 2 live) |
 | FS-T5 | `as_of` and `quarters` timing for 300 companies | 5 dates; print p50 and max |
+| FS-T6 | as FS-T2, companies that were ever in a cohort | 150 dates, 5 companies each |
 
 Output goes to `reports/full_store.csv` with seed, commit and database counts. FS-T4 runs in M3.6 and again after M3.7 (the sets of 2026-10-10, 2026-12-10 and 2027-01-10 need the newest quarter), the others in M2.10.
 

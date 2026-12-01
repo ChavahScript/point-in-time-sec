@@ -58,42 +58,70 @@ def test_fs_t1_no_later_fact(store, record) -> None:
     assert later == 0
 
 
-def test_fs_t2_equals_the_oracle(store, record, tmp_path: Path) -> None:
-    """P2 on 100 random dates with 5 companies each. The oracle reads exported raw rows."""
-    from asfiled.core import oracle
-    from asfiled.fixture import export_oracle
-
-    rng = random.Random(SEED + 2)
-    ciks = companies(store)
-    closed = frozenset(row[0] for row in store.execute("select day from ref.closed_day").fetchall())
-    compared = mismatches = quarters = quarter_mismatches = 0
-    for number, t in enumerate(random_dates(rng, 100)):
-        chosen = sorted(rng.sample(ciks, 5))
-        folder = tmp_path / str(number)
-        export_oracle(store, chosen, folder)
-        filings, facts = oracle.read_fsds(folder, s.ITEM_TAGS)
-        reference = oracle.Oracle(filings, facts, s.ITEM_TAGS, closed)
-        expected, found = reference.as_of(t, chosen), s.as_of(store, t, chosen)
-        compared += len(expected | found)
-        mismatches += sum(expected.get(k) != found.get(k) for k in expected.keys() | found.keys())
-        a = s.oracle_quarters(reference.quarters(t, chosen))
-        b = s.quarters(store, t, chosen)
-        quarters += len(a | b)
-        quarter_mismatches += sum(a.get(k) != b.get(k) for k in a.keys() | b.keys())
-    record("FS-T2", "dates", 100)
-    record("FS-T2", "answers", compared)
-    record("FS-T2", "mismatches", mismatches)
-    record("FS-T2", "quarters", quarters)
-    record("FS-T2", "quarter_mismatches", quarter_mismatches)
-    assert compared > 0
-    assert (mismatches, quarter_mismatches) == (0, 0)
-
-
 def cohort_companies(store) -> list[int]:
     rows = store.execute("select distinct cik from report.cohort_member order by 1").fetchall()
     if not rows:
         pytest.skip("no cohort is built yet (step 2.7)")
     return [row[0] for row in rows]
+
+
+FLOWS = tuple(item for item, (kind, _, _) in s.ITEMS.items() if kind == "F")
+
+
+def compare_with_oracle(store, test: str, record, samples, folder: Path) -> None:
+    """as_of, quarters and ttm of (date, companies) samples against the oracle, every field.
+
+    The oracle reads exported raw rows.
+    """
+    from asfiled.core import oracle
+    from asfiled.fixture import export_oracle
+
+    closed = frozenset(row[0] for row in store.execute("select day from ref.closed_day").fetchall())
+    compared, differ = dict.fromkeys(("answers", "quarters", "ttm"), 0), 0
+    for number, (t, chosen) in enumerate(samples):
+        export_oracle(store, chosen, folder / str(number))
+        filings, facts = oracle.read_fsds(folder / str(number), s.ITEM_TAGS)
+        reference = oracle.Oracle(filings, facts, s.ITEM_TAGS, closed)
+        pairs = [
+            ("answers", reference.as_of(t, chosen), s.as_of(store, t, chosen)),
+            (
+                "quarters",
+                s.oracle_quarters(reference.quarters(t, chosen)),
+                s.quarters(store, t, chosen),
+            ),
+        ]
+        for item in FLOWS:
+            expected = {cik: s.oracle_ttm(reference.ttm(t, cik, item)) for cik in chosen}
+            expected = {cik: row for cik, row in expected.items() if row is not None}
+            pairs.append(("ttm", expected, s.ttm(store, t, chosen, item)))
+        for name, expected, found in pairs:
+            compared[name] += len(expected | found)
+            wrong = [k for k in expected.keys() | found.keys() if expected.get(k) != found.get(k)]
+            differ += len(wrong)
+            for key in wrong[:5]:
+                print(t, name, key, "oracle", expected.get(key), "store", found.get(key))
+    record(test, "dates", len(samples))
+    for name, count in compared.items():
+        record(test, name, count)
+    record(test, "mismatches", differ)
+    assert all(compared.values())
+    assert differ == 0
+
+
+def test_fs_t2_equals_the_oracle(store, record, tmp_path: Path) -> None:
+    """P2 on 100 random dates with 5 companies each."""
+    rng = random.Random(SEED + 2)
+    ciks = companies(store)
+    samples = [(t, sorted(rng.sample(ciks, 5))) for t in random_dates(rng, 100)]
+    compare_with_oracle(store, "FS-T2", record, samples, tmp_path)
+
+
+def test_fs_t6_cohort_companies_equal_the_oracle(store, record, tmp_path: Path) -> None:
+    """The same on 150 random dates with 5 companies each that were ever in a cohort."""
+    rng = random.Random(SEED + 6)
+    ciks = cohort_companies(store)
+    samples = [(t, sorted(rng.sample(ciks, 5))) for t in random_dates(rng, 150)]
+    compare_with_oracle(store, "FS-T6", record, samples, tmp_path)
 
 
 IDENTITY = """
