@@ -1,0 +1,36 @@
+{
+ "command": "asfiled backtest --data-through 2026-12-01",
+ "data_through": "2026-12-01",
+ "commit": "d4ac06f00d297b8bbb4014f98f7c55fe91bb9559",
+ "finished": "2026-12-01T23:28:58+00:00",
+ "seconds": 186,
+ "uv_lock_sha256": "3981cdceeb57d09b5fc25df1f46fd0a12c3d3037cc3d03f4749076f16080079a",
+ "panel": {
+  "panel_grid.csv": "db691a19196d2e81bebb1e995c0202323aec1586360b2b4442652379a4cf323b",
+  "panel_2026-11-30.csv": "0b1877a679cac9d10dad8c8e04a8cbdfe6a551aeefa88f7b0a79ed2b97643e64",
+  "commit": "0cb1b7e5ece0cd5d3111d654d79455be43d4f5c2",
+  "through": "2026-12-01"
+ },
+ "platform": {
+  "system": "macOS-26.2-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "python": "3.13.18",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "scikit-learn": "1.9.1",
+  "OMP_NUM_THREADS": "1"
+ },
+ "files": {
+  "backtest_burn_in.csv": "893a6b274bf7c71bdacc1cabef037875536413c7c0c0d1512938246a825ba150",
+  "backtest_coverage.csv": "8a84153ac340e29cdf1a5052d5a7e72e218966936ec9cb51ec8cdacf3fbeae01",
+  "backtest_difference.csv": "3a77a416ac437f9feccd55e607d1a401aa17eddcb3ec15184366dbdffb836057",
+  "backtest_fallbacks.csv": "17d7660820c9923129a6123665c52b5a24a7e67df67220410e77cdc375d18004",
+  "backtest_forecasts.csv": "d8d7a77ab9828c784d70f8106b33ec223e9ba6eacf71833fd0df1da8a3ca1557",
+  "backtest_no_outcome.csv": "5324cf4707ecfc469a7862c4f2cf12da9eec46b2d7f1dfa007fca4b414fa9560",
+  "backtest_overall.csv": "eb6808aa05e592b0df377ae003851f222fa7925670a3ed27b2ec6ea27d12f54f",
+  "backtest_samples.csv": "b9e884e987ae4a0084e1064888545fa35eea0d8884719afc5b20d43d616970f8",
+  "backtest_sector.csv": "6e6426d6d3c3f3c749552e06977cc2cf135e86085c648d4cf4328c30c4960364",
+  "backtest_size.csv": "fad1aff11fc5c8f7504ae3356fc37b50d6cc7ade748d4656e021a2869fdf4cab",
+  "backtest_year.csv": "88d4290a38789686e647d5187252665683e65f01893f3c7732a12fabf23e9614"
+ }
+}
