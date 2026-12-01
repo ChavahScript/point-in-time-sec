@@ -1,0 +1,82 @@
+"""Days on which EDGAR was closed (SPEC 7)."""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import re
+from collections.abc import Iterable, Mapping
+from typing import Any
+
+from asfiled.config import ROOT, AsFiledError, Config
+from asfiled.http import Client
+from asfiled.report_basic import read_csv, write_csv
+
+URL = "https://www.sec.gov/Archives/edgar/daily-index/{year}/QTR{quarter}/index.json"
+FUTURE = ROOT / "reference" / "closed_days_future.csv"
+TARGET = ROOT / "reference" / "edgar_closed_days.csv"
+FIRST_YEAR = 2011
+INDEX_NAME = re.compile(r"form\.(\d{8})\.idx")
+Quarter = tuple[int, int]
+Row = tuple[dt.date, str, str]
+
+
+def listing_days(listing: Mapping[str, Any]) -> set[dt.date]:
+    """Days that have a `form.YYYYMMDD.idx` in one quarterly listing."""
+    names = [item["name"] for item in listing["directory"]["item"]]
+    found = [match.group(1) for name in names if (match := INDEX_NAME.fullmatch(name))]
+    return {dt.datetime.strptime(text, "%Y%m%d").date() for text in found}
+
+
+def quarter_bounds(quarter: Quarter) -> tuple[dt.date, dt.date]:
+    """First and last calendar day of (year, 1 to 4)."""
+    year, number = quarter
+    first = dt.date(year, 3 * number - 2, 1)
+    following = dt.date(year + (number == 4), 3 * (number % 4) + 1, 1)
+    return first, following - dt.timedelta(days=1)
+
+
+def closed_days(
+    listings: Mapping[Quarter, Mapping[str, Any]], future: Iterable[Mapping[str, str]]
+) -> list[Row]:
+    """Weekdays without an index file, and later days from the future file.
+
+    Days after the last listed file are not past days. A weekday of a quarter whose listing is
+    missing counts as not listed, so it comes from the future file too.
+    """
+    future_rows = {dt.date.fromisoformat(row["day"]): row for row in future}
+    open_days = set().union(*(listing_days(listing) for listing in listings.values()))
+    if not open_days:
+        raise AsFiledError("the listings hold no form.YYYYMMDD.idx file; nothing was written")
+    last = max(open_days)
+    covered: set[dt.date] = set()
+    rows: list[Row] = []
+    for quarter in sorted(listings):
+        day, end = quarter_bounds(quarter)
+        source = URL.format(year=quarter[0], quarter=quarter[1])
+        while day <= min(end, last):
+            covered.add(day)
+            if day.isoweekday() <= 5 and day not in open_days:
+                known = future_rows.get(day)
+                rows.append((day, known["reason"] if known else "no daily index file", source))
+            day += dt.timedelta(days=1)
+    for day, row in future_rows.items():
+        if day not in covered and day > last:
+            rows.append((day, row["reason"], row["source"]))
+    return sorted(rows)
+
+
+def run_fetch(args: argparse.Namespace, config: Config) -> int:
+    """`fetch days`: read every quarterly listing since 2011 and write the table."""
+    today = dt.date.today()
+    wanted = [(y, q) for y in range(FIRST_YEAR, today.year + 1) for q in range(1, 5)]
+    started = today - dt.timedelta(days=4)
+    wanted = [quarter for quarter in wanted if quarter_bounds(quarter)[0] <= started]
+    listings = {}
+    with Client.from_config(config) as client:
+        for year, number in wanted:
+            listings[year, number] = client.get_json(URL.format(year=year, quarter=number))
+    rows = closed_days(listings, read_csv(FUTURE))
+    write_csv(TARGET, ("day", "reason", "source"), rows)
+    print(f"{len(wanted)} listings read, {len(rows)} closed days written")
+    return 0

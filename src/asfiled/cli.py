@@ -76,13 +76,13 @@ def _store_commands(top: argparse._SubParsersAction) -> None:
     cmd.add_argument("--range", dest="quarter_range", metavar="FIRST:LAST")
     cmd.add_argument("--load", action="store_true", help="load each file after its download")
     cmd.add_argument("--delete", action="store_true", help="delete each zip after its load")
-    cmd.add_argument("--keep", action="store_true", help="keep zips that were not deleted")
+    cmd.add_argument("--keep", action="store_true", help="allow other zips to wait in data/raw")
     cmd = _add(fetch, "days", "asfiled.days:run_fetch", "write reference/edgar_closed_days.csv")
 
     load = _group(top, "load", "load files into raw")
     cmd = _add(load, "fsds", "asfiled.load:run_fsds", "load one quarterly zip")
     cmd.add_argument("quarter", help="such as 2026q3")
-    cmd.add_argument("--keep", action="store_true", help="keep the zip after the load")
+    cmd.add_argument("--delete", action="store_true", help="delete the zip after the load")
     cmd.add_argument("--replace", action="store_true", help="replace a reposted file (LD-7)")
     cmd = _add(
         load, "fixture", "asfiled.load:run_fixture", "load a folder with sub.txt and num.txt"
