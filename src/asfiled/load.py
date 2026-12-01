@@ -186,18 +186,24 @@ Source = FolderSource | ZipSource
 def read_table(file: IO[bytes], name: str, fields: tuple[str, ...]) -> Iterator[list[bytes]]:
     """Rows of a tab-delimited file without quoting (LD-1), reduced to the named fields.
 
-    Lines end with a newline byte only. A row with another number of fields than the header is an
-    error: a lost field boundary would move every later column.
+    Lines end with a newline byte only. A row of sub.txt with another number of fields than the
+    header is an error, because a lost field boundary moves every later column. In num.txt a tab
+    inside a quoted segment name or a footnote gives a row more fields (26 of 3,409,930 rows of
+    2025q2). The columns before the tab keep their place: the cut segment is not blank, so LD-3
+    rejects the row as before, and a footnote is the last column. Fewer fields are an error.
     """
+    surplus_ok = name == "num.txt"
     header = file.readline().rstrip(b"\n").split(b"\t")
     names = [column.decode("ascii") for column in header]
     missing = [wanted for wanted in fields if wanted not in names]
     if missing:
         raise AsFiledError(f"{name} has no column {', '.join(missing)}")
     picks = [names.index(wanted) for wanted in fields]
+    if surplus_ok and picks != list(range(len(fields))):
+        raise AsFiledError(f"{name}: the columns are {' '.join(names)}, expected {fields} first")
     for number, line in enumerate(file, start=2):
         cells = line.rstrip(b"\n").split(b"\t")
-        if len(cells) != len(header):
+        if len(cells) != len(header) and not (surplus_ok and len(cells) > len(header)):
             raise AsFiledError(
                 f"{name} line {number}: {len(cells)} fields, the header has {len(header)}"
             )
