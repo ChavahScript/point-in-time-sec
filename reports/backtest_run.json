@@ -1,9 +1,9 @@
 {
  "command": "asfiled backtest --data-through 2026-12-01",
  "data_through": "2026-12-01",
- "commit": "69ce7c9469449e79c09daf593891b128d184b28d",
- "finished": "2026-12-01T23:25:43+00:00",
- "seconds": 249,
+ "commit": "d4ac06f00d297b8bbb4014f98f7c55fe91bb9559",
+ "finished": "2026-12-01T23:28:58+00:00",
+ "seconds": 186,
  "uv_lock_sha256": "3981cdceeb57d09b5fc25df1f46fd0a12c3d3037cc3d03f4749076f16080079a",
  "panel": {
   "panel_grid.csv": "db691a19196d2e81bebb1e995c0202323aec1586360b2b4442652379a4cf323b",
