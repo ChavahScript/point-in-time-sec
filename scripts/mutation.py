@@ -4,8 +4,8 @@
     uv run python scripts/mutation.py --only MU3 MU7  some of them
     uv run python scripts/mutation.py --write         also write reports/mutants.csv
 
-The drill works on the commit that is HEAD when it starts, not on the working tree, and changes neither. Every
-mutant gets its own copy of the sources and tests in a temporary folder and its own database
+The drill works on the commit that is HEAD when it starts, not on the working tree, and changes
+neither. Every mutant gets its own copy of the sources and tests in a temporary folder and its own database
 `<test database>_mutation_test` on the test server; both are removed at the end.
 
 How a mistake is planted. A mutant is described by what it does, not by a line number, so that the
@@ -432,7 +432,7 @@ def head() -> str:
 
 
 def make_copy(folder: Path, commit: str) -> Path:
-    """The state of one commit, with a Hypothesis profile that neither shrinks nor draws new seeds."""
+    """One commit, with a Hypothesis profile that neither shrinks nor draws new seeds."""
     archive = folder / "head.tar"
     subprocess.run(["git", "archive", "-o", str(archive), commit], cwd=ROOT, check=True)
     with tarfile.open(archive) as tar:
