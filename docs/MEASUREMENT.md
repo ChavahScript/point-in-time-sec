@@ -1,6 +1,6 @@
 # MEASUREMENT: what is measured, how, and what may be said
 
-Version 1.2, 2026-12-01. No measurement exists yet. Definitions are in [SPEC.md](SPEC.md); this file says how to run, report and word them.
+Version 1.3, 2026-12-01. Definitions are in [SPEC.md](SPEC.md); this file says how to run, report and word them. The measured tables are in [RESULTS.md](RESULTS.md), made from `reports/`; the tables of section 5 are the form.
 
 ## 1. Rules
 
@@ -15,10 +15,10 @@ Version 1.2, 2026-12-01. No measurement exists yet. Definitions are in [SPEC.md]
 
 | ID | Quantity | Unit | Command | Output |
 |---|---|---|---|---|
-| ME1 | companies, filings, numbers kept, by year | count | `asfiled db status` | `reports/counts.csv` |
+| ME1 | companies, filings, numbers kept; filings by quarter file | count | `asfiled db status --write`, `asfiled check counts` | `reports/store.csv`, `reports/counts.csv` |
 | ME2 | random dates tested, later facts found | count | `pytest -m full_store` (FS-T1) | `reports/full_store.csv` |
-| ME3 | answers compared with the oracle, mismatches | count | `pytest -m full_store` (FS-T2) | `reports/full_store.csv` |
-| ME4 | golden values matched at the first run, and after corrections | of 60 | `pytest -m golden` | `reports/golden.csv` |
+| ME3 | answers compared with the oracle, mismatches | count | `pytest -m full_store` (FS-T2, FS-T6) | `reports/full_store.csv` |
+| ME4 | golden values matched at the first run, and after corrections | of 60 | `pytest -m golden`, `scripts/golden_report.py --write` | `reports/golden_first_run.txt`, `reports/golden.csv` |
 | ME5 | values compared with the second feed, exact matches, causes of mismatches | %, counts | `asfiled check feed2` | `reports/feed2.csv` |
 | ME6 | balance sheets that tie | % | `asfiled check identity` | `reports/identity.csv` |
 | ME7 | Q1 + Q2 + Q3 equals nine months; Q4 against printed Q4; refused rows by code and year; derived revenue quarters at or below zero | %, counts | `asfiled check quarters` | `reports/quarters.csv` |
@@ -27,12 +27,12 @@ Version 1.2, 2026-12-01. No measurement exists yet. Definitions are in [SPEC.md]
 | ME10 | days from quarter end to known_date, by filer status and year | median, 90th percentile | `asfiled report lag` | `reports/lag.csv` |
 | ME11 | first-reported revenue quarters later changed, and by how much | %, median % | `asfiled report restated` | `reports/restated.csv` |
 | ME12 | cohort sizes, refusals by reason | count | `asfiled cohort build` | `reports/cohort_counts.csv` |
-| ME13 | back-test accuracy, five models | section 5 | `asfiled backtest --data-through 2026-12-10` | `reports/backtest_*.csv` |
+| ME13 | back-test accuracy, five models | section 5 | `asfiled backtest --data-through D` | `reports/backtest_*.csv` (first run, D = 2026-12-01), `reports/backtest_2026-12-10/` (from 2026-12-11) |
 | ME14 | interval coverage and width | %, scaled | `asfiled backtest` | `reports/backtest_coverage.csv` |
 | ME15 | live quarter, each lock by itself | section 5 | `asfiled score` | `reports/score-2026-12.csv`, `reports/score-2027-01.csv` |
 | ME16 | workbook (later): inputs, checks, recomputed cells | count | `asfiled workbook lint` | `reports/workbook.csv` |
 | ME17 | run times: load per quarter, as_of, quarters, back-test | seconds | printed by each command | `reports/timing.csv` |
-| ME18 | mutation drill: mutants tried, caught, first failing test | count | procedure of TESTING section 6 | `reports/mutants.csv` |
+| ME18 | mutation drill: mutants tried, caught, first failing test | count | `scripts/mutation.py --write` | `reports/mutants.csv` |
 | ME19 | cost of the known-at rule | % | `asfiled report lag` | `reports/known_at.csv` |
 
 ## 3. Baselines

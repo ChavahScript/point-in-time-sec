@@ -6,10 +6,10 @@ Version 1.2, 2026-12-01. Everything marked "read" was opened on 2026-11-30 or 20
 
 | ID | Source | Address | Used for | Size | Terms |
 |---|---|---|---|---|---|
-| S1 | SEC Financial Statement Data Sets | <https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets> | all history | 63 zips for 2011q1-2026q3: 5,402 MB; largest 121.92 MB (2025q3) | public information, section 2 |
+| S1 | SEC Financial Statement Data Sets | <https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets> | all history | 63 zips for 2011q1-2026q3: 5,402 MB on the page, 5,664,071,116 bytes as served (`manifest/fsds.csv`); largest 121.92 MB on the page, 127,842,298 bytes (2025q3) | public information, section 2 |
 | S2 | Readme of S1 | <https://www.sec.gov/files/financial-statement-data-sets.pdf> | field definitions | 312,788 bytes | same |
 | S3 | Submissions API | `https://data.sec.gov/submissions/CIK##########.json` | acceptance times, forms, 8-K items, names | about 144 to 165 KB of text per large filer (six read) | same |
-| S4 | Companyfacts API | `https://data.sec.gov/api/xbrl/companyfacts/CIK##########.json` | newest quarter, second feed | [X] MB per company, measure on the first ten | same |
+| S4 | Companyfacts API | `https://data.sec.gov/api/xbrl/companyfacts/CIK##########.json` | newest quarter, second feed | 0.30 to 5.7 MB per company, median 3.0 MB (300 companies, 2026-12-01, `manifest/api.csv`) | same |
 | S5 | Companyconcept API | `https://data.sec.gov/api/xbrl/companyconcept/CIK##########/us-gaap/TAG.json` | spot checks | a few KB | same |
 | S6 | EDGAR filing index pages | `https://www.sec.gov/Archives/edgar/data/{cik}/{accession without dashes}/{accession}-index.htm` | acceptance time to the second, items | a few KB | same |
 | S7 | 10-K and 10-Q documents | `https://www.sec.gov/Archives/edgar/data/{cik}/{accession without dashes}/` | workbook, golden file | 1 to 10 MB each, fetched by `golden fetch` through the project's client | same |
@@ -176,12 +176,12 @@ The toy fixtures (`toy_a`, `toy_cal`, `leak_toy`, `msft_fy2017`, `adbe_fy2025`) 
 
 | # | CHECK: | Settle by | When |
 |---|---|---|---|
-| 1 | `accepted` is New York time in every file, not only in the three 2009 filings compared | CK-3, 50 filings | M2.7 |
+| 1 | settled 2026-12-01: `accepted` is New York time in 50 of 50 drawn filings from 2012 on, 25 in summer and 25 in winter (CK-3, `reports/tz.csv`) | | |
 | 2 | settled 2026-12-01: a period end that is equally far from two month ends goes to the earlier one (35 of 35 facts, SPEC AP-3) | | |
 | 3 | posting date of 2026q4.zip | look from Jan 4 on | M3.7 |
-| 4 | whether fewer filings, or only fewer numbers, explain the smaller files since 2025q2 | CK-1 | M2.2 |
-| 5 | the full list of closed days 2011-2026. Settled in kind on 2026-12-01: the daily index shows them (eight quarterly listings were read: 2011 Q1, 2012 Q4, 2018 Q4, 2021 Q1 and Q4, 2024 Q4, 2025 Q1 and Q4); the OPM page lists 2011 to 2030 | `asfiled fetch days`, CK-6 | M2.1, M2.7 |
-| 6 | size of companyfacts responses | measure ten | M3.7 |
+| 4 | settled 2026-12-01: from 2025q2 on the zips have 51 to 108% of the bytes of a year before, but the rows of `num.txt` are 99.5 to 105.8% and the kept numbers 90.0 to 96.8% of a year before (`manifest/fsds.csv`); 10-K and 10-Q filings are 90.5 to 97.5% (CK-1). The size of the zip says nothing about the kept data. CK-1 flags 2016q3 (a hole, SPEC 4.3) and 2024q1 (88.3%: in 2024 the 90-day limit fell on Monday, April 1, and 205 10-Ks were filed that day, so they are in 2024q2) | | |
+| 5 | settled 2026-12-01: 64 listings were read, with two corrections (SPEC 7); 186 closed days to the end of 2027; CK-6 finds no filing accepted on a closed day. Days without a filing in the store and the reason: what-does-not-tie. The future days were computed from the federal holiday rules and not yet read from the EDGAR calendar and OPM pages | read both pages before the January lock | M3.10 |
+| 6 | settled 2026-12-01: companyfacts 0.30 to 5.7 MB, median 3.0 MB, 848 MB for 300 companies; submissions median 0.16 MB; 60 MB compressed on disk for all 600 responses | | |
 | 7 | whether openpyxl can write a data table that Excel accepts; same-sheet rule for its input cells; which program recalculates the workbook | try it | M1 |
 | 8 | which Tableau edition is free, can save to Tableau Public and runs on this Mac; its limits | the download page in a browser (it refused an automated read) | later |
 | 9 | "Enable release immutability" is shown for the repository | Settings, Releases | M3.9, before 2026-12-12 |
@@ -190,8 +190,8 @@ The toy fixtures (`toy_a`, `toy_cal`, `leak_toy`, `msft_fy2017`, `adbe_fy2025`) 
 | 12 | status of the SEC proposal of 2026-05-05 on semiannual reports | SEC page | before each lock |
 | 13 | Damodaran's January 2027 update (announced for early January); the workbook uses the January 2026 files | page | M1 |
 | 14 | the text of Foster (1977) was not read; the model is taken from its common description | a library, DOI 10.2308/tar-4493420 | M3.2 |
-| 15 | `coreg` blank although `nciks` is 8 in 2009q2: how later files mark co-registrants | look at 20 filings with nciks above 1 | M2.2 |
+| 15 | settled in part 2026-12-01: no row of the 64 files reached the `coreg` reject rule (0 of 187,269,387), so rows of co-registrants carry a segment or are not in the file | | |
 | 16 | `publishedAt` is set by GitHub when a draft is published (the API page read describes `created_at` only) | publish a test release in a private repository and look | M3.9 |
-| 18 | whether the API feed holds every filing accepted up to 17:30 on 2026-12-10 when it is read on 2026-12-11 | compare with the daily index of 2026-12-10 | M3.9 |
-| 19 | the JSON layout of the daily-index listing against the `synthetic_*` file | `fetch days` | M2.1 |
+| 18 | in part settled 2026-12-01: the daily indexes of 2026-10-01 to 2026-11-30 list 272 10-K and 10-Q filings of the cohort, all 272 are stored (CK-10). Still to do for 2026-12-10 | `check index` on 2026-12-11 | M3.9 |
+| 19 | settled 2026-12-01: 64 listings were read; two are committed in `tests/fixtures/daily_index` | | |
 | 17 | the Docker fallback of SPEC 3.1 (the daemon was off) | run it if Homebrew fails | M2.1 |

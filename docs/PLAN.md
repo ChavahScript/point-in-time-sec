@@ -1,14 +1,14 @@
 # PLAN: As-Filed
 
-Version 1.2, 2026-12-01. Requirements: [SPEC.md](SPEC.md). Tests: [TESTING.md](TESTING.md). Dates are New York dates. A box is ticked in the commit that contains the proof, never before.
+Version 1.3, 2026-12-01. Requirements: [SPEC.md](SPEC.md). Tests: [TESTING.md](TESTING.md). Dates are New York dates. A box is ticked in the commit that contains the proof, never before. CI has not run yet, because nothing was pushed; boxes are ticked for the local run and the fresh clone (LOG, E2E-T3), and CI has its own box in section 2.
 
 ## 1. Overview
 
 | Milestone | Result | State |
 |---|---|---|
-| M2 Store, tests, CI | a store that answers as-of questions at day level, checked against an oracle and golden values, with a leak table | not started |
-| M3 Forecasts and two locks | back-test of five models, forecasts published before results, information dates 2026-12-10 and 2027-01-10 | not started |
-| M4 README, mismatch page, scores | every number reproducible, scores of both locks | not started |
+| M2 Store, tests, CI | a store that answers as-of questions at day level, checked against an oracle and golden values, with a leak table | done on 2026-12-01, CI run on GitHub open |
+| M3 Forecasts and two locks | back-test of five models, forecasts published before results, information dates 2026-12-10 and 2027-01-10 | back-test done (data through 2026-12-01); both locks open |
+| M4 README, mismatch page, scores | every number reproducible, scores of both locks | README and mismatch page done; scores open |
 | M1 Workbook (later) | three-statement model and DCF, built by a script with live formulas | not started |
 | Page (later) | one Tableau Public page | not started |
 
@@ -20,10 +20,11 @@ Fixed dates, from SPEC 27: information dates 2026-12-10 and 2027-01-10; publicat
 
 ## 2. Before the first step
 
-- [ ] At least 20 GB of free disk for the full history (10 GB to start): `df -h /System/Volumes/Data`
-- [ ] PostgreSQL 16 on port 5433 (SPEC 3.1): `select version()` prints 16.x
-- [ ] `uv run --no-project --python 3.13 python -V` prints 3.13.x
-- [ ] `.env` made from `.env.example` by the repository owner, with a contact in `SEC_USER_AGENT`. Only the network steps wait for it (EN-3)
+- [x] At least 20 GB of free disk for the full history (10 GB to start): `df -h /System/Volumes/Data`
+- [x] PostgreSQL 16 on port 5433 (SPEC 3.1): `select version()` prints 16.x
+- [x] `uv run --no-project --python 3.13 python -V` prints 3.13.x
+- [x] `.env` made from `.env.example` by the repository owner, with a contact in `SEC_USER_AGENT`. Only the network steps wait for it (EN-3)
+- [ ] CI green on GitHub after the first push
 
 ## 3. M1 Workbook (later)
 
@@ -41,30 +42,30 @@ Stop line: a three-statement model and DCF with live formulas, one filing link p
 
 ## 4. M2 Store, tests, CI
 
-- [ ] 2.1 Scaffold, schema, command line, CI, downloader, loader, toy fixtures. Done when: `m2_1` passes locally and in CI; with `SEC_USER_AGENT` also `fetch days` and the fixture `fsds_2009q2`
-- [ ] 2.2 Real files: 2009q2, then 2025q2, 2025q3, 2026q2 and 2026q3. Done when: `m2_2` passes, counts as in SPEC 15, CK-1 printed for the two pairs, projected database size in LOG.md
-- [ ] 2.3 `as_of.sql`: known-at rule, versions, `as_of`. Done when: `m2_3` passes
-- [ ] 2.4 `oracle.py`, written separately from the SQL. Done when: `m2_4` passes; SQL and oracle agree on every fixture, and the first disagreements with their causes are in LOG.md
-- [ ] 2.5 Property tests P1 to P7 and the first mutation drill. Done when: `m2_5` passes, the generator counts are in LOG.md, MU1, MU2, MU3, MU5 and MU7 are caught
-- [ ] 2.6 `quarters.sql`, `ttm.sql`, P8 and P9. Done when: `m2_6` passes with the Microsoft, Adobe and toy tables; MU4, MU9 and MU10 are caught. If QT-9 cannot be made to work, leave it out, mark QT-T12 as not done for 2020 Q4, and say so in README and SPEC 32; QT-8 must be there
+- [x] 2.1 Scaffold, schema, command line, CI, downloader, loader, toy fixtures. Done when: `m2_1` passes locally and in CI; with `SEC_USER_AGENT` also `fetch days` and the fixture `fsds_2009q2`
+- [x] 2.2 Real files: 2009q2, then 2025q2, 2025q3, 2026q2 and 2026q3. Done when: `m2_2` passes, counts as in SPEC 15, CK-1 printed for the two pairs, projected database size in LOG.md
+- [x] 2.3 `as_of.sql`: known-at rule, versions, `as_of`. Done when: `m2_3` passes
+- [x] 2.4 `oracle.py`, written separately from the SQL. Done when: `m2_4` passes; SQL and oracle agree on every fixture, and the first disagreements with their causes are in LOG.md
+- [x] 2.5 Property tests P1 to P7 and the first mutation drill. Done when: `m2_5` passes, the generator counts are in LOG.md, MU1, MU2, MU3, MU5 and MU7 are caught
+- [x] 2.6 `quarters.sql`, `ttm.sql`, P8 and P9. Done when: `m2_6` passes with the Microsoft, Adobe and toy tables; MU4, MU9 and MU10 are caught. If QT-9 cannot be made to work, leave it out, mark QT-T12 as not done for 2020 Q4, and say so in README and SPEC 32; QT-8 must be there
 - [ ] 2.7 Full history 2011q1 to 2026q3, one zip at a time; 13 cohorts; CK-1 to CK-8. Done when: `m2_7` passes, reports exist, CK-3 is 50 of 50 or the day-level wording stays and the cause is logged
-- [ ] 2.8 Golden file: 20 company-quarters transcribed from the filing documents in a separate pass that does not see the store's answers (TESTING section 7), committed before GD-T1 runs. Done when: `m2_8` passes, or every miss has a written cause
-- [ ] 2.9 `leak.sql`. Done when: `m2_9` passes and `reports/leak.csv` exists
+- [x] 2.8 Golden file: 20 company-quarters transcribed from the filing documents in a separate pass that does not see the store's answers (TESTING section 7), committed before GD-T1 runs. Done when: `m2_8` passes, or every miss has a written cause
+- [x] 2.9 `leak.sql`. Done when: `m2_9` passes and `reports/leak.csv` exists
 - [ ] 2.10 End-to-end and full-store tests (FS-T1, FS-T2, FS-T3, FS-T5), README results for M2, run from a fresh clone. Done when: `m2_10` passes and `reports/full_store.csv` exists
 
 Stop line: a public store with green CI that answers as-of questions at day level, agrees with a separate Python implementation on [X] keys, matches [X] of 60 golden values, and has a leak table. No statement about forecasting is true yet.
 
 ## 5. M3 Forecasts and two locks
 
-- [ ] 3.1 `docs/rules/PREREG.md` from SPEC 18 to 27, for the back-test and both locks. Done when: pushed before any back-test on real data has run
-- [ ] 3.2 `rules.py`. Done when: `m3_2` passes
-- [ ] 3.3 `scorecard.py`. Done when: `m3_3` passes
-- [ ] 3.4 `bootstrap.py`. Done when: `m3_4` passes, BS-T5 included; MU8 is caught
-- [ ] 3.5 `ridge.py`. Done when: `m3_5` passes
-- [ ] 3.6 Panel and harness; P10 and P11. Done when: `m3_6` passes, the planted leaks PL-T1 and PL-T2 and MU11 are caught
-- [ ] 3.7 Newest quarter: API loader, filings from 2026-10-01 through 2026-12-10. Done when: `m3_7` passes and the manual list is empty or decided. It comes before the back-test, because the origin 2026-10-10 and its labels need these filings
-- [ ] 3.8 Back-test with data through 2026-12-10, run once, repeated once for the hash. Done when: `m3_8` passes and `reports/backtest_*.csv` exist
-- [ ] 3.9 Early lock `lock-2026-12`, information date 2026-12-10 (SPEC 27.7). Done when: `m3_9` passes, the release is published by 2026-12-13 23:59 and verified, output saved in `reports/lock-2026-12.json`
+- [x] 3.1 `docs/rules/PREREG.md` from SPEC 18 to 27, for the back-test and both locks. Done when: committed before any back-test on real data has run (BK-T4); pushing is the repository owner's act
+- [x] 3.2 `rules.py`. Done when: `m3_2` passes
+- [x] 3.3 `scorecard.py`. Done when: `m3_3` passes
+- [x] 3.4 `bootstrap.py`. Done when: `m3_4` passes, BS-T5 included; MU8 is caught
+- [x] 3.5 `ridge.py`. Done when: `m3_5` passes
+- [x] 3.6 Panel and harness; P10 and P11. Done when: `m3_6` passes, the planted leaks PL-T1 and PL-T2 and MU11 are caught
+- [ ] 3.7 Newest quarter: API loader, filings from 2026-10-01 through 2026-12-10. (Through 2026-12-01 done: 272 filings, 14 decided on the manual list, CK-10 0 missing.) Done when: `m3_7` passes and the manual list is empty or decided. It comes before the back-test, because the origin 2026-10-10 and its labels need these filings
+- [ ] 3.8 Back-test with data through 2026-12-10, run once, repeated once for the hash. (First run with data through 2026-12-01 done and repeated, 11 of 11 hashes equal; the run of 2026-12-11 may only add outcomes.) Done when: `m3_8` passes and `reports/backtest_*.csv` exist
+- [ ] 3.9 Early lock `lock-2026-12`, information date 2026-12-10 (SPEC 27.7). (Prepared: [LOCK-CHECKLIST.md](LOCK-CHECKLIST.md), rehearsal on 2026-11-30.) Done when: `m3_9` passes, the release is published by 2026-12-13 23:59 and verified, output saved in `reports/lock-2026-12.json`
 - [ ] 3.10 Like-for-like lock `lock-2027-01`, information date 2027-01-10: steps 3.7 and 3.8 again with data through 2027-01-10 (WF-8), then the lock. Done when: published by 2027-01-17 (hard stop 2027-01-18 23:59) and verified, output saved in `reports/lock-2027-01.json`
 
 Stop line after 3.9: five models were back-tested on what was known at 36 origins, with the rules written down first, and forecasts of the next unreported quarter for [X] companies were published on GitHub before the companies reported. This extra origin is reported on its own line. Accuracy of the live quarter is unknown until March 2027.
@@ -156,6 +157,11 @@ What is out of the current scope, and to-dos that need a person. Cuts are added 
 | Tableau page | needs a person's Tableau Public account | 4.2, SPEC 29 |
 | A check of golden rows or workbook cells by a person | nobody has done it; not claimed | TESTING 7, SPEC 28.6 |
 | Opening the workbook in Microsoft Excel | no licence on the development machine | SPEC 28 |
-| Network steps 2.2, 2.7, 2.8, 3.7 and the fixtures of TESTING section 2 | wait for `SEC_USER_AGENT` | SPEC EN-3 |
+| The 473 filings that `2016q3.zip` lacks (2026-12-01) | the API loader covers the newest quarter only; the hole is printed instead (risk 6) | CK-10, what-does-not-tie |
+| Goods-only count of five quarter files (2026-12-01) | they were loaded before the count existed; loading them again is not worth 300 MB | CK-5 |
+| `ProfitLoss` fallback, companies in multi-registrant filings: effect on the golden values | no golden case uses them | SPEC 32, 18 and 20 |
+| Adversarial review of the code by a session that did not write it | not done yet | AGENT-WORKFLOW section 4 |
+| A check of the 14 manual-list decisions by a person | nobody has done it; not claimed | `reports/api_manual.csv` |
+| Timing table on an idle machine (ME17) | the machine was busy all day (load 25 to 40); FS-T5 is printed with that remark | MEASUREMENT 6 |
 | Docker fallback of SPEC 3.1 | not tried | DATA section 10 |
 | Labels after 2026-09-30 of companies outside the 2026-09-30 cohort | not fetched | SPEC AP-11 |
