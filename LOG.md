@@ -38,3 +38,13 @@ Also log, as they happen: a changed default (SPEC section 32), a CHECK that was 
 
 - The count of keys was first written as 149,540, from a throwaway script that also counted durations of 12 quarters. The loader's own count is 149,427 (149,426 numbers kept and 1 refused key, 2 rows `two_values`). SPEC LD-5 and the entry above carry the corrected number
 - Full history: 63 files 2011q1 to 2026q3 loaded, 5,664,071,116 bytes of zips
+
+## 2026-12-01 tests from the specification
+
+- Changed: tests of TESTING 5 for steps 2.1 to 2.3, 2.5 to 2.10, 3.2 to 3.9 and 1.1, property tests P1 to P11, end-to-end hashes, full-store tests, `scripts/mutation.py`. Written from SPEC and TESTING without reading `sql/core/` or `src/asfiled/core/`
+- Generator of P1 to P7, 300 examples (`pytest tests/core/test_properties.py -k generator_reaches`): evening acceptance 214, restatement 140, unchanged repeat 135, same-day pair 162; also acceptance at 17:30 135, filed after 197 and before 173 the acceptance day, closed weekday skipped 46, amended form 197, two tags of one item 55
+- Mutants (`scripts/mutation.py --write`, reports/mutants.csv): 11 of 11 caught; 10 by every test that TESTING 6 names. BS-T5 does not fail for MU8, because redrawing origins alone covers about as well in that simulation; BS-T2 and the exact-draw test fail
+- Full store (`pytest -m full_store -k "fs_t1 or fs_t2 or fs_t5"`, reports/full_store.csv): 3,950,823 answers at 1,000 dates, 0 later facts; 101,202 answers and 84,378 quarters against the oracle, 0 mismatches
+- Found by the drill and the planted leak: PL-T1 and the WF-7 part of PN-T6 could not fail on the first invented data (every label was known before the next origin, or after it); the data of both tests was changed
+- Failing: CK-T5 (names of the classes) and CK-T7 (counts.csv has no commit column; other reports not made yet); GD-T3 and BK-T1 to BK-T4 wait for the golden file and the back-test
+- Open: FS-T3 on all 13 cohorts (only 2026-09-30 is stored), FS-T4, E2E-T3
