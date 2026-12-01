@@ -141,7 +141,7 @@ All settings come from environment variables. `.env` is git-ignored. Network com
 
 - [EN-1] A network command must fail before the first request if `SEC_USER_AGENT` is empty or contains `example`. The message names the variable and the file `.env`.
 - [EN-2] Tests must refuse to run if `ASFILED_TEST_DSN` names a database whose name does not end in `_test`.
-- [EN-3] Everything except the network commands (`fetch`, `api fetch`, `golden fetch`, `check tz`, `check feed2`, `check quarters` for CK-8) works without `.env`: the three `ASFILED_` variables default to the values of the table above, and the committed toy fixtures need no SEC file. `.env` is created by the repository owner, who types `SEC_USER_AGENT` into it; no code and no test writes, logs or prints it.
+- [EN-3] Everything except the network commands (`fetch`, `api fetch`, `golden fetch`, `check tz`, `check feed2`, `check index`, `check quarters` for CK-8) works without `.env`: the three `ASFILED_` variables default to the values of the table above, and the committed toy fixtures need no SEC file. `.env` is created by the repository owner, who types `SEC_USER_AGENT` into it; no code and no test writes, logs or prints it.
 
 ## 4. Source records
 
@@ -880,13 +880,14 @@ If `2026q4.zip` is posted before the January lock, load it into the test databas
 | CK-1 | 10-K and 10-Q filings kept per quarter file | no quarter more than 10% below the same quarter a year earlier; otherwise list it and compare with the submissions feed. (Zip sizes fell from 113 to 119 MB in 2024 to 58 to 81 MB in 2025q4 to 2026q3.) |
 | CK-2 | total_assets equals liabilities_and_equity per (filing, ddate) | print the share; list every miss above 1 dollar |
 | CK-3 | time zone | 50 filings drawn with a fixed seed, 25 in summer time and 25 in winter time, from 2012 on: FSDS `accepted` equals the submissions time in New York, rounded to the nearest minute, 50 of 50. Until it passes, no claim finer than a day |
-| CK-4 | second SEC feed | default 2,000 values: the first 100 companies of the 2026-09-30 cohort in digest order, 20 values each drawn by a fixed seed, spread over items; equal means same accession, same tag, same rounded period, exact value. Mismatches are classified one by one into causes |
+| CK-4 | second SEC feed | default 2,000 values: the first 100 companies of the 2026-09-30 cohort in digest order, 20 values each drawn by a fixed seed, spread over items; equal means same accession, same tag, same rounded period, exact value. Every other value gets one class: `value` (another value for that period), `period` (the same value in another period of the filing), `only_fsds` (the feed has no such fact). `only_api` (a fact that the quarterly file lacks) cannot occur in this draw, because companyfacts holds the notes too |
 | CK-5 | filings with no revenue item; filings whose only revenue tag is SalesRevenueGoodsNet | print counts by year |
 | CK-6 | open days without a filing in the store; filings accepted on closed days; weekdays where the daily index and the OPM list differ | each explained or fixed |
 | CK-7 | Q1 + Q2 + Q3 equals nine months, per company and year, as known at the 10-K date; derived revenue quarters at or below zero; refused rows by code and year | print the shares; list misses |
 | CK-8 | Q4 against companyfacts | for 2012 to 2020, 10-K notes often carry a three-month Q4 fact; compare with `fy_minus_ytd3`; print the share that agree |
+| CK-10 | daily index of a range of days against the store: 10-K and 10-Q filings (no amendments) of companies that have a filing within 200 days of the range, or of one cohort | print filings listed, stored and missing per day; list every missing filing. Used when CK-1 or CK-6 shows a hole, and for the newest quarter before a lock |
 
-Commands: CK-1 `check counts`, CK-2 `check identity`, CK-3 `check tz`, CK-4 `check feed2`, CK-5 `check tags`, CK-6 `check days`, CK-7 and CK-8 `check quarters`. Each writes `reports/NAME.csv`. CK-3, CK-4 and CK-8 call SEC, within the limits of section 14; the others read the database only.
+Commands: CK-1 `check counts`, CK-2 `check identity`, CK-3 `check tz`, CK-4 `check feed2`, CK-5 `check tags`, CK-6 `check days`, CK-7 and CK-8 `check quarters`, CK-10 `check index`. Each writes `reports/NAME.csv` with the commit of the code in the last column. CK-3, CK-4, CK-8 and CK-10 call SEC, within the limits of section 14; the others read the database only.
 
 - [CK-9] A check never changes data. It prints a table and writes it to `reports/`.
 
@@ -1417,6 +1418,7 @@ Commands: `uv run asfiled <command>`. The network commands of EN-3 need `uv run 
 | `check counts` | M2.2 | CK-1 |
 | `cohort build` | M2.7 | section 18 |
 | `check identity`, `check tz`, `check feed2`, `check tags`, `check days`, `check quarters` | M2.7 | CK-2 to CK-8, section 17 |
+| `check index --first D --last D`, with `--cohort D` for the companies of one cohort | M2.7, M3.7 | CK-10 |
 | `leak --d0 2012-01-31 --d1 2026-09-30` | M2.9 | section 13, writes `reports/leak.csv` |
 | `panel build` | M3.6 | section 19 |
 | `api fetch --cohort 2026-09-30 --through 2026-12-10`, `api load` | M3.7 | section 16 (`--through` names the information date; AP-1 to AP-12) |

@@ -128,6 +128,13 @@ def _check_commands(top: argparse._SubParsersAction) -> None:
         if name == "quarters":
             cmd.add_argument("--no-network", action="store_true", help="CK-7 only")
 
+    cmd = _add(
+        check, "index", "asfiled.index_check:run", "CK-10 daily index against the store (network)"
+    )
+    cmd.add_argument("--first", type=_date, required=True)
+    cmd.add_argument("--last", type=_date, required=True)
+    cmd.add_argument("--cohort", type=_date, help="only the companies of this cohort")
+
 
 def _analysis_commands(top: argparse._SubParsersAction) -> None:
     cohort = _group(top, "cohort", "cohorts (SPEC 18)")

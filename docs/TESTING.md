@@ -226,6 +226,7 @@ Before trusting P1 to P7, count over 300 examples: how many had an evening accep
 | CK-T4 | index time 21:16:46 against file time 21:17:00; 21:16:46 against 21:16:00 | agree; disagree |
 | CK-T5 | two feeds: equal, missing on one side, different value, different period | classified equal, only_fsds, only_api, value, period |
 | CK-T6 | a store with no filing on an open Wednesday | the day is listed |
+| CK-T8 | lines of a daily index: 10-K, 10-K/A, 10-Q under two registrants, 8-K; one 10-Q is not stored | the 10-K and the 10-Q count, the 10-Q once; it is listed as missing (CK-10) |
 | CK-T7 | `reports/` | the files counts.csv, identity.csv, tz.csv, feed2.csv, tags.csv, days.csv, quarters.csv and cohort_counts.csv exist and carry the git commit that made them |
 
 ### M2.8 Golden (`m2_8`, `golden`)
