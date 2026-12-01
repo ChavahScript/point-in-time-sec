@@ -15,28 +15,11 @@ pytestmark = [pytest.mark.m2_8, pytest.mark.golden]
 
 PATH = ROOT / "tests" / "golden" / "golden_20.csv"
 ROWS_FOLDER = FIXTURES / "golden_rows"
-COLUMNS = [
-    "case_id",
-    "cik",
-    "company",
-    "quarter_end",
-    "as_of",
-    "fy",
-    "fq",
-    "revenue",
-    "net_income",
-    "total_assets",
-    "unit",
-    "revenue_long",
-    "revenue_short",
-    "net_income_long",
-    "net_income_short",
-    "accession_1",
-    "accession_2",
-    "section",
-    "transcribed_on",
-    "note",
-]
+HEADER = (
+    "case_id,cik,company,quarter_end,as_of,fy,fq,revenue,net_income,total_assets,unit,"
+    "revenue_long,revenue_short,net_income_long,net_income_short,"
+    "accession_1,accession_2,section,transcribed_on,note"
+)
 VALUES = ("revenue", "net_income", "total_assets")
 CODES = ("no_fye", "fye_changed", "off_calendar", "missing_ytd", "basis_unknown")
 CASES = [f"g{i:02d}" for i in range(1, 21)]
@@ -133,7 +116,7 @@ def test_gd_t3_file() -> None:
     rows = golden()
     with PATH.open(encoding="utf-8", newline="") as file:
         lines = list(csv.reader(file))
-    assert lines[0] == COLUMNS
+    assert ",".join(lines[0]) == HEADER
     assert [line[0] for line in lines[1:]] == CASES
     assert len(rows) == 20
     for case_id, row in rows.items():
