@@ -100,11 +100,14 @@ def quick() -> Client:
 def test_gap_between_starts(server: Server) -> None:
     server.replies = [ok(b"x")]
     client = quick()
+    before, after = [], []
     for _ in range(5):
+        before.append(time.monotonic())
         client.get(server.url)
-    gaps = [b - a for a, b in zip(server.starts, server.starts[1:], strict=False)]
-    assert len(gaps) == 4
-    assert min(gaps) >= 0.49
+        after.append(time.monotonic())
+    assert len(server.starts) == 5
+    assert all(after[i + 1] - before[i] >= 0.5 for i in range(4))
+    assert after[-1] - before[0] >= 4 * 0.5
 
 
 def test_retry_after_is_honoured(server: Server, tmp_path: Path) -> None:

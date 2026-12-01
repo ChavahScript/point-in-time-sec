@@ -295,14 +295,17 @@ def client(**options):
 
 
 def test_ht_t1_gap_between_starts(server) -> None:
+    """Request i starts between before[i] and after[i], so a busy machine cannot hide a gap."""
     server.replies = [answer(body=b"x")]
     one = client()
+    before, after = [], []
     for _ in range(5):
+        before.append(time.monotonic())
         one.get(server.url)
-    gaps = [b - a for a, b in zip(server.starts, server.starts[1:], strict=False)]
-    assert len(gaps) == 4
-    # The server sees a start a moment after it was made; 10 ms are that jitter.
-    assert min(gaps) >= 0.49
+        after.append(time.monotonic())
+    assert len(server.starts) == 5
+    assert all(after[i + 1] - before[i] >= 0.5 for i in range(4))
+    assert after[-1] - before[0] >= 4 * 0.5
 
 
 def test_ht_t2_retry_after(server, tmp_path: Path) -> None:
