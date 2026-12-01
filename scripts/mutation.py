@@ -4,7 +4,7 @@
     uv run python scripts/mutation.py --only MU3 MU7  some of them
     uv run python scripts/mutation.py --write         also write reports/mutants.csv
 
-The drill works on the committed state (HEAD), not on the working tree, and changes neither. Every
+The drill works on the commit that is HEAD when it starts, not on the working tree, and changes neither. Every
 mutant gets its own copy of the sources and tests in a temporary folder and its own database
 `<test database>_mutation_test` on the test server; both are removed at the end.
 
@@ -424,10 +424,17 @@ settings.register_profile(
 """
 
 
-def make_copy(folder: Path) -> Path:
-    """The committed state, with a Hypothesis profile that neither shrinks nor draws new seeds."""
+def head() -> str:
+    done = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
+    )
+    return done.stdout.strip()
+
+
+def make_copy(folder: Path, commit: str) -> Path:
+    """The state of one commit, with a Hypothesis profile that neither shrinks nor draws new seeds."""
     archive = folder / "head.tar"
-    subprocess.run(["git", "archive", "-o", str(archive), "HEAD"], cwd=ROOT, check=True)
+    subprocess.run(["git", "archive", "-o", str(archive), commit], cwd=ROOT, check=True)
     with tarfile.open(archive) as tar:
         tar.extractall(folder, filter="data")
     archive.unlink()
@@ -552,10 +559,10 @@ def prepare(copy: Path, dsn: str) -> None:
         raise SystemExit(f"the fixtures did not load in the copy:\n{done.stdout}{done.stderr}")
 
 
-def drill(mutant: Mutant, dsn: str) -> Outcome:
+def drill(mutant: Mutant, dsn: str, commit: str) -> Outcome:
     outcome = Outcome(mutant)
     with tempfile.TemporaryDirectory(prefix="as-filed-mutant-") as name:
-        copy = make_copy(Path(name))
+        copy = make_copy(Path(name), commit)
         prepare(copy, dsn)
         outcome.where = plant(mutant, copy, dsn)
         if not outcome.where:
@@ -584,13 +591,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     base = psycopg.conninfo.conninfo_to_dict(test_dsn)["dbname"].removesuffix("_test")
     name = f"{base}_mutation_test"
     dsn = psycopg.conninfo.make_conninfo(test_dsn, dbname=name)
+    commit = head()
     outcomes = []
     try:
         for mutant in chosen:
             with psycopg.connect(test_dsn, autocommit=True) as admin:
                 admin.execute(f'drop database if exists "{name}" with (force)')
                 admin.execute(f'create database "{name}" template template0')
-            outcome = drill(mutant, dsn)
+            outcome = drill(mutant, dsn, commit)
             outcomes.append(outcome)
             state = "not planted" if not outcome.planted else "caught"
             if outcome.planted and not outcome.caught:
@@ -606,9 +614,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         with psycopg.connect(test_dsn, autocommit=True) as admin:
             admin.execute(f'drop database if exists "{name}" with (force)')
     if args.write:
-        commit = subprocess.run(
-            ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
-        ).stdout.strip()
         rows = [
             (
                 o.mutant.name,
