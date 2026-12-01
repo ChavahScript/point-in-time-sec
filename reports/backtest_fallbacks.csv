@@ -1,0 +1,7 @@
+model,fallback,rows
+growth,growth_limited,344
+foster,floored,30
+foster,no_ar1,457
+foster,phi_limited,874
+ridge,floored,45
+trees,floored,26
