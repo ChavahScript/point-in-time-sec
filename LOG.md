@@ -61,3 +61,10 @@ Also log, as they happen: a changed default (SPEC section 32), a CHECK that was 
 - Changed: SPEC AP-3, its vector 2023-02-14 and default 7, DATA check 2, `api.round_ddate` and the tests of AP-T1, in one commit. The expected value was wrong, the source is SEC's own file
 - Effect: no filing loaded from the API so far has such a date (`ties` 0). The published first-run number of CK-4 stays 1,999 of 2,000
 - Open: no tie on 14 February was seen
+
+## 2026-12-01 before the first back-test on real data
+
+- Rules: `docs/rules/PREREG.md` is committed (2568561) and unchanged. The code that makes forecasts is the code of that commit; changes since then touch the API rounding of ties (no tie in the loaded filings), reports and the rehearsal option
+- Data: 64 quarterly files and the API filings accepted from 2026-10-01 to 2026-12-01 17:30 (fetched after 17:50). D of this first run is 2026-12-01; the run with D = 2026-12-10 follows on 2026-12-11 and may only add outcomes (WF-8)
+- Ran: `uv run asfiled panel build --rehearse 2026-11-30`, 49 grid origins, 13,788 rows, SHA-256 db691a19..., 123 s; `uv run pytest -q -m m3_6`, 87 passed (P10, P11, PL-T1, PL-T2, WF-T1 to WF-T6); `uv run pytest -q -m full_store -k fs_t4`, 46 training sets, 0 late labels, 0 late features, 0 rows off the grid
+- Decided on the manual list, before any forecast was made: 14 filings, all accepted after 2026-10-10 (`reports/api_manual.csv`)
