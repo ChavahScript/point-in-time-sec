@@ -53,3 +53,11 @@ Also log, as they happen: a changed default (SPEC section 32), a CHECK that was 
 
 - Found: with the fixed draws that Hypothesis uses when `CI` is set, `CI=true pytest -q` failed once in the generator test and in SF-T8, which runs it again; two situations were near the limit of 30 (two tags of one item 32)
 - Changed: closed weekdays and a second tag of the same item are drawn more often. Counts over 300 examples now (`pytest tests/core/test_properties.py -k generator_reaches`, one local run): evening acceptance 235, restatement 136, unchanged repeat 116, same-day pair 161, closed weekday skipped 212, two tags of one item 219
+
+## 2026-12-01 AP-3 changed: a tie goes to the earlier month end
+
+- Found: CK-4 (`asfiled check feed2`, first run) gave 1,999 of 2,000 equal and one `period`: Wolverine World Wide, 0000110471-14-000008, capital spending, end 2013-06-15. Both month ends are 15 days away; the quarterly file has 2013-05-31 and AP-3 said the later one
+- Checked: 37 facts with such an end date in the stored companyfacts of the 300 cohort companies; 35 are in the quarterly files, all at the earlier month end (two companies, April and June), 2 are in neither place
+- Changed: SPEC AP-3, its vector 2023-02-14 and default 7, DATA check 2, `api.round_ddate` and the tests of AP-T1, in one commit. The expected value was wrong, the source is SEC's own file
+- Effect: no filing loaded from the API so far has such a date (`ties` 0). The published first-run number of CK-4 stays 1,999 of 2,000
+- Open: no tie on 14 February was seen

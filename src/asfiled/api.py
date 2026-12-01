@@ -110,11 +110,11 @@ class Plan:
 
 
 def round_ddate(end: dt.date) -> tuple[dt.date, bool]:
-    """AP-3: the nearest month end, and whether two were equally near (then the later one)."""
+    """AP-3: the nearest month end, and whether two were equally near (then the earlier one)."""
     this = end.replace(day=calendar.monthrange(end.year, end.month)[1])
     before = end.replace(day=1) - dt.timedelta(days=1)
     back, forward = end - before, this - end
-    return (this if forward <= back else before), forward == back
+    return (this if forward < back else before), forward == back
 
 
 def round_qtrs(start: dt.date | None, end: dt.date) -> int:

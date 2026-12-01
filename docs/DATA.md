@@ -177,7 +177,7 @@ The toy fixtures (`toy_a`, `toy_cal`, `leak_toy`, `msft_fy2017`, `adbe_fy2025`) 
 | # | CHECK: | Settle by | When |
 |---|---|---|---|
 | 1 | `accepted` is New York time in every file, not only in the three 2009 filings compared | CK-3, 50 filings | M2.7 |
-| 2 | how SEC rounds a period end that is equally far from two month ends | compare API `end` with FSDS `ddate` where they differ | M3.7 |
+| 2 | settled 2026-12-01: a period end that is equally far from two month ends goes to the earlier one (35 of 35 facts, SPEC AP-3) | | |
 | 3 | posting date of 2026q4.zip | look from Jan 4 on | M3.7 |
 | 4 | whether fewer filings, or only fewer numbers, explain the smaller files since 2025q2 | CK-1 | M2.2 |
 | 5 | the full list of closed days 2011-2026. Settled in kind on 2026-12-01: the daily index shows them (eight quarterly listings were read: 2011 Q1, 2012 Q4, 2018 Q4, 2021 Q1 and Q4, 2024 Q4, 2025 Q1 and Q4); the OPM page lists 2011 to 2030 | `asfiled fetch days`, CK-6 | M2.1, M2.7 |

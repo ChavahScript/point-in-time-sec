@@ -845,7 +845,7 @@ Sources, one request per company each: `https://data.sec.gov/submissions/CIK####
 
 - [AP-1] Use only accession numbers that are not in `raw.filing` already.
 - [AP-2] `accepted` = `acceptanceDateTime` (UTC) converted to America/New_York, stored without zone, precision `s`. Then the same `core.known_date`.
-- [AP-3] `ddate` = fact `end` rounded to the nearest month end. A tie goes to the later month end and is logged (CHECK: SEC's own rule for ties).
+- [AP-3] `ddate` = fact `end` rounded to the nearest month end. A tie goes to the earlier month end and is logged. SEC does the same: of 37 facts with such an end date in the cached companyfacts of the 300 cohort companies, 35 (two companies, period ends of 15 April and 15 June) are in the quarterly files, all at the earlier month end (measured on 2026-12-01; the first text said later, and check CK-4 found the difference: Wolverine, 0000110471-14-000008, end 2013-06-15, `ddate` 2013-05-31). A tie in February was not seen.
 - [AP-4] `qtrs` = round((end - start + 1 day) / 91.3125); 0 for a fact without `start`.
 - [AP-5] Keep us-gaap, USD, the 22 tags, and only facts whose accession number is a filing with a form of LD-2 (the `form` of a fact can be another one, for example 8-K). Load every period the filing prints, not only the newest: QT-8 and QT-9 need the comparatives. Companyfacts holds only facts that apply to the whole entity, so there is no segments filter.
 - [AP-6] Ignore `fy`, `fp` and `frame`. They describe the filing or today's choice, not the fact. `frame` marks one filing per period, chosen later, so it leaks. The frames API must never be used.
@@ -868,7 +868,7 @@ Rounding vectors:
 | 2023-01-01 | 2022-12-31 | | 84 days | 84 | 1 |
 | 2024-02-15 | 2024-02-29 | | 168 days | 168 | 2 |
 | 2024-02-14 | 2024-01-31 | | 252 days | 252 | 3 |
-| 2023-02-14 | 2023-02-28 (tie) | | 153 days (5 months) | 153 | 2 |
+| 2023-02-14 | 2023-01-31 (tie) | | 153 days (5 months) | 153 | 2 |
 | 2026-06-13 | 2026-05-31 | | 371 days (53 weeks) | 371 | 4 |
 
 If `2026q4.zip` is posted before the January lock, load it into the test database and compare it with the API rows. Print the differences. Do not switch sources for that lock.
@@ -1463,7 +1463,7 @@ A rule change to watch: on 2026-05-05 SEC proposed letting companies file semian
 | 4 | Which nine months for Q4 | same vintage (QT-3); refused when the two numbers are not known to be on one basis (QT-8, QT-9) |
 | 5 | Printed three-month Q4 | ignored (QT-2); used only in check CK-8 |
 | 6 | TTM | sum of four; roll-forward is a check |
-| 7 | Month-end ties | later month end, logged |
+| 7 | Month-end ties | earlier month end, as in the quarterly files; logged |
 | 8 | Load window | 2011q1; first cut 2012q1; second cut 2015q1 (then the scored back-test starts 2020-01-10) |
 | 9 | Financial companies | dropped at load |
 | 10 | Label | first-reported discrete quarter |

@@ -42,7 +42,8 @@ def api():
         ("2023-01-01", "2022-12-31", False),
         ("2024-02-15", "2024-02-29", False),
         ("2024-02-14", "2024-01-31", False),
-        ("2023-02-14", "2023-02-28", True),
+        ("2023-02-14", "2023-01-31", True),
+        ("2013-06-15", "2013-05-31", True),
         ("2026-06-13", "2026-05-31", False),
     ],
 )
@@ -51,9 +52,9 @@ def test_ap_t1_ddate(api, end: str, ddate: str, tie: bool) -> None:
 
 
 def nearest_month_end(day: dt.date) -> dt.date:
-    """AP-3; a tie goes to the later month end."""
+    """AP-3; a tie goes to the earlier month end."""
     before, after = s.month_end(day, -1), s.month_end(day)
-    return after if (after - day) <= (day - before) else before
+    return after if (after - day) < (day - before) else before
 
 
 def test_ap_t1_every_day_of_eight_years(api) -> None:
