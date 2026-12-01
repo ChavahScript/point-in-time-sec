@@ -1,9 +1,10 @@
 """Newest quarter from the submissions and companyfacts APIs (SPEC 16).
 
 `api fetch` stores two compressed responses per company in data/api/THROUGH/. `api load` turns them
-into rows of raw. A filing that cannot be taken without a guess goes on reports/api_manual.csv. A
-person decides it there in the column `decision`: `accept` (a true restatement), `tag:NAME` (the
-revenue tag to use) or `skip`. The next `api load` follows the decision.
+into rows of raw. A filing that cannot be taken without a guess goes on reports/api_manual.csv and is
+decided there in the column `decision`: `accept` (a true restatement), `tag:NAME` (the revenue tag
+to use) or `skip`, each with a note that names what the filing prints. The next `api load` follows
+the decision.
 """
 
 from __future__ import annotations
