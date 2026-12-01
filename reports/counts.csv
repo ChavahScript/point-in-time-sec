@@ -1,0 +1,6 @@
+quarter,n_10k,n_10q,filings,year_ago,percent_of_year_ago,flagged
+2009q2,1,16,17,,,false
+2025q2,464,3479,3943,,,false
+2025q3,277,3423,3700,,,false
+2026q2,405,3395,3800,3943,96.37,false
+2026q3,251,3315,3566,3700,96.38,false
