@@ -194,6 +194,8 @@ Two small files were opened: `2009q1.zip` (13,540 bytes, headings only) and `200
 - The readme gives `accepted` as 19 characters. The files hold `2009-05-07 17:17:00.0`. The seconds are always zero in the 22 rows read. The value is rounded to the nearest minute. Three filings compared with their EDGAR index pages: 0000796343-09-000026 prints 21:16:46 and the file holds 21:17:00; 0000092380-09-000018 prints 17:51:39 and 17:52:00; 0001193125-09-096522 prints 18:50:18 and 18:50:00.
 - The index page times and the file times agree, so the file time is New York time for those three. Three filings from one month are not proof. Section 17 has the 50-filing test.
 - The submissions API gives `acceptanceDateTime` in UTC. Evidence: accession 0000878927-26-000031 is `2026-10-28T12:57:35.000Z` in the feed and 08:57:35 on its index page (New York is UTC-4 on that date); 0000878927-26-000033 is `2026-11-04T21:06:01.000Z` and 16:06:01 (UTC-5).
+- 26 rows of `num.txt` in 2025q2 hold a tab inside a quoted `segments` name, so they have 11 fields instead of 10 (read on 2026-12-01). The surplus field comes after the cut segment, and that segment is not blank, so the rows are rejected as before.
+- `2016q3.zip` holds almost no filing accepted from 2016-08-29 to 2016-09-27. The daily index lists 480 10-K and 10-Q filings of companies of the store on those 21 open days; the file holds 7 of them (CK-10, `reports/index_2016-08-15_2016-10-07.csv`). The missing numbers appear later, as comparatives; they are late, never early. The cohort of 2016-09-30 has 3 of the 455 companies concerned, the cohorts of 2015 and 2017 have 22 and 19.
 - The 2009q2 file holds two 10-Q/A filings (Safeway, Southwest) without the original 10-Q. An original without XBRL is not in the data, so the first row can be later than the first time the number was public. Such rows are late, never early. The load window starts in 2011, after the first years of XBRL, to avoid most of them.
 
 ## 5. Data model
@@ -264,6 +266,7 @@ create table raw.num (
 
 - [DM-1] No table in `raw` or `core` has a column named `prevrpt`, `fy` or `fp`. A test reads `information_schema.columns`.
 - [DM-2] `raw` is append-only. No code issues UPDATE or DELETE on `raw.filing` or `raw.num`, except the test database and the documented `--replace` path in section 15.
+- `db migrate` keeps a ledger of the applied SQL files in `ref.applied_file`. A file of `sql/schema` must not change after it was applied. A change in `sql/core` or `sql/report` drops and rebuilds both schemas, so the cohorts are built again after it.
 - [DM-3] Values are `numeric` in the database and `Decimal` in the oracle. Floating point starts at the panel (section 19).
 
 Core relations (section 8):
@@ -335,7 +338,7 @@ Definitions.
 - [KA-3] `known_date` is the later of the candidate and `filed`.
 - [KA-4] 17:30:00 itself counts as after the cut-off. The file time is rounded to the minute, so 17:30:00 can stand for 17:30:29. Late is the safe side.
 - [KA-5] The function reads only its arguments and `ref.closed_day`.
-- [KA-6] A null argument gives a null result. The loader rejects such a row before it gets here.
+- [KA-6] A null argument gives a null result. The loader never stores such a row: a kept filing without `accepted`, `filed` or `period` aborts the batch and names the accession number (it did not happen in 64 files).
 
 Why: Regulation S-T, 17 CFR 232.13(a)(2), dates a transmission that begins after 5:30 p.m. Eastern as of the next business day (<https://www.law.cornell.edu/cfr/text/17/232.13>). SEC's data page says some submissions that begin after 5:30 p.m. are disseminated the next business day (<https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data>). Paragraph (b) of the rule lets the filing date be adjusted, so `filed` can be earlier than the acceptance day; taking the later date handles that.
 
@@ -359,7 +362,7 @@ Worked examples (A to E are REAL rows of the 2009q2 file; F to K are TOY with re
 
 Closed days come from `reference/edgar_closed_days.csv` (columns day, reason, source), 2011-01-01 to 2027-12-31, written by `asfiled fetch days`.
 
-- Past days. EDGAR keeps one index file per business day. A Monday to Friday without a `form.YYYYMMDD.idx` was a closed day. The listings are small JSON files, one per quarter: `https://www.sec.gov/Archives/edgar/daily-index/{year}/QTR{n}/index.json`, 64 requests for 2011 to 2026. (The accessing-edgar-data page above describes these folders; robots.txt does not disallow them.) Days after the last listed file are not past days.
+- Past days. EDGAR keeps one index file per business day. A Monday to Friday without a `form.YYYYMMDD.idx` was a closed day, with two corrections that were found when all 64 listings were read on 2026-12-01: some quarters of 2011 to 2014 hold `form.YYYYMMDD.idx.gz` instead, which counts too; and eleven weekdays without any index file were open, because EDGAR accepted filings on them. They are listed in `reference/edgar_open_days.csv` with one accession number each: 2013-06-14, 2014-12-31, 2016-03-31, 2016-06-30, 2023-07-06, 07 and 10 to 14. The resulting table has 186 closed days. The listings are small JSON files, one per quarter: `https://www.sec.gov/Archives/edgar/daily-index/{year}/QTR{n}/index.json`, 64 requests for 2011 to 2026. (The accessing-edgar-data page above describes these folders; robots.txt does not disallow them.) Days after the last listed file are not past days.
 - Future days, to the end of 2027: kept in `reference/closed_days_future.csv` (same columns), transcribed from the EDGAR calendar page for the current year (<https://www.sec.gov/submit-filings/filer-support-resources/edgar-calendar>) and the OPM list (<https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/>). `fetch days` merges it in; where a listing exists, the listing wins.
 
 Until `fetch days` has run, `reference/edgar_closed_days.csv` does not exist. Tests of sections 7 to 13 therefore use `tests/fixtures/closed_days.csv`, which is committed: the OPM federal holidays (observed days) of 2016 to 2021 and 2024 to 2027 without Inauguration Day, and the EDGAR closures named below. It is a fixture, not a statement about EDGAR, and no real load may use it.
@@ -408,7 +411,7 @@ REAL example (Microsoft, CIK 789019, fiscal year ends June 30). Values in millio
 | 0001564590-18-009307 | 10-Q | 2018-04-26 16:10:21 | quarter to 2018-03-31: 26,819; nine months 80,275; prior year, restated: 23,212 and 70,966 |
 | 0001564590-18-019062 | 10-K | 2018-08-03 11:03:33 | year to 2018-06-30: 110,360; year to 2017-06-30, restated: 96,571; year to 2016-06-30, restated: 91,154 |
 
-Fixture conventions, all fixtures made from this file: `countryba` US, `sic` 7372, `nciks` 1, `afs` 1-LAF, `uom` USD, `version` `us-gaap/` plus the year, values in dollars. The fixture rounds the acceptance times above to the nearest minute, as FSDS does; the filing date is the same day in all fourteen. Microsoft's numbers carry the tag SalesRevenueNet up to the 10-Q of 2018-04-26 and RevenueFromContractWithCustomerExcludingAssessedTax in the 10-K of 2018-08-03; Adobe's carry Revenues.
+Fixture conventions, all fixtures made from this file: `countryba` US, `sic` 7372, `nciks` 1, `afs` 1-LAF, `uom` USD, `version` `us-gaap/` plus the year, values in dollars. The fixture rounds the acceptance times above to the nearest minute, as FSDS does (16:03:30 is a tie and is rounded up, as in 17); the filing date is the same day in all fourteen. Microsoft's numbers carry the tag SalesRevenueNet up to the 10-Q of 2018-04-26 and RevenueFromContractWithCustomerExcludingAssessedTax in the 10-K of 2018-08-03; Adobe's carry Revenues.
 
 The other comparatives of these filings are left out of the fixture on purpose, to keep it small. The two numbers for 2016-03-31 are in, because section 10.2 needs them.
 
@@ -434,7 +437,7 @@ Performance. `as_of` for 300 companies at one date should take under 5 seconds o
 
 Derive the calendar from dates, not from `fy` and `fp`.
 
-- [FC-1] The fiscal year end month of a company at T is the month of `fye` in its most recent filing known at T that has one (order: known_date, accepted, adsh).
+- [FC-1] The fiscal year end month of a company at T is the month of `fye` in its most recent filing known at T that has one (order: known_date, accepted, adsh). A `fye` that does not start with 01 to 12 counts as none; none occurs in the 64 files.
 - [FC-2] For a period end with month m and year end month e, let k be the number of months from e to m, 0 to 11. k = 3, 6, 9, 0 means fiscal quarter 1, 2, 3, 4. Any other k is off the calendar.
 - [FC-3] The fiscal year label is the calendar year in which the fiscal year ends. (SEC's `fy` can differ for January and February year ends. Ours is by definition.)
 - [FC-4] Refusal codes, in this order of priority:
@@ -442,7 +445,7 @@ Derive the calendar from dates, not from `fy` and `fp`.
 | Code | Meaning |
 |---|---|
 | `no_fye` | no filing known at T has `fye` |
-| `fye_changed` | among filings known at T whose `period` is later than 24 months before the company's latest known `period`: two different year end months, or any form 10-KT or 10-QT (or their amendments) |
+| `fye_changed` | among filings known at T whose `period` is later than 24 months before the company's latest known `period`: two different year end months, or any form 10-KT or 10-QT (or their amendments). "24 months before" steps by months to the month end, as in 10.1: for a latest period 2022-02-28 the limit is 2020-02-29 |
 | `off_calendar` | k is not 0, 3, 6 or 9 |
 | `missing_ytd` | a subtraction is needed and the shorter number was not known in time (QT-4) |
 | `basis_unknown` | a subtraction is needed and the two numbers are not known to be on one basis (QT-8, QT-9) |
@@ -498,7 +501,7 @@ One row per (cik, item, ddate) for which at least one usable number is known at 
 - [QT-6] `mixed_basis` is true when the row is a subtraction and the shorter number known at t differs from the one used. It is a warning, not a refusal.
 - [QT-7] For every `fy_minus_ytd3` row with a value, value plus the nine-month number used equals the year number exactly.
 - [QT-8] Basis rule. Let a be the longer number's `value_since`. If on the day before a the longer number had an answer with another value, it was restated on a. Then the shorter number must have been restated too: its value known on a must differ from its value known on the earlier answer's `value_since` (not known then counts as different). If it does not differ, the value is null and the code is `basis_unknown`.
-- [QT-9] The same for a new year. Let a year's number be first known on day a, and not restated since (`value_since` = `first_known` = a). If on that same day the previous fiscal year's number changed and the test of QT-8, applied to the previous year with day a, gives `basis_unknown`, the new year's Q4 is `basis_unknown` too: that 10-K is on another basis than the 10-Qs before it. If the previous year's number did not change on day a, or it or its nine months are not in the store, QT-9 does not apply.
+- [QT-9] The same for a new year. Let a year's number be first known on day a, and not restated since (`value_since` = `first_known` = a). If on that same day the previous fiscal year's number changed and the test of QT-8, applied to the previous year with day a, gives `basis_unknown`, the new year's Q4 is `basis_unknown` too: that 10-K is on another basis than the 10-Qs before it. If the previous year's number did not change on day a, or it or its nine months are not in the store, QT-9 does not apply. "Changed on day a" means that the answer at the end of a differs from the answer at the end of the day before; "not in the store" means not known on day a.
 
 Period ends step by calendar months to the month end: three months before 2025-05-31 is 2025-02-28; three months after 2024-02-29 is 2024-05-31.
 
@@ -693,7 +696,7 @@ How wrong are the shortcuts that people use instead of acceptance times?
 
 ### 13.1 Current-period facts
 
-A current-period fact is the first version of (cik, item, ddate) in a filing whose `period` equals `ddate`, with this duration: clock I: qtrs 0. Clock Q: qtrs 4 if the form starts with 10-K, else qtrs 1. Clock Y: the largest qtrs from 1 to 4 in that filing.
+A current-period fact is the first version of (cik, item, ddate) in a filing whose `period` equals `ddate`, with this duration: clock I: qtrs 0. Clock Q: qtrs 4 if the form starts with 10-K, else qtrs 1. Clock Y: the largest qtrs from 1 to 4 that the filing has for that item and date. There is one fact per (cik, item, ddate), from the first such filing; filings without that duration are skipped. `is_annual` is "the form starts with 10-K", for every clock. `first_value` and `first_known` belong to the key over all its versions, so an earlier comparative counts.
 
 Interface:
 
@@ -731,10 +734,11 @@ At (company, item, T), a clock's answer is (ddate, value) of the current-period 
 - [LK-2] A cell differs if the two answers are not identical, nulls included.
 - [LK-3] A differing cell is one of: `early_period` (clock ddate later than truth ddate, or truth is nothing), `late_period` (clock ddate earlier, or clock is nothing), `other_value` (same ddate, different value).
 - [LK-4] differ = early_period + late_period + other_value.
+- With null or empty `ciks` the table has four rows of zeros. "In the store" in LK-1 means that the company has a filing, with or without a listed item.
 
 ### 13.4 Days
 
-Per current-period fact, not per cell.
+Per current-period fact, not per cell. All current-period facts of the companies count, not only those between d0 and d1.
 
 - `period_end`, `plus_45_90`, `both`: days early = first_known minus the visible date. A fact is early if that is above zero.
 - `latest_value`: days early = last_since minus first_known, for facts where last_value differs from first_value. A fact is early if the values differ.
@@ -790,7 +794,7 @@ Input: one zip. Output: rows in `raw.batch`, `raw.filing`, `raw.num`, refreshed 
 
 Steps: read `sub.txt` from the zip without extracting it; keep filings; stream `num.txt`; keep numbers; COPY into the tables inside one transaction; refresh the views (DM-5); write counts.
 
-- [LD-1] Parse with tab as the delimiter and quoting off. Never use a CSV default dialect. `num.txt` footnotes contain quote characters.
+- [LD-1] Parse with tab as the delimiter and quoting off. A row of `num.txt` may have surplus fields (4.3); a row with fewer fields than the header, or any other number of fields in `sub.txt`, aborts the batch. Never use a CSV default dialect. `num.txt` footnotes contain quote characters.
 - [LD-2] Keep a filing if all hold. The first failing rule is its reject reason, in this order.
 
 | Order | Reason | Rule |
@@ -818,7 +822,7 @@ Steps: read `sub.txt` from the zip without extracting it; keep filings; stream `
 - [LD-4] Reject counts by reason plus kept equals rows read, for both files.
 - [LD-5] Two numbers of one file that pass rules 1 to 8 with the same (filing, tag, ddate, qtrs) and different values: none of the rows of that key is kept, each is counted as `two_values`, and the key is printed without its values. The rest of the file is loaded. More than 25 such keys in one file: abort the batch. Same value: keep one and count it as `duplicate_same`. Why: 2012q1 breaks the key of SEC's own readme (4.2) once, in 149,427 numbers (cash at the end of 2008 in one 10-K for 2011); choosing one of the two would be a guess.
 - [LD-6] Loading the same (source, name, sha256) again changes nothing and exits 0.
-- [LD-7] A file with a known name and a new sha256 means SEC reposted it: stop and print both hashes. `--replace` loads it only after the counts were compared and the comparison is in LOG.md. The old rows are deleted in the same transaction and LOG.md gets a line.
+- [LD-7] A file with a known name and a new sha256 means SEC reposted it: stop and print both hashes. `--replace` loads it only after the counts were compared and the comparison is in LOG.md (the command looks for the new hash there). The old rows are deleted in the same transaction and LOG.md gets a line.
 - [LD-8] `accepted` loses its `.0` suffix and is stored without a time zone. `accepted_precision` is `m`.
 - [LD-9] One transaction per zip. A crash leaves no rows.
 
@@ -849,12 +853,13 @@ Sources, one request per company each: `https://data.sec.gov/submissions/CIK####
 - [AP-4] `qtrs` = round((end - start + 1 day) / 91.3125); 0 for a fact without `start`.
 - [AP-5] Keep us-gaap, USD, the 22 tags, and only facts whose accession number is a filing with a form of LD-2 (the `form` of a fact can be another one, for example 8-K). Load every period the filing prints, not only the newest: QT-8 and QT-9 need the comparatives. Companyfacts holds only facts that apply to the whole entity, so there is no segments filter.
 - [AP-6] Ignore `fy`, `fp` and `frame`. They describe the filing or today's choice, not the fact. `frame` marks one filing per period, chosen later, so it leaks. The frames API must never be used.
-- [AP-7] Companyfacts includes numbers from notes. For `revenue`, use the tag that won in the company's last three FSDS filings. If the new filing does not have that tag, put the filing on the manual list `reports/api_manual.csv` and do not guess.
-- [AP-8] Comparative check: the prior-year number in the new 10-Q must equal the stored value of last year's quarter, and the prior-year number in a new 10-K must equal the stored value of last year's year (both with the same `qtrs`), or the filing goes on the manual list. (A true restatement is accepted with a note in `reports/api_manual.csv` that names the filing.)
+- [AP-7] Companyfacts includes numbers from notes. For `revenue`, use the tag that won in the company's last three FSDS filings. If the new filing does not have that tag, or the last three filings with revenue do not share one winning tag (`revenue_tag_unclear`), put the filing on the manual list `reports/api_manual.csv` and do not guess. Two different values that round to one key: for revenue the filing goes on the manual list, for other items the key is dropped and counted.
+- [AP-8] Comparative check: the prior-year number in the new 10-Q must equal the stored value of last year's quarter, and the prior-year number in a new 10-K must equal the stored value of last year's year (both with the same `qtrs`), or the filing goes on the manual list. (A true restatement is accepted with a note in `reports/api_manual.csv` that names the filing.) The prior-year number is the revenue of `qtrs` 1 for a 10-Q and `qtrs` 4 for a 10-K; a missing number on either side goes on the list too; year-to-date comparatives are compared where both sides have them. Decisions in the list: `accept`, `tag:NAME`, `skip`, each with a note.
 - [AP-9] `form`, `filed` (filingDate), `accepted` and `period` (reportDate, rounded like ddate) come from the submissions file. `sic`, `fye`, `countryba`, `afs` and `nciks` are copied from the company's latest filing already in `raw.filing`. The submissions file holds today's values and does not round: on 2026-12-01 its `fiscalYearEnd` was 0103 for Johnson & Johnson, 0102 for Snap-on and 1127 for Adobe, where FSDS rounds to 1231 and 1130. Taking 0103 as it is would turn a December company into a January company and refuse it as `fye_changed`.
 - [AP-10] The first source of a filing stays. When a quarterly file is loaded later (2026q4, 2027q1) and holds a filing that came from the API, that filing is counted as `already_loaded`, its numbers are compared with the stored ones, and differences are printed, never replaced. Otherwise the inputs of a published forecast would change under it.
 
 - [AP-11] Only the companies of the cohort 2026-09-30 are fetched. A company of an older cohort that is not in this one gets no new filings, so a training label that first became known after 2026-09-30 stays missing for it. Such rows are counted as `no_outcome` with reason `not_fetched`. Both locks are treated alike.
+- The window of new filings is `filingDate` from 2026-10-01 on, so that a filing accepted on the evening of 2026-09-30 is not lost.
 - [AP-12] A filing on the manual list is decided before the lock or left out of it. One that is decided later is loaded then, is named in the next lock's `manifest.json`, and never changes a published forecast.
 
 Rounding vectors:
@@ -878,10 +883,10 @@ If `2026q4.zip` is posted before the January lock, load it into the test databas
 | ID | Check | Pass rule |
 |---|---|---|
 | CK-1 | 10-K and 10-Q filings kept per quarter file | no quarter more than 10% below the same quarter a year earlier; otherwise list it and compare with the submissions feed. (Zip sizes fell from 113 to 119 MB in 2024 to 58 to 81 MB in 2025q4 to 2026q3.) |
-| CK-2 | total_assets equals liabilities_and_equity per (filing, ddate) | print the share; list every miss above 1 dollar |
+| CK-2 | total_assets equals liabilities_and_equity per (filing, ddate) | print the share and a class of every miss by size; list every miss above 1 dollar |
 | CK-3 | time zone | 50 filings drawn with a fixed seed, 25 in summer time and 25 in winter time, from 2012 on: FSDS `accepted` equals the submissions time in New York, rounded to the nearest minute, 50 of 50. Until it passes, no claim finer than a day |
 | CK-4 | second SEC feed | default 2,000 values: the first 100 companies of the 2026-09-30 cohort in digest order, 20 values each drawn by a fixed seed, spread over items; equal means same accession, same tag, same rounded period, exact value. Every other value gets one class: `value` (another value for that period), `period` (the same value in another period of the filing), `only_fsds` (the feed has no such fact). `only_api` (a fact that the quarterly file lacks) cannot occur in this draw, because companyfacts holds the notes too |
-| CK-5 | filings with no revenue item; filings whose only revenue tag is SalesRevenueGoodsNet | print counts by year |
+| CK-5 | filings with no revenue item; filings whose only revenue tag is SalesRevenueGoodsNet | print counts by year. The goods-only count is made at load, because that tag is not stored (`raw.batch.counts`); the five files that were loaded before the count existed have none (2009q2, 2025q2, 2025q3, 2026q2, 2026q3) |
 | CK-6 | open days without a filing in the store; filings accepted on closed days; weekdays where the daily index and the OPM list differ | each explained or fixed |
 | CK-7 | Q1 + Q2 + Q3 equals nine months, per company and year, as known at the 10-K date; derived revenue quarters at or below zero; refused rows by code and year | print the shares; list misses |
 | CK-8 | Q4 against companyfacts | for 2012 to 2020, 10-K notes often carry a three-month Q4 fact; compare with `fy_minus_ytd3`; print the share that agree |
@@ -909,6 +914,10 @@ Eligible at S:
 | CO-4 | 12 consecutive discrete revenue quarters are known at S, and the last one ends no more than 150 days before S |
 | CO-5 | revenue over the last four of those quarters is at least 100,000,000 dollars, and all 12 quarters are above zero |
 | CO-6 | `nciks` is 1 in the latest 10-K known at S |
+
+Interface (`sql/report/cohort.sql`): `report.cohort_candidates(s)` with the first rule each company fails, `report.cohort(s, max_companies default 300)`, `report.cohort_counts(s)`, and `report.cohort_build(s, max_companies)`, which fills `report.cohort_member` and `report.cohort_count`. "Ever in a cohort" is every `cik` in `report.cohort_member`.
+
+How the rules are read: CO-1 and CO-6 look at form 10-K itself, not at amendments or transition reports. The 15 months of CO-1 are open at their start (known_date after the month end 15 months before S). The last 12 fiscal quarters of CO-3 are the 36 months up to the latest revenue row listed, refused rows included; a company without any revenue row fails CO-4. Terciles are `ntile(3)` by revenue, ties by `cik`.
 
 Selection: order the eligible companies by the hexadecimal SHA-256 of the text `{cik padded to 10 digits}:as-filed-cohort-v1`, ascending. Take the first 300, or all if fewer.
 
@@ -1414,13 +1423,14 @@ Commands: `uv run asfiled <command>`. The network commands of EN-3 need `uv run 
 | `export oracle --ciks LIST --out data/oracle` | M2.5 | writes the raw rows of some companies as `sub.txt` and `num.txt` for the oracle |
 | `golden fetch` | M2.8 | downloads the filing documents named by `golden sample` into `data/golden/` (git-ignored), through the client of section 14 |
 | `golden sample --n 12` | M2.8 | prints 12 company-quarters and their filing links, without values (TESTING.md section 7) |
-| `fetch fsds --range 2011q1:2026q3 --load --delete` | M2.2 | one zip at a time, skips files already loaded |
+| `fetch fsds --range 2011q1:2026q3 --load --delete` | M2.2 | one zip at a time, skips files already loaded; `--keep` allows another zip to wait in `data/raw` |
+| `load fsds Q --delete`, `load fixture DIR --test`, `check quarters --no-network` | M2.1, M2.7 | delete the zip after its load; load a folder with the two text files; CK-7 without CK-8 |
 | `check counts` | M2.2 | CK-1 |
 | `cohort build` | M2.7 | section 18 |
 | `check identity`, `check tz`, `check feed2`, `check tags`, `check days`, `check quarters` | M2.7 | CK-2 to CK-8, section 17 |
 | `check index --first D --last D`, with `--cohort D` for the companies of one cohort | M2.7, M3.7 | CK-10 |
 | `leak --d0 2012-01-31 --d1 2026-09-30` | M2.9 | section 13, writes `reports/leak.csv` |
-| `panel build` | M3.6 | section 19 |
+| `panel build` | M3.6 | section 19; with `--rehearse D` also the panel of a past date off the grid, only for `lock --dry-run` |
 | `api fetch --cohort 2026-09-30 --through 2026-12-10`, `api load` | M3.7 | section 16 (`--through` names the information date; AP-1 to AP-12) |
 | `backtest --data-through 2026-12-10` | M3.8 | section 23, writes `reports/backtest_*.csv` (WF-8) |
 | `lock --info-date 2026-12-10 --out release/lock-2026-12` | M3.9 | sections 27 and 27.7 |
@@ -1433,18 +1443,20 @@ Exit codes: 0 success, 1 a check failed, 2 bad usage or configuration, 3 network
 
 Manifest `manifest/fsds.csv` (committed): quarter, url, sha256, bytes, fetched_at_utc, loaded_at_utc, sub_read, sub_kept, num_read, num_kept, one column per reject reason, n_10k, n_10q, tool_commit.
 
+`reports/runs.csv`: file, command, commit, finished_utc, rows, sha256 of every table that a command wrote to `reports/` or `tableau/`. The commit counts as dirty only if a tracked file outside `reports/`, `manifest/`, `tableau/` and `release/` differs.
+
 All CSV files: UTF-8, comma, header, `\n` line ends, ISO dates, no thousands separators, sorted by key, so that two runs can be compared byte by byte.
 
 ## 31. Limits
 
 | Limit | Value | Basis |
 |---|---|---|
-| Load window | 2011q1 to 2026q3, 63 zips, 5.4 GB transferred, largest 121.9 MB | sizes on the SEC page, summed 2026-11-30 |
-| Rows expected | 6 to 9 million kept numbers | estimate; replace after the first four quarters |
+| Load window | 2011q1 to 2026q3, 63 zips, 5.66 GB transferred, largest 127.8 MB | `manifest/fsds.csv`, 5,664,071,116 bytes |
+| Rows | 8,372,416 kept numbers of 187,269,387 read, 272,323 filings (64 files, 2009q2 included) | `asfiled db status`, `manifest/fsds.csv`, 2026-12-01 |
 | Bytes per kept number | about 320 (130 raw, 190 version view with index) | measured on 4.32 million synthetic rows, PostgreSQL 16.13, this Mac; a second trial on 2026-12-01 gave 323 (145 and 178). Before M2.3 the view does not exist: add 190 to what `db status` measures |
-| Database size | 2 to 3 GB | estimate from the two lines above; stop and cut items or years if the projection passes 6 GB |
-| `as_of`, 300 companies, one date | under 5 s | target; synthetic trial 7 s before tuning at 4.3 million rows |
-| `quarters`, 300 companies, 12 items, one date | under 30 s | target; synthetic trial 12 s |
+| Database size | 2.8 GB | `pg_database_size`, 2026-12-01, all 64 files with both views |
+| `as_of`, 300 companies, one date | under 5 s | target; measured in FS-T5, `reports/full_store.csv` |
+| `quarters`, 300 companies, 12 items, one date | under 30 s | target; measured in FS-T5 |
 | `leak_table`, all cohort companies, 177 month ends | under 30 minutes | target; call it for 50 companies at a time and add the counts if it is slower (medians need the fact rows, so take them from `leak_facts`) |
 | Back-test | under 60 minutes | target |
 | Memory | under 4 GB | stream files; never load `num.txt` into pandas |
@@ -1457,7 +1469,7 @@ A rule change to watch: on 2026-05-05 SEC proposed letting companies file semian
 
 | # | Question | Default until changed here |
 |---|---|---|
-| 1 | Time zone of `accepted` | New York; test CK-3; day-level claims only until it passes |
+| 1 | Time zone of `accepted` | New York; CK-3 agreed for 50 of 50 filings on 2026-12-01 (`reports/tz.csv`); claims stay at day level, because the rule is by day |
 | 2 | Numbers in 8-K filings (recast statements) | excluded; wording "reported in 10-K and 10-Q filings" |
 | 3 | Order of revenue tags | as in section 6; revisit if more than 2% of cohort quarters jump by over 50% exactly where the tag changes |
 | 4 | Which nine months for Q4 | same vintage (QT-3); refused when the two numbers are not known to be on one basis (QT-8, QT-9) |
