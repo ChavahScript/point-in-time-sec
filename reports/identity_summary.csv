@@ -1,2 +1,10 @@
-pairs,equal,equal_percent,off_by_more_than_one_dollar,commit
-543233,542420,99.85,543,0a3dd20232f397ee303bc0dd3c11294e27c89c5f
+class,pairs,percent,commit
+equal,542971,99.85,897b5ae68c84a42d42f4bf7ca0a2af55516849f0
+up_to_one_dollar,270,0.05,897b5ae68c84a42d42f4bf7ca0a2af55516849f0
+one_side_zero,29,0.01,897b5ae68c84a42d42f4bf7ca0a2af55516849f0
+opposite_sign,29,0.01,897b5ae68c84a42d42f4bf7ca0a2af55516849f0
+power_of_ten,12,0.00,897b5ae68c84a42d42f4bf7ca0a2af55516849f0
+below_0.1_percent,168,0.03,897b5ae68c84a42d42f4bf7ca0a2af55516849f0
+0.1_to_5_percent,131,0.02,897b5ae68c84a42d42f4bf7ca0a2af55516849f0
+above_5_percent,174,0.03,897b5ae68c84a42d42f4bf7ca0a2af55516849f0
+pairs,543784,100.00,897b5ae68c84a42d42f4bf7ca0a2af55516849f0
