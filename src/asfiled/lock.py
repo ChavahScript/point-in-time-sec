@@ -275,6 +275,9 @@ def write_sums(folder: Path, names: Iterable[str]) -> None:
     (folder / "SHA256SUMS").write_text("".join(lines), encoding="utf-8")
 
 
+REHEARSAL = """REHEARSAL. Made with --dry-run to try the procedure. Not a release, not published.
+
+"""
 NOTES = """Forecasts of next-quarter revenue, information date {info_date}.
 
 The files are described in docs/SPEC.md section 27.4. Check them with:
@@ -352,7 +355,8 @@ def release(args: argparse.Namespace, config: Config, out: Path, now: dt.datetim
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
     assets = ["forecasts.csv", "exclusions.csv", cohort_path.name, "prereg.md", "backtest.csv"]
     write_sums(out, [*assets, "manifest.json"])
-    (out / "NOTES.md").write_text(NOTES.format(info_date=info_date), encoding="utf-8")
+    notes = (REHEARSAL if args.dry_run else "") + NOTES.format(info_date=info_date)
+    (out / "NOTES.md").write_text(notes, encoding="utf-8")
     for name, count in manifest["counts"].items():
         print(f"{name}: {count}")
 

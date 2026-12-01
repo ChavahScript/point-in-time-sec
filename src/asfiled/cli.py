@@ -145,7 +145,8 @@ def _analysis_commands(top: argparse._SubParsersAction) -> None:
     cmd.add_argument("--d1", type=_date, required=True)
 
     panel = _group(top, "panel", "panel (SPEC 19)")
-    _add(panel, "build", "asfiled.panel:run_panel", "build the panel")
+    cmd = _add(panel, "build", "asfiled.panel:run_panel", "build the panel")
+    cmd.add_argument("--rehearse", type=_date, help="also a past date, for lock --dry-run")
 
     cmd = _add(top, "backtest", "asfiled.walk:run_backtest", "walk-forward back-test (SPEC 23)")
     cmd.add_argument("--data-through", type=_date, required=True)

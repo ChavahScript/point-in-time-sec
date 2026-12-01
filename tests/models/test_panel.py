@@ -9,6 +9,7 @@ import pytest
 
 from asfiled import panel, walk
 from asfiled.api import months_before
+from asfiled.config import UsageError
 from asfiled.core import rules, scorecard
 
 pytestmark = pytest.mark.m3_6
@@ -321,3 +322,14 @@ def test_end_of_the_store(invented_store) -> None:
     assert panel.store_through(conn) == D("2026-09-30")
     conn.execute(insert, ("companyfacts", "CIK0000000001 2026-12-10 #2", "2" * 64))
     assert panel.store_through(conn) == D("2026-12-10")
+
+
+def test_dates_that_can_be_rehearsed() -> None:
+    through = dt.date(2026, 12, 1)
+    assert panel.rehearsal_part(dt.date(2026, 11, 30), through) == (
+        "panel_2026-11-30.csv",
+        [dt.date(2026, 11, 30)],
+    )
+    for day in (dt.date(2026, 10, 10), panel.EXTRA_ORIGIN, dt.date(2026, 12, 2)):
+        with pytest.raises(UsageError, match="cannot be rehearsed"):
+            panel.rehearsal_part(day, through)

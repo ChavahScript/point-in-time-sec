@@ -533,6 +533,13 @@ def store_facts(conn: psycopg.Connection) -> dict[str, Any]:
     }
 
 
+def rehearsal_part(day: dt.date, through: dt.date) -> tuple[str, list[dt.date]]:
+    """The file of a past date off the grid, for `lock --dry-run` (docs/LOCK-CHECKLIST.md)."""
+    if is_grid(day) or day == EXTRA_ORIGIN or day > through:
+        raise UsageError(f"{day} cannot be rehearsed: a past date off the grid is needed")
+    return f"panel_{day}.csv", [day]
+
+
 def run_panel(args: argparse.Namespace, config: Config) -> int:
     """`panel build`: the grid panel and, once its data is loaded, the extra origin."""
     started = time.monotonic()
@@ -547,9 +554,14 @@ def run_panel(args: argparse.Namespace, config: Config) -> int:
         parts = [("panel_grid.csv", grid_origins(FIRST_ORIGIN, through))]
         if through >= EXTRA_ORIGIN:
             parts.append((f"panel_{EXTRA_ORIGIN}.csv", [EXTRA_ORIGIN]))
+        if args.rehearse is not None:
+            parts.append(rehearsal_part(args.rehearse, through))
         for name, origins in parts:
             panel = build(conn, origins, through)
             hashes[name] = write_panel(folder / name, panel.rows)
+            if origins == [args.rehearse]:
+                print(f"{name}: {len(panel.rows)} rows, only for lock --dry-run")
+                continue
             drops += panel.drops
             counts.update((row.origin, "rows") for row in panel.rows)
             counts.update((row.origin, "labels") for row in panel.rows if row.label is not None)
