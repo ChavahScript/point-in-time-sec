@@ -1,0 +1,16 @@
+adsh	tag	version	ddate	qtrs	uom	segments	coreg	value	footnote
+0000000001-19-000001	Revenues	us-gaap/2019	20190331	1	USD			100.0000	
+0000000001-19-000001	NetCashProvidedByUsedInOperatingActivities	us-gaap/2019	20190331	1	USD			10.0000	
+0000000001-19-000002	Revenues	us-gaap/2019	20190630	1	USD			110.0000	
+0000000001-19-000002	Revenues	us-gaap/2019	20190630	2	USD			210.0000	
+0000000001-19-000002	NetCashProvidedByUsedInOperatingActivities	us-gaap/2019	20190630	2	USD			25.0000	
+0000000001-19-000003	Revenues	us-gaap/2019	20190930	1	USD			120.0000	
+0000000001-19-000003	Revenues	us-gaap/2019	20190930	3	USD			330.0000	
+0000000001-19-000003	NetCashProvidedByUsedInOperatingActivities	us-gaap/2019	20190930	3	USD			45.0000	
+0000000001-19-000004	Revenues	us-gaap/2020	20191231	4	USD			470.0000	
+0000000001-19-000004	NetCashProvidedByUsedInOperatingActivities	us-gaap/2020	20191231	4	USD			70.0000	
+0000000001-19-000005	Revenues	us-gaap/2020	20200331	1	USD			90.0000	
+0000000001-19-000005	Revenues	us-gaap/2020	20190331	1	USD			98.0000	
+0000000001-19-000005	NetCashProvidedByUsedInOperatingActivities	us-gaap/2020	20200331	1	USD			8.0000	
+0000000001-19-000005	NetCashProvidedByUsedInOperatingActivities	us-gaap/2020	20190331	1	USD			10.0000	
+0000000001-19-000006	Revenues	us-gaap/2020	20191231	4	USD			460.0000	

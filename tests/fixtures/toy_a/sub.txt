@@ -1,0 +1,7 @@
+adsh	cik	name	sic	countryba	stprba	cityba	zipba	bas1	bas2	baph	countryma	stprma	cityma	zipma	mas1	mas2	countryinc	stprinc	ein	former	changed	afs	wksi	fye	form	period	fy	fp	filed	accepted	prevrpt	detail	instance	nciks	aciks
+0000000001-19-000001	1	TOY COMPANY A	7372	US																		1-LAF	0	1231	10-Q	20190331			20190506	2019-05-06 16:05:00.0	0	1		1	
+0000000001-19-000002	1	TOY COMPANY A	7372	US																		1-LAF	0	1231	10-Q	20190630			20190806	2019-08-05 17:31:00.0	0	1		1	
+0000000001-19-000003	1	TOY COMPANY A	7372	US																		1-LAF	0	1231	10-Q	20190930			20191112	2019-11-08 18:10:00.0	0	1		1	
+0000000001-19-000004	1	TOY COMPANY A	7372	US																		1-LAF	0	1231	10-K	20191231			20200220	2020-02-20 16:30:00.0	0	1		1	
+0000000001-19-000005	1	TOY COMPANY A	7372	US																		1-LAF	0	1231	10-Q	20200331			20200507	2020-05-07 16:05:00.0	0	1		1	
+0000000001-19-000006	1	TOY COMPANY A	7372	US																		1-LAF	0	1231	10-K/A	20191231			20200615	2020-06-15 09:00:00.0	0	1		1	

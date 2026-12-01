@@ -1,0 +1,7 @@
+adsh	cik	name	sic	countryba	stprba	cityba	zipba	bas1	bas2	baph	countryma	stprma	cityma	zipma	mas1	mas2	countryinc	stprinc	ein	former	changed	afs	wksi	fye	form	period	fy	fp	filed	accepted	prevrpt	detail	instance	nciks	aciks
+0000796343-24-000208	796343	ADOBE INC.	7372	US																		1-LAF	0	1130	10-Q	20240831			20240925	2024-09-25 16:02:00.0	0	1		1	
+0000796343-25-000004	796343	ADOBE INC.	7372	US																		1-LAF	0	1130	10-K	20241130			20250113	2025-01-13 16:02:00.0	0	1		1	
+0000796343-25-000059	796343	ADOBE INC.	7372	US																		1-LAF	0	1130	10-Q	20250228			20250326	2025-03-26 16:04:00.0	0	1		1	
+0000796343-25-000073	796343	ADOBE INC.	7372	US																		1-LAF	0	1130	10-Q	20250531			20250625	2025-06-25 16:02:00.0	0	1		1	
+0000796343-25-000107	796343	ADOBE INC.	7372	US																		1-LAF	0	1130	10-Q	20250831			20250924	2025-09-24 16:04:00.0	0	1		1	
+0000796343-26-000003	796343	ADOBE INC.	7372	US																		1-LAF	0	1130	10-K	20251130			20260115	2026-01-15 17:02:00.0	0	1		1	

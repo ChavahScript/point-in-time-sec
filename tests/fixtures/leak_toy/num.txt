@@ -1,0 +1,6 @@
+adsh	tag	version	ddate	qtrs	uom	segments	coreg	value	footnote
+0000000006-19-000001	Revenues	us-gaap/2020	20200331	1	USD			100.0000	
+0000000006-19-000002	Revenues	us-gaap/2020	20200630	1	USD			110.0000	
+0000000006-19-000002	Revenues	us-gaap/2020	20200630	2	USD			210.0000	
+0000000006-19-000003	Revenues	us-gaap/2020	20200630	1	USD			105.0000	
+0000000006-19-000003	Revenues	us-gaap/2020	20200630	2	USD			205.0000	
