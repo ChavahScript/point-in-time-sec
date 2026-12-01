@@ -68,3 +68,9 @@ Also log, as they happen: a changed default (SPEC section 32), a CHECK that was 
 - Data: 64 quarterly files and the API filings accepted from 2026-10-01 to 2026-12-01 17:30 (fetched after 17:50). D of this first run is 2026-12-01; the run with D = 2026-12-10 follows on 2026-12-11 and may only add outcomes (WF-8)
 - Ran: `uv run asfiled panel build --rehearse 2026-11-30`, 49 grid origins, 13,788 rows, SHA-256 db691a19..., 123 s; `uv run pytest -q -m m3_6`, 87 passed (P10, P11, PL-T1, PL-T2, WF-T1 to WF-T6); `uv run pytest -q -m full_store -k fs_t4`, 46 training sets, 0 late labels, 0 late features, 0 rows off the grid
 - Decided on the manual list, before any forecast was made: 14 filings, all accepted after 2026-10-10 (`reports/api_manual.csv`)
+
+## 2026-12-01 mutation drill: a test added for MU8
+
+- Ran: `uv run python scripts/mutation.py --write` at 0cb1b7e, 11 of 11 caught, 578 s; 10 by every test that TESTING 6 named. BS-T5 cannot fail for MU8: in its simulation the quarter shock dominates
+- Changed: BS-T8 is new (the companies carry the spread, so one fixed draw of companies gives too narrow an interval); TESTING 6 names it for MU8 instead of BS-T5, which stays as a test
+- Found: HT-T1 failed under load (30) during MU3 and stood first in the table. The gap was measured at the server, where a delayed start shortens it; it is now measured on the client's side, without the tolerance of 10 ms. A client with a gap of 0.45 s fails

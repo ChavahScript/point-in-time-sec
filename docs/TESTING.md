@@ -302,6 +302,7 @@ For n = 8 the lower rank is floor(0.9) = 0, which is below 1. IV-T2 fails for n 
 | BS-T3 | constant delta 0.25 | point, lo and hi all 0.25 |
 | BS-T4 | same seed twice; another seed | same result; other draws |
 | BS-T5 | simulation of SPEC 26, 100 runs, 300 draws, fixed seeds | companies only covers zero in fewer than 60 runs; both covers in 85 to 99 |
+| BS-T8 | simulation with 12 origins, 40 companies, company effect 0.5, noise 0.5, no quarter shock, true difference 0; 100 runs, 300 draws, fixed seeds | both covers zero in 85 to 100 runs |
 | BS-T6 | all NaN | `ValueError` (BS-5) |
 | BS-T7 | one origin, three companies | `one_way_companies` runs; `two_way` gives the origin weight 1 every time |
 
@@ -403,7 +404,7 @@ Change one line of the code in a scratch copy, run the suite, write down which t
 | MU5 | value_since = known_date of the last version | AO-T5, AO-T12, P2, QT-T9 (not AO-T11) |
 | MU6 | drop the segments filter in the loader | LD-T1, LD-T8 |
 | MU7 | `<` instead of `<=` on known_date | AO-T6, AO-T3 (second half) |
-| MU8 | bootstrap draws companies once for all draws | BS-T2, BS-T5 |
+| MU8 | bootstrap draws companies once for all draws | BS-T2, BS-T8 (not BS-T5: there the quarter shock dominates, and drawing origins alone covers about as well) |
 | MU11 | the extra origin is allowed into R(T) | WF-T5, PN-T6 |
 
 Do not commit mutants. Log the table with the first failing test for each.

@@ -247,7 +247,7 @@ MUTANTS = (
     ),
     Mutant(
         "MU8", "bootstrap draws companies once for all draws", "bootstrap",
-        ("test_bs_t2_", "test_bs_t5_"),
+        ("test_bs_t2_", "test_bs_t8_"),
         python_file="src/asfiled/core/bootstrap.py", append=PROXY,
     ),
     Mutant(

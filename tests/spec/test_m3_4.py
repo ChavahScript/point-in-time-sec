@@ -99,6 +99,22 @@ def test_bs_t5_why_both_are_resampled(bs) -> None:
     assert 85 <= covered_both <= 99
 
 
+@pytest.mark.slow
+def test_bs_t8_companies_are_drawn_again(bs) -> None:
+    """12 origins, 40 companies, company effect 0.5, noise 0.5, no quarter shock, difference 0.
+
+    The spread comes from the companies, so an interval that keeps one draw of companies is too
+    narrow.
+    """
+    covered = 0
+    for run in range(100):
+        rng = np.random.Generator(np.random.PCG64(2000 + run))
+        delta = 0.5 * rng.standard_normal((1, 40)) + 0.5 * rng.standard_normal((12, 40))
+        both = bs.two_way(delta, 300, run)
+        covered += both.lo <= 0 <= both.hi
+    assert 85 <= covered <= 100
+
+
 def test_bs_t6_all_nan(bs) -> None:
     with pytest.raises(ValueError, match=r".*"):
         bs.two_way(np.full((2, 3), NAN))
