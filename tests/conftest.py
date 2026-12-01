@@ -72,3 +72,25 @@ def db(test_dsn: str) -> Iterator:
             yield conn
         finally:
             conn.rollback()
+
+
+@pytest.fixture
+def load_fixtures(db):
+    """A function that fills the empty test database from committed fixtures.
+
+    `load_fixtures("toy_a", "msft_fy2017")` empties raw, puts the closed days of the fixture into
+    ref.closed_day, loads the named folders of tests/fixtures/ (or other paths), refreshes the views
+    and returns the connection. The transaction of the test is rolled back as always.
+    """
+    from asfiled import db as database
+    from asfiled.load import load_folder
+
+    def load(*names: str | Path):
+        db.execute("truncate raw.num, raw.filing, raw.batch")
+        database.sync_closed_days(db, FIXTURES / "closed_days.csv")
+        for name in names:
+            load_folder(db, FIXTURES / name, refresh=False)
+        database.refresh_views(db)
+        return db
+
+    return load

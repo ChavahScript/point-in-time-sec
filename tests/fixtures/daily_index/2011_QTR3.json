@@ -1,0 +1,43 @@
+{
+ "directory": {
+  "parent-dir": "../",
+  "item": [
+   {
+    "last-modified": "07/05/2011 11:30:57 AM",
+    "size": "100 KB",
+    "name": "form.20110701.idx.gz",
+    "href": "form.20110701.idx.gz",
+    "type": "file"
+   },
+   {
+    "last-modified": "07/05/2011 10:05:35 PM",
+    "size": "120 KB",
+    "name": "form.20110705.idx.gz",
+    "href": "form.20110705.idx.gz",
+    "type": "file"
+   },
+   {
+    "last-modified": "07/07/2011 06:16:07 AM",
+    "size": "102 KB",
+    "name": "form.20110706.idx.gz",
+    "href": "form.20110706.idx.gz",
+    "type": "file"
+   },
+   {
+    "last-modified": "07/08/2011 11:27:47 AM",
+    "size": "59 KB",
+    "name": "form.20110707.idx.gz",
+    "href": "form.20110707.idx.gz",
+    "type": "file"
+   },
+   {
+    "last-modified": "07/08/2011 10:02:25 PM",
+    "size": "68 KB",
+    "name": "form.20110708.idx.gz",
+    "href": "form.20110708.idx.gz",
+    "type": "file"
+   }
+  ],
+  "name": "daily-index/2011/QTR3/"
+ }
+}

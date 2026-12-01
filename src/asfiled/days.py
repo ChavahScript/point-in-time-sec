@@ -74,6 +74,40 @@ def closed_days(
     return sorted(rows)
 
 
+def _nth_weekday(year: int, month: int, weekday: int, number: int) -> dt.date:
+    first = dt.date(year, month, 1)
+    return first + dt.timedelta(days=(weekday - first.weekday()) % 7 + 7 * (number - 1))
+
+
+def _observed(day: dt.date) -> dt.date:
+    """The weekday on which a holiday that falls on a weekend is kept."""
+    return day + dt.timedelta(days={5: -1, 6: 1}.get(day.weekday(), 0))
+
+
+def federal_holidays(year: int) -> set[dt.date]:
+    """Observed federal holidays of one year, as OPM lists them (CK-6). Inauguration Day is one."""
+    last_may = dt.date(year, 5, 31)
+    days = {
+        _observed(dt.date(year, 1, 1)),
+        _nth_weekday(year, 1, 0, 3),
+        _nth_weekday(year, 2, 0, 3),
+        last_may - dt.timedelta(days=last_may.weekday()),
+        _observed(dt.date(year, 7, 4)),
+        _nth_weekday(year, 9, 0, 1),
+        _nth_weekday(year, 10, 0, 2),
+        _observed(dt.date(year, 11, 11)),
+        _nth_weekday(year, 11, 3, 4),
+        _observed(dt.date(year, 12, 25)),
+        _observed(dt.date(year + 1, 1, 1)),
+    }
+    if year >= 2021:
+        days.add(_observed(dt.date(year, 6, 19)))
+    if year % 4 == 1:
+        inauguration = dt.date(year, 1, 20)
+        days.add(inauguration + dt.timedelta(days=inauguration.weekday() == 6))
+    return {day for day in days if day.year == year}
+
+
 def run_fetch(args: argparse.Namespace, config: Config) -> int:
     """`fetch days`: read every quarterly listing since 2011 and write the table."""
     today = dt.date.today()

@@ -1,0 +1,36 @@
+{
+ "directory": {
+  "item": [
+   {
+    "last-modified": "01/02/2030 10:05:00 PM",
+    "name": "form.20300102.idx",
+    "type": "file",
+    "href": "form.20300102.idx",
+    "size": "1 KB"
+   },
+   {
+    "last-modified": "01/02/2030 10:05:00 PM",
+    "name": "company.20300103.idx",
+    "type": "file",
+    "href": "company.20300103.idx",
+    "size": "1 KB"
+   },
+   {
+    "last-modified": "01/02/2030 10:05:00 PM",
+    "name": "form.20300104.idx.gz",
+    "type": "file",
+    "href": "form.20300104.idx.gz",
+    "size": "1 KB"
+   },
+   {
+    "last-modified": "01/02/2030 10:05:00 PM",
+    "name": "form.20300107.idx.sig",
+    "type": "file",
+    "href": "form.20300107.idx.sig",
+    "size": "1 KB"
+   }
+  ],
+  "name": "daily-index/",
+  "parent-dir": "../"
+ }
+}

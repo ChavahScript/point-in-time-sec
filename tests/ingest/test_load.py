@@ -12,8 +12,14 @@ import pytest
 
 from asfiled import db as database
 from asfiled import load
-from asfiled.config import AsFiledError, UsageError
-from asfiled.fixture import blank_columns, export_oracle, golden_digest, golden_position
+from asfiled.config import AsFiledError, UsageError, load_config
+from asfiled.fixture import (
+    FIXTURE_ZIP_SHA256,
+    blank_columns,
+    export_oracle,
+    golden_digest,
+    golden_position,
+)
 from asfiled.fsds import NUM_REASONS, SUB_REASONS, quarter_range
 
 pytestmark = pytest.mark.m2_1
@@ -123,6 +129,19 @@ def test_real_fixture_counts(empty: psycopg.Connection) -> None:
     assert empty.execute(
         "select accepted, accepted_precision from raw.filing where cik = 1031296"
     ).fetchone() == (dt.datetime(2009, 5, 7, 17, 17), "m")
+
+
+@pytest.mark.m2_2
+@pytest.mark.needs_data
+def test_real_zip(empty: psycopg.Connection) -> None:
+    path = load_config().raw_dir / "2009q2.zip"
+    if not path.exists():
+        pytest.skip("needs data/raw/2009q2.zip")
+    found = load.ZipSource(path).sha256
+    assert found == FIXTURE_ZIP_SHA256, f"reposted: {found}, expected {FIXTURE_ZIP_SHA256}"
+    from_zip = load.load_zip(empty, path, refresh=False).counts.as_dict()
+    empty.execute("truncate raw.num, raw.filing, raw.batch")
+    assert load.load_folder(empty, REAL, refresh=False).counts.as_dict() == from_zip
 
 
 def test_second_load_changes_nothing(empty: psycopg.Connection) -> None:
