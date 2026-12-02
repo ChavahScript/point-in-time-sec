@@ -172,6 +172,32 @@ To reproduce a number of Results: take the commit that `reports/runs.csv` or the
 | MASE by sector | Heatmap of model against sector | `backtest_sector.csv` |
 | Cohort funnel | Lines per cohort date: companies dropped by the first rule they fail, and eligible companies | `cohort_counts.csv` |
 
+## R reproduction
+
+The leak table and the back-test summary tables are computed a second time in R (`r/`) and compared with the Python tables cell by cell. Setup, once: `brew install r`, then `PKG_CONFIG_PATH="$(brew --prefix postgresql@16)/lib/pkgconfig" R_LIBS_USER="$PWD/r/library" Rscript r/setup.R`, which installs DBI, RPostgres and data.table into `r/library` (git-ignored) and writes their versions to `r/versions.txt`. Then, from the project folder:
+
+```
+export R_LIBS_USER="$PWD/r/library"
+Rscript r/backtest.R   # reports/r_backtest_{overall,year,sector,size}.csv, from reports/backtest_forecasts.csv; base R only
+Rscript r/leak.R       # reports/r_leak.csv, r_leak_items.csv, r_leak_inputs.csv, from the store on port 5433 (start the cluster as above, stop it after)
+Rscript r/compare.R    # reports/r_check.csv and reports/r_check_differences.csv
+```
+
+`r/backtest.R` recomputes MASE, the medians, the win rate, the coverage and the tables by year, sector and size from the forecasts file. `r/leak.R` reads the versions of every number, the filing dates and the clocks of the items from the store, then rebuilds the month-end grid, the answer of each shortcut and the counts in R, without calling `core.leak_table`. It reads only the batches of the quarterly files, because the committed leak table was measured before the API filings were loaded; `Rscript r/leak.R --with-api` reads those too and writes `reports/r_leak_with_api*.csv`, which has no committed counterpart. `r/compare.R` compares two numbers as equal when they differ by at most 1e-9 of the larger one (of 1 for numbers below 1), a count must match exactly, text must be identical, and a row on one side only counts every one of its cells as different. The bootstrap tables (`backtest_difference.csv`, the intervals of `backtest_coverage.csv`) use a seeded NumPy generator and are not recomputed.
+
+<!-- table r_check -->
+| Table | Rows (Python, R) | Cells compared | Cells that differ | Largest relative difference |
+|---|---|---|---|---|
+| `leak.csv` | 4, 4 | 36 | 0 | 0 |
+| `leak_items.csv` | 12, 12 | 48 | 0 | 0 |
+| `backtest_overall.csv` | 10, 10 | 120 | 0 | 9.8e-15 |
+| `backtest_year.csv` | 45, 45 | 315 | 0 | 2.4e-15 |
+| `backtest_sector.csv` | 40, 40 | 280 | 0 | 3.1e-15 |
+| `backtest_size.csv` | 15, 15 | 105 | 0 | 2.2e-15 |
+<!-- end -->
+
+Result: 904 cells compared, 0 differ (`reports/r_check.csv`). The counts of the leak table, including the 1,040,735 cells of the first shortcut, are equal to the unit. The decimals differ in the 14th digit or later: NumPy adds in pairs and R accumulates in extended precision, so a mean of 9,920 errors differs at that level (largest absolute difference 2.2e-14, `mean_width` of the baseline). That is far inside the tolerance and is not a finding about the data. One finding came from the scope and not from a cell: on the store as it is now, with the API filings loaded, the same code gives 352,218 leak facts against 349,200 and 1,040,759 cells against 1,040,735 for the first shortcut (`reports/r_leak_with_api.csv`, `reports/r_leak_with_api_inputs.csv`), so the committed table can only be reproduced from the quarterly files. `tests/r_check/` runs R on a copy of the tables, checks that R gives the same bytes again, that a changed outcome and a missing row are found, and that the tolerance is 1e-9; its tests skip where `Rscript` is missing (CI), and the leak test needs `-m full_store`.
+
 ## What it does not claim
 
 - It does not say what the market knew. Press releases usually come before the 10-Q. The store says what had been reported in 10-K and 10-Q filings.
@@ -198,6 +224,7 @@ To reproduce a number of Results: take the commit that `reports/runs.csv` or the
 | `tests/spec/`, `tests/core/`, `tests/e2e/`, `tests/full/` | specification, property, end-to-end and full-store tests |
 | `tests/fixtures/`, `tests/golden/` | toy fixtures; values transcribed from filing documents |
 | `src/asfiled/dashboard.py`, `site/` | the static site built by `asfiled dashboard` |
+| `r/` | R scripts that recompute the leak table and the back-test tables; `r/library` is git-ignored |
 | `scripts/` | mutation drill, golden table, result tables, comparison of two back-tests |
 | `reference/`, `manifest/` | items, closed days, list of loaded files with checksums |
 | `reports/`, `tableau/` | tables produced by commands; `release/` comes with the first lock |

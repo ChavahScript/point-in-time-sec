@@ -56,3 +56,4 @@ htmlcov/
 # --- committed on purpose (listed so nobody adds them by mistake above) ---
 # manifest/*.csv  reference/*.csv  reports/**  release/**  tableau/*.csv
 # tests/fixtures/**  tests/golden/*.csv  excel/*.xlsx  uv.lock  .env.example
+r/library/

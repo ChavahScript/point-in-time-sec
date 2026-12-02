@@ -1,0 +1,13 @@
+items,clock,facts,early_facts,median_days_early,p90_days_early
+income,period_end,113522,113511,38,60
+income,plus_45_90,113522,2806,6,117
+income,latest_value,113522,13901,367,729
+income,both,113522,113511,38,60
+cash_flow,period_end,62548,62548,38,60
+cash_flow,plus_45_90,62548,1489,6,117.60000000000014
+cash_flow,latest_value,62548,4877,365,728
+cash_flow,both,62548,62548,38,60
+balance_sheet,period_end,176148,176135,38,60
+balance_sheet,plus_45_90,176148,4284,6,117
+balance_sheet,latest_value,176148,13765,364,727
+balance_sheet,both,176148,176135,38,60

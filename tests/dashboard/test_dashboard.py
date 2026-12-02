@@ -13,7 +13,7 @@ import pytest
 from asfiled import dashboard
 from asfiled.config import ROOT, UsageError
 
-pytestmark = pytest.mark.dashboard
+pytestmark = [pytest.mark.m4_1, pytest.mark.dashboard]
 
 REPORTS = ROOT / "reports"
 CLOCKS = ["period_end", "plus_45_90", "latest_value", "both"]

@@ -1,0 +1,7 @@
+table,rows_python,rows_r,cells_compared,cells_differ,max_abs_difference,max_relative_difference,tolerance
+backtest_overall,10,10,120,0,2.2204460492503131e-14,9.8208308695502812e-15,1e-09
+backtest_year,45,45,315,0,4.4408920985006262e-15,2.3869795029440866e-15,1e-09
+backtest_sector,40,40,280,0,3.5527136788005009e-15,3.1086244689504383e-15,1e-09
+backtest_size,15,15,105,0,4.8849813083506888e-15,2.1635238412016499e-15,1e-09
+leak,4,4,36,0,0,0,1e-09
+leak_items,12,12,48,0,0,0,1e-09

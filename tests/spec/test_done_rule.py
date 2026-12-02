@@ -13,7 +13,13 @@ from pathlib import Path
 import pytest
 from spec_support import ROOT
 
-STEPS = {"m1_1", *(f"m2_{i}" for i in range(1, 11)), *(f"m3_{i}" for i in range(2, 10))}
+STEPS = {
+    "m1_1",
+    *(f"m2_{i}" for i in range(1, 11)),
+    *(f"m3_{i}" for i in range(2, 10)),
+    "m4_1",
+    "m4_2",
+}
 SAMPLE = """
 import pytest
 

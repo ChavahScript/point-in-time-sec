@@ -401,7 +401,23 @@ def run_table() -> str:
     return table(("What", "Value"), lines)
 
 
+def r_check_table() -> str:
+    lines = [
+        (
+            f"`{row['table']}.csv`",
+            f"{row['rows_python']}, {row['rows_r']}",
+            row["cells_compared"],
+            row["cells_differ"],
+            f"{float(row['max_relative_difference']):.2g}",
+        )
+        for row in sorted(rows("r_check.csv"), key=lambda r: r["table"].startswith("backtest"))
+    ]
+    header = ("Table", "Rows (Python, R)", "Cells compared", "Cells that differ")
+    return table((*header, "Largest relative difference"), lines)
+
+
 TABLES: dict[str, Callable[[], str]] = {
+    "r_check": r_check_table,
     "store": store_table,
     "leak": leak_table,
     "leak_full": leak_full_table,
