@@ -1,12 +1,12 @@
 # PLAN: As-Filed
 
-Version 1.3, 2026-12-01. Requirements: [SPEC.md](SPEC.md). Tests: [TESTING.md](TESTING.md). Dates are New York dates. A box is ticked in the commit that contains the proof, never before. CI has not run yet, because nothing was pushed; boxes are ticked for the local run and the fresh clone (LOG, E2E-T3), and CI has its own box in section 2.
+Version 1.3, 2026-12-01. Requirements: [SPEC.md](SPEC.md). Tests: [TESTING.md](TESTING.md). Dates are New York dates. A box is ticked in the commit that contains the proof, never before. CI on GitHub ran on every push and was green each time; the last run before the review of claims, 46784256677 on 109bf07, passed 1,296 tests with 14 deselected and no skip. A marker in `tests/done.txt` means that the step's tests pass; `m3_7`, `m3_8` and `m3_9` are there because their tests pass on fixtures and on the rehearsal of 2026-11-30, while steps 3.7 to 3.9 stay open until their other conditions hold.
 
 ## 1. Overview
 
 | Milestone | Result | State |
 |---|---|---|
-| M2 Store, tests, CI | a store that answers as-of questions at day level, checked against an oracle and golden values, with a leak table | done on 2026-12-01, CI run on GitHub open |
+| M2 Store, tests, CI | a store that answers as-of questions at day level, checked against an oracle and golden values, with a leak table | done on 2026-12-01; CI green on GitHub (run 46784256677) |
 | M3 Forecasts and two locks | back-test of five models, forecasts published before results, information dates 2026-12-10 and 2027-01-10 | back-test done (data through 2026-12-01); both locks open |
 | M4 README, mismatch page, scores | every number reproducible, scores of both locks | README and mismatch page done; scores open |
 | M1 Workbook (later) | three-statement model and DCF, built by a script with live formulas | not started |
@@ -24,7 +24,7 @@ Fixed dates, from SPEC 27: information dates 2026-12-10 and 2027-01-10; publicat
 - [x] PostgreSQL 16 on port 5433 (SPEC 3.1): `select version()` prints 16.x
 - [x] `uv run --no-project --python 3.13 python -V` prints 3.13.x
 - [x] `.env` made from `.env.example` by the repository owner, with a contact in `SEC_USER_AGENT`. Only the network steps wait for it (EN-3)
-- [ ] CI green on GitHub after the first push
+- [x] CI green on GitHub after the first push: runs 46745338720, 46748322136, 46749910785 and 46751439826 on early commits, and 46784256677 on 109bf07 (1,296 passed, 14 deselected, 376 s)
 
 ## 3. M1 Workbook (later)
 
@@ -77,7 +77,7 @@ Stop line after 3.10: the same for a second lock at a date that is like the back
 - [x] 4.1 `export tableau`: three CSV files, checked against `reports/`
 - [ ] 4.2 Tableau page (later; needs a person's account). SPEC 29
 - [x] 4.3 `docs/what-does-not-tie.md`: every mismatch class (golden, feed 2, identity, quarters, refused companies), counts from `reports/`, one accession number each; README tables filled
-- [ ] 4.4 Quick start followed on a clean machine or in a new user account (followed on 2026-12-01 in a new folder with a new cluster, same machine and account: it worked; LOG); what stopped it is fixed and in LOG.md
+- [ ] 4.4 Quick start followed on a clean machine or in a new user account (followed twice on 2026-12-01 in a new clone with a new cluster, at 0207ce1 and at 109bf07, same machine and account: it worked; LOG); what stopped it is fixed and in LOG.md
 - [ ] 4.5 Scores on 2027-03-20 and 2027-04-17, one table per lock, one page on the biggest miss
 
 Stop line: every number in README equals a number in `reports/`. After 4.5: the live scores, good or bad.
@@ -165,3 +165,5 @@ What is out of the current scope, and to-dos that need a person. Cuts are added 
 | Timing table on an idle machine (ME17) | the machine was busy all day (load 25 to 40); FS-T5 is printed with that remark | MEASUREMENT 6 |
 | Docker fallback of SPEC 3.1 | not tried | DATA section 10 |
 | Labels after 2026-09-30 of companies outside the 2026-09-30 cohort | not fetched | SPEC AP-11 |
+| The row of `reports/mutants.csv` in `reports/runs.csv` (2026-12-01) | it names `asfiled backtest` and an older hash: `track_runs` notes every table whose time changed during a command, and `scripts/mutation.py` does not note its runs. A fix needs a test that fails first and a new drill (578 s) | LOG, review of claims |
+| Co-author line of two merge commits (72daa03, 8fcccca) | git wrote their messages; history is not rewritten | LOG, review of claims |
