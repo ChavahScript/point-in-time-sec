@@ -147,3 +147,8 @@ Also log, as they happen: a changed default (SPEC section 32), a CHECK that was 
 - Found: the first run of `r/leak.R` on the whole store gave 352,218 leak facts, not 349,200. The API filings loaded after the committed table add them. The committed table is reproduced when only the batches with source `fsds` are read; with the API batches the numbers are in `reports/r_leak_with_api.csv`. Not a bug in either side; the scope of the committed table is now stated in README
 - Not done: the bootstrap tables (seeded NumPy generator) are not recomputed in R; CI has no R, so the R tests skip there
 - Ran: `CI=true uv run pytest -q`: 1,335 passed, 15 deselected, 147 s; `uv run ruff check .` clean. The new files needed step markers `m4_1` and `m4_2` (registered in pyproject, listed in `tests/done.txt`, and added to `STEPS` of `tests/spec/test_done_rule.py`, which checks that every test file names a step; no expected value changed)
+
+## 2026-12-02 Commit messages edited
+
+- Changed: commit messages were edited on 2026-12-02 (message text only: every tree, date and author is unchanged), so every commit id changed. Commit ids cited before that date, in this log, docs/ and results files, map to their new ids in [docs/commit-map.csv](docs/commit-map.csv) (old,new; full ids).
+- Ran: `git filter-repo --message-callback` (message text only), then compared the tree of HEAD before and after: identical. CLAUDE.md and docs/AGENT-WORKFLOW.md now say commit messages carry no co-author line.

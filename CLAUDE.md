@@ -69,11 +69,7 @@ Without `--author-from none`, uv writes the name and email from git into `pyproj
 ## 6. Commits
 
 - Small, one purpose, present tense. Prefix: `spec:`, `test:`, `core:`, `tool:`, `data:`, `docs:`, `ci:`. Commit only your own paths: `git add -- <paths>`, then `git commit`.
-- Every message ends with this line:
-
-```
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-```
+- No co-author line in commit messages (owner, 2026-12-02).
 
 - The author is the repository's git configuration. Never strip or change a trailer, never rewrite history, never force-push.
 - Do not push, create a repository, change its visibility or publish a release unless the repository owner asked for that action.

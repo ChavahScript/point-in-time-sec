@@ -4,7 +4,7 @@ Version 3, 2026-12-01. How this repository is built, what each step is meant to 
 
 The repository's owner chose the project and answers for the code; no check by a person is claimed (section 4).
 
-The specification, the implementation, the tests and the documents are written by coding agents (Claude Code) in separate sessions with separate briefs. Commits carry the co-author line. The rules that every session follows are in [../CLAUDE.md](../CLAUDE.md).
+The specification, the implementation, the tests and the documents are written by coding agents (Claude Code) in separate sessions with separate briefs. Commit messages carry no co-author line (owner, 2026-12-02); this document is the record of how agents were used. The rules that every session follows are in [../CLAUDE.md](../CLAUDE.md).
 
 ## 1. The idea
 
@@ -118,7 +118,7 @@ A session that had not seen the build read README, the documents, `reports/`, LO
 | `tests/done.txt` holds `m3_7` to `m3_9` while PLAN leaves 3.7 to 3.9 open | both files read | PLAN says what a marker means |
 | The generator counts of section 4 are one random draw | two reruns printed other counts | both reruns in section 4 |
 | README did not say that the leak table and FS-T1 to FS-T3 and FS-T6 were measured before the API filings were loaded | the `filings` column of `reports/full_store.csv`, times in `reports/runs.csv` | README and RESULTS name both states of the store |
-| Two merge commits (72daa03, 8fcccca) lack the co-author line; two commit subjects lack a prefix (f996bfd, 9dca50e) | `git log` | none: history is not rewritten |
+| Two commit subjects lack a prefix (f996bfd, 9dca50e; new ids in docs/commit-map.csv) | `git log` | none: commit messages were edited once, on 2026-12-02, and these subjects were left as they were |
 
 Rerun and equal: the README steps in a new clone at 109bf07 with a new cluster (1,296 passed, 14 deselected, 226 s; ruff clean; fixture load 19 of 22 filings and 405 of 3,999 numbers; the question gave 0 rows on 2009-06-25 and 32 rows, 15 for 2009-05-31, on 2009-06-26, also in the full store); `uv run python scripts/results.py`: no table differs from `reports/`; the free-text numbers of README and `what-does-not-tie.md` against their report files (no-revenue ranges, the hole of 2016q3: 473 of 480 and 58 of 1,013, 455 companies, 3, 22 and 19 in the cohorts, 740 companies, rejected rows, identity and quarter classes); BK-T4's order (2568561 is an ancestor of d4ac06f); the headline comparison named in MEASUREMENT 4 at 60d1477 (15:57), eleven minutes before the first SEC file was fetched (21:08 UTC in `manifest/fsds.csv`). Personal data and secrets: none in tracked files or in the files of any commit (`git grep`, and `git log -p` over the whole history, searched for names, e-mail addresses, home paths, keys and tokens). Not rerun: anything that needs SEC, the full-store tests, the drill and the back-test.
 
