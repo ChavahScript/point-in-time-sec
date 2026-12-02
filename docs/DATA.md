@@ -120,7 +120,7 @@ Posting: the page says data sets are updated quarterly and that filings after th
 
 ## 5. Newest quarter
 
-Filings accepted from 2026-10-01 on come from S3 and S4 for the cohort of 2026-09-30 only: about 300 companies, two requests each, at least 0.5 s apart, about 5 minutes. This is done twice: on 2026-12-11 for the early lock and after 2027-01-10 for the second lock. The first source of a filing stays (AP-10). Save each response compressed in `data/api/`, with SHA-256 and time in `manifest/api.csv` (cik, kind, sha256, bytes, fetched_at_utc). The responses are not committed.
+Filings accepted from 2026-10-01 on come from S3 and S4 for the cohort of 2026-09-30 only: 300 companies, two requests each, at least 0.5 s apart; 600 responses took 6 to 7 minutes on 2026-12-01. This is done twice: on 2026-12-11 for the early lock and after 2027-01-10 for the second lock. The first source of a filing stays (AP-10). Save each response compressed in `data/api/`, with SHA-256 and time in `manifest/api.csv` (cik, kind, sha256, bytes, fetched_at_utc). The responses are not committed.
 
 ## 6. Checksums to record
 

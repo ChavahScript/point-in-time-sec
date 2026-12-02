@@ -122,7 +122,7 @@
  ],
  "rehearsal": true,
  "seconds": 235,
- "load_average": "about 30",
+ "load_average": "27 to 30 (uptime during the run)",
  "sha256sums": [
   "652a7d816a7abf381522a529827bde6da5a727eea7374fc6d1f3d2b579a7b32b  backtest.csv",
   "17d4d532e0bc4b90665e0e6c7b2606764922ca2662f4fb6eb4eb443ac4611625  cohort_2026-09-30.csv",
