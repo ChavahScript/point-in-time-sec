@@ -8,7 +8,7 @@ Status on 2026-12-01: the store, the tests, the leak table and the first back-te
 
 1. A PostgreSQL store of numbers from 10-K and 10-Q filings. It answers one question: what had this company reported by the end of date T?
 2. A measurement of how often common shortcuts give a different answer: dating numbers by period end, adding 45 or 90 days, or using today's corrected values.
-3. Revenue forecasts for the next quarter of 300 US non-financial companies, published before the results and scored afterwards against one-line rules. Two locks: information dates 2026-12-10 and 2027-01-10.
+3. Revenue forecasts for the next quarter of 300 US non-financial companies, to be published before the results and scored afterwards against one-line rules; a back-test over 36 past origins is done. Two locks: information dates 2026-12-10 and 2027-01-10.
 
 Later: a three-statement Excel model and DCF of one company with live formulas, and one Tableau Public page. They are in the [plan](docs/PLAN.md), not in this version.
 
