@@ -156,6 +156,22 @@ These steps were followed twice on 2026-12-01, each time in a new clone with a n
 
 To reproduce a number of Results: take the commit that `reports/runs.csv` or the report file names, run `uv sync --locked` and the command that stands next to the number, and compare with the file in `reports/`; outputs are sorted, so two runs on the same store give the same bytes. Commands on the store need the full history. The leak table, the cohorts, the cost of the known-at rule and FS-T1, FS-T2, FS-T3 and FS-T6 were made before `asfiled api load` (272,323 filings), so they need the 64 quarterly files alone.
 
+## Dashboard
+
+`uv run asfiled dashboard` reads the committed tables of `reports/` and writes a static site to `site/`: `index.html` and `plotly.min.js` (the bundle of the pinned `plotly` package). The page needs no server and no network; open the file in a browser. Every plotted value is a cell of the CSV file named under its chart, passed through unchanged (no rounding, no recomputation), and the build is deterministic: the same tables give the same bytes. `tests/dashboard/` compares each plotted value with its cell, builds twice, and checks that the committed `site/` equals a fresh build. Nothing is published; the folder can be served as it is.
+
+| Chart | What it shows | Source |
+|---|---|---|
+| Answers that differ | Stacked bars per shortcut: month-end cells with a period too early, too late, or the same period with another value | `leak.csv` |
+| How early a shortcut shows a fact | Grouped bars per shortcut: median and 90th percentile of days early | `leak.csv` |
+| Median days early by statement | Heatmap, income / cash flow / balance sheet against the four shortcuts | `leak_items.csv` |
+| Back-test error by model | Grouped bars of MASE for the five models, on all origins and without 2020 | `backtest_overall.csv` |
+| Gain over last year's quarter | Per model the point estimate with the two bootstrap intervals; above zero the model is better | `backtest_difference.csv` |
+| 80% interval coverage | Per model the measured coverage with its bootstrap interval, next to the nominal level | `backtest_coverage.csv` |
+| MASE by year | One line per model over the origin years | `backtest_year.csv` |
+| MASE by sector | Heatmap of model against sector | `backtest_sector.csv` |
+| Cohort funnel | Lines per cohort date: companies dropped by the first rule they fail, and eligible companies | `cohort_counts.csv` |
+
 ## What it does not claim
 
 - It does not say what the market knew. Press releases usually come before the 10-Q. The store says what had been reported in 10-K and 10-Q filings.
@@ -181,6 +197,7 @@ To reproduce a number of Results: take the commit that `reports/runs.csv` or the
 | `src/asfiled/` (rest) | downloader, loader, API loader, checks, harness, lock and score, reports, command line |
 | `tests/spec/`, `tests/core/`, `tests/e2e/`, `tests/full/` | specification, property, end-to-end and full-store tests |
 | `tests/fixtures/`, `tests/golden/` | toy fixtures; values transcribed from filing documents |
+| `src/asfiled/dashboard.py`, `site/` | the static site built by `asfiled dashboard` |
 | `scripts/` | mutation drill, golden table, result tables, comparison of two back-tests |
 | `reference/`, `manifest/` | items, closed days, list of loaded files with checksums |
 | `reports/`, `tableau/` | tables produced by commands; `release/` comes with the first lock |

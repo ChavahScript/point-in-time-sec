@@ -31,6 +31,7 @@ Read this file, [docs/SPEC.md](docs/SPEC.md), [docs/TESTING.md](docs/TESTING.md)
 | Lint and format | `uv run ruff check .` and `uv run ruff format .` |
 | Network commands only | `uv run --env-file .env asfiled fetch ...` |
 | Result tables of README and docs/RESULTS.md | `uv run python scripts/results.py --write` (a test compares them with `reports/`) |
+| Static site from `reports/` | `uv run asfiled dashboard` (a test compares `site/` with a fresh build) |
 | Mutation drill | `uv run python scripts/mutation.py --write` |
 
 Scaffold once, in this order (tried with uv 0.13.8 on 2026-12-01):

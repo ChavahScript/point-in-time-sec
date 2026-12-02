@@ -18,6 +18,7 @@ from pathlib import Path
 from asfiled import __version__
 from asfiled.config import (
     EXIT_USAGE,
+    ROOT,
     AsFiledError,
     Config,
     UsageError,
@@ -152,6 +153,10 @@ def _analysis_commands(top: argparse._SubParsersAction) -> None:
 
     cmd = _add(top, "backtest", "asfiled.walk:run_backtest", "walk-forward back-test (SPEC 23)")
     cmd.add_argument("--data-through", type=_date, required=True)
+
+    cmd = _add(top, "dashboard", "asfiled.dashboard:run_dashboard", "static site from reports/")
+    cmd.add_argument("--reports", type=Path, default=ROOT / "reports")
+    cmd.add_argument("--out", type=Path, default=ROOT / "site")
 
     cmd = _add(top, "lock", "asfiled.lock:run_lock", "write the files of a lock (SPEC 27)")
     cmd.add_argument("--info-date", type=_date, required=True)

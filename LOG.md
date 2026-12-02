@@ -131,3 +131,10 @@ Also log, as they happen: a changed default (SPEC section 32), a CHECK that was 
 - Reproduced (the SQL, `panel.py` and `walk.py` are those of d4ac06f): the back-test of `data/panel/panel_grid.csv` with data through 2026-12-01, 11 of 11 files equal to `reports/` (111 s); the panel built again from the store, SHA-256 db691a19..., equal, and its back-test equal again
 - WF-8 rehearsal: `OMP_NUM_THREADS=1 uv run python scripts/rehearse_wf8.py OUT --through 2026-11-15`, then `uv run python scripts/compare_backtests.py OUT/backtest reports`: 13,788 rows, no feature cell differs, 50,825 and 11,070 lines in both, 100 new outcomes, 0 problems (136 s, 45e2668)
 - Open: `score` takes the width as (hi80 - lo80) / scale, which is below U - L (SPEC 24) where the lower end was set to 0; FS-T1 and FS-T4 compare the code with its own columns and can fail only if a filter breaks; the lock records when it ran, not when the submissions it read were fetched, and falls back per company to an older folder (the counts are in the manifest); `api load` counts a decided filing whose decision does not answer its reason as undecided; `check index` keeps the first copy of a day's index, also one fetched before that day ended
+
+## 2026-12-01 static dashboard
+
+- Added: `asfiled dashboard` (`src/asfiled/dashboard.py`) writes `site/index.html` and the Plotly bundle from nine tables of `reports/`; plotly 6.9.0 added with `uv add` (a charting library is not in the standard library; it is used only here)
+- Tests: `tests/dashboard/` (15), written next to the code by the same session; the answer keys are the committed CSV files, read by a separate reader in the tests. They compare each plotted value with its cell, build twice (equal bytes), compare the committed `site/` with a fresh build, change one cell and one rounding to see the check fail, and refuse a missing table
+- Ran: `uv run asfiled dashboard`, then `uv run pytest -q tests/dashboard`: 15 passed. A headless render of the page showed all nine charts
+- Open: nothing is published; GitHub Pages waits for the owner
