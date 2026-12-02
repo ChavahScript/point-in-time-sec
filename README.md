@@ -110,9 +110,9 @@ The tables are made from `reports/` by `uv run python scripts/results.py --write
 | Golden answers from the filing documents, equal at the first run (store; oracle) | 60 of 60 (4 of them: no value expected); 60 | `pytest -m golden`, `scripts/golden_report.py` |
 | Values compared with a second SEC feed, exact matches | 2,000, 2,000 | `asfiled check feed2` |
 | Balance sheets that tie exactly | 99.85% of 543,784 | `asfiled check identity` |
-| Three quarters add up to the nine months (four income items) | [X] of 0 | `asfiled check quarters` |
-| Derived fourth quarters refused, by code | `basis_unknown` [X]; `missing_ytd` [X] | `asfiled check quarters` |
-| Derived fourth quarters against a printed one (2012 to 2020) | [X] | `asfiled check quarters` |
+| Three quarters add up to the nine months (four income items) | 83.47% of 177,347 | `asfiled check quarters` |
+| Derived fourth quarters refused, by code | `basis_unknown` 2.84%; `missing_ytd` 4.76% | `asfiled check quarters` |
+| Derived fourth quarters against a printed one (2012 to 2020) | 777 of 845 equal | `asfiled check quarters` |
 | Filings checked for time zone, agreed | 50, 50 | `asfiled check tz` |
 | Planted mistakes tried, caught | 11, 11 | `scripts/mutation.py` |
 <!-- end -->

@@ -45,7 +45,30 @@ The store keeps what was filed. 349 companies have at least one miss above one d
 
 ## 4. Quarters (CK-7, CK-8)
 
-<!-- CK7 -->
+`asfiled check quarters`, quarters as known on the day of each 10-K, four income items (revenue, cost of revenue, operating income, net income), store with API filings.
+
+Q1 + Q2 + Q3 against the nine months (CK-7): 148,040 of 177,347 fiscal years tie exactly (83.5%). The 29,307 others, by size (`reports/quarters_misses.csv`):
+
+| Class | Years | Cause | Example |
+|---|---|---|---|
+| up to 1,000 dollars | 14,790 | each quarter and the nine months are rounded to thousands on their own | 0000950170-24-027907: 149,558,000 against 149,559,000 |
+| below 0.1% | 4,084 | the same with millions | 0001047469-14-001176: 16,193,000,000 against 16,193,059,000 |
+| 0.1% to 5% | 5,310 | mostly a quarter that a later 10-Q recast (a business sold, a change of presentation) while the nine months stayed as filed; not checked one by one | 0001193125-12-476878: cost of revenue 5,180.9 million against 5,128.9 million |
+| above 5% | 5,123 | the same, a sign or a scale written wrong by the filer, or a quarter that is a different line | 0001437749-25-009464: operating income 4,636,983 against 5,619,000 |
+
+Derived revenue quarters at or below zero: 3,016 of all derived quarters, as known on the day of a 10-K. They are not refused when QT-8 and QT-9 do not see a change of basis; a forecast row that would need one as a label gets `nonpositive` (SPEC 19).
+
+Fourth quarters, as known on the day of their 10-K: 201,590 rows of the four items. `missing_ytd` 9,600 (4.76%): no nine-month number was known in time, often because the 10-Q of the third quarter is not in the quarterly files. `basis_unknown` 5,721 (2.84%): the year changed on a day on which the nine months did not (QT-8, QT-9).
+
+Derived fourth quarter against a three-month fourth quarter that companyfacts holds from a 10-K note (CK-8, 2012 to 2020, revenue and net income of the first 100 companies of the 2026-09-30 cohort): 777 of 845 equal (`reports/quarters_q4.csv`).
+
+| Class | Count | Cause | Example |
+|---|---|---|---|
+| up to 1,000 dollars | 40 | rounding in thousands | 0000897101-13-001233: 102,011,000 against 102,010,000 |
+| below 0.1% | 5 | rounding in millions | 0000064803-16-000074: 41,146 million against 41,145 million |
+| 0.1% to 5% | 13 | the note prints another line: Dillard's net sales in the note, total revenue with other income in the statement (seven years in a row) | 0000028917-14-000049: 2,078.7 million against 2,034.0 million |
+| above 5% | 10 | a scale error in the note, a restatement of a quarter | 0001193125-12-514931: net income 13,276,446 against 13,276 (thousands written as dollars) |
+
 
 ## 5. Filings that the quarterly files do not hold (CK-1, CK-6, CK-10)
 
