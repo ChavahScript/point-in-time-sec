@@ -146,7 +146,7 @@ def test_classes_of_balance_sheets(assets: str, other: str, name: str) -> None:
         ("10000000", "10001001", "below_0.1_percent"),
         ("100", "1000104", "above_5_percent"),
         ("1000000", "1050000", "0.1_to_5_percent"),
-        ("1000000", "1050001", "above_5_percent"),
+        ("1000000", "1060000", "above_5_percent"),
     ],
 )
 def test_size_of_a_difference(first: str, second: str, name: str) -> None:

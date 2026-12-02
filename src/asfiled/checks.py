@@ -661,7 +661,7 @@ def check_fourth(conn: psycopg.Connection, cache: Cache) -> None:
     header = ("cik", "adsh_10k", "item", "ddate", "year_minus_nine_months", "printed", "equal")
     header += ("class",)
     report("quarters_q4", header, sorted(table))
-    same = sum(row[-1] for row in table)
+    same = sum(row[-2] for row in table)
     percent = share(same, len(table))
     print(f"printed fourth quarters that agree: {same:,} of {len(table):,} ({percent}%)")
 
