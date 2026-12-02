@@ -1,6 +1,6 @@
 # RESULTS
 
-All tables between `table` marks are made from the files of `reports/` by `uv run python scripts/results.py --write`; nothing in them is typed. `reports/runs.csv` holds the command, the commit, the time and the hash of every file. Definitions and wording: [MEASUREMENT.md](MEASUREMENT.md). What does not match, with causes: [what-does-not-tie.md](what-does-not-tie.md).
+All tables between `table` marks are made from the files of `reports/` by `uv run python scripts/results.py --write`; nothing in them is typed. `reports/runs.csv` holds the command, the commit, the time and the hash of each table that an `asfiled` command or `scripts/golden_report.py` wrote. `full_store.csv`, `golden_first_run.txt`, `feed2_first_run.csv`, `backtest_run.json` and the rehearsal file carry their commit inside. The row of `mutants.csv` in `runs.csv` is wrong: it names `asfiled backtest`, because the drill rewrote the file while the back-test ran and the back-test notes every table whose time changed; the drill itself does not write `runs.csv`. The file's own `commit` column (a7aae0a) is right (LOG, review of claims). Definitions and wording: [MEASUREMENT.md](MEASUREMENT.md). What does not match, with causes: [what-does-not-tie.md](what-does-not-tie.md).
 
 ## 1. Store
 
@@ -22,6 +22,8 @@ All tables between `table` marks are made from the files of `reports/` by `uv ru
 <!-- end -->
 
 The golden answers were transcribed from the filing documents in passes that did not see the store's values; the limits of that are in [AGENT-WORKFLOW.md](AGENT-WORKFLOW.md) section 3.4. Four answers were named as doubtful before the first comparison (`reports/golden.csv`, column `doubtful`). The second feed is not independent: both feeds come from the same XBRL filings.
+
+Two states of the store are measured. The cost of the known-at rule, the cohorts, the leak table and FS-T1, FS-T2, FS-T3 and FS-T6 were made from the 64 quarterly files before `asfiled api load` ran (272,323 filings, 8,372,416 numbers). The first row, FS-T4, FS-T5, FS-T7, the second feed, the checks of balance sheets and quarters and the back-test include the API filings (272,595 filings, 8,382,731 numbers).
 
 Cost of the known-at rule (`asfiled report lag`):
 
