@@ -237,7 +237,7 @@ Before trusting P1 to P7, count over 300 examples: how many had an evening accep
 | GD-T2 | same rows | the oracle gives the same |
 | GD-T3 | the file | 20 unique case IDs, every row has accession and section, no row uses a worked example of SPEC 8 to 11 |
 
-Needs the full store. In CI it uses `tests/fixtures/golden_rows/`: the raw rows of those 20 companies, written by `asfiled export oracle`.
+Needs the full store. In CI it uses `tests/fixtures/golden_rows/`: the raw rows of the 19 companies of the 20 cases (one company has two), written by `asfiled export oracle`.
 
 ### M2.9 Leak table (`m2_9`)
 
@@ -257,7 +257,7 @@ Needs the full store. In CI it uses `tests/fixtures/golden_rows/`: the raw rows 
 | E2E-T1 | empty database, migrate, load all fixtures, dump `as_of`, `quarters`, `ttm` at 2009-06-30, 2018-05-15, 2020-06-15, 2026-01-15 | SHA-256 of the dump equals `tests/e2e/expected.sha256` (written once, after the dump was compared line by line with the tables of SPEC 8 to 11) |
 | E2E-T1b | the same without `fsds_2009q2` (toy fixtures only, no 2009 date) | SHA-256 equals `tests/e2e/expected_toy.sha256` |
 | E2E-T2 | the same with fixtures loaded in reverse order | same hash |
-| E2E-T3 | by hand, not a pytest test (it would call itself): fresh clone in a temporary folder, `uv sync --locked`, migrate, `CI=true uv run pytest -q` | green, time written to LOG.md |
+| E2E-T3 | run as commands, not as a pytest test (it would call itself): fresh clone in a temporary folder, `uv sync --locked`, migrate, `CI=true uv run pytest -q` | green, time written to LOG.md |
 
 ### M3.2 One-line rules (`m3_2`)
 

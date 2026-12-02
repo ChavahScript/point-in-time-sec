@@ -648,7 +648,7 @@ Expected (millions for the real companies):
 | Adobe | 2025-12-31 | 23,181 | sum4 | 23,181 | false |
 | Adobe | 2026-01-15 | 23,769 | fy | null | false |
 
-By hand for Microsoft at 2018-05-15: 23,317 + 24,538 + 28,918 + 26,819 = 103,592. Roll-forward: 89,950 + 80,275 - 70,966 = 99,259. The gap, 4,333, is exactly 23,317 - 18,984.
+Worked out for Microsoft at 2018-05-15: 23,317 + 24,538 + 28,918 + 26,819 = 103,592. Roll-forward: 89,950 + 80,275 - 70,966 = 99,259. The gap, 4,333, is exactly 23,317 - 18,984.
 
 ## 12. Oracle
 
@@ -1067,7 +1067,7 @@ Hand examples (standardize = False):
 | rows (1,2), (2,0), (3,4), (4,2) | 1, 2, 3, 4 | 1 | 0.82, 0.04 | 0.37 |
 | same | same | 2 | 0.696970, 0.060606 | 0.636364 |
 
-Second example by hand: the centred X'X is [[5, 2], [2, 8]] and X'y is [5, 2]. With alpha = 1 solve [[6, 2], [2, 9]] w = [5, 2]: w = (41/50, 2/50).
+Second example, worked out: the centred X'X is [[5, 2], [2, 8]] and X'y is [5, 2]. With alpha = 1 solve [[6, 2], [2, 9]] w = [5, 2]: w = (41/50, 2/50).
 
 ## 22. Boosted trees
 
@@ -1454,7 +1454,7 @@ All CSV files: UTF-8, comma, header, `\n` line ends, ISO dates, no thousands sep
 | Load window | 2011q1 to 2026q3, 63 zips, 5.66 GB transferred, largest 127.8 MB | `manifest/fsds.csv`, 5,664,071,116 bytes |
 | Rows | 8,372,416 kept numbers of 187,269,387 read, 272,323 filings (64 files, 2009q2 included) | `asfiled db status`, `manifest/fsds.csv`, 2026-12-01 |
 | Bytes per kept number | about 320 (130 raw, 190 version view with index) | measured on 4.32 million synthetic rows, PostgreSQL 16.13, this Mac; a second trial on 2026-12-01 gave 323 (145 and 178). Before M2.3 the view does not exist: add 190 to what `db status` measures |
-| Database size | 2.8 GB | `pg_database_size`, 2026-12-01, all 64 files with both views |
+| Database size | 2,941,180,951 bytes (2.94 GB; `pg_size_pretty` prints 2805 MB, binary units) | `asfiled db status`, `reports/store.csv`, 2026-12-01, all 64 files, the API filings and both views |
 | `as_of`, 300 companies, one date | under 5 s | target; measured in FS-T5, `reports/full_store.csv` |
 | `quarters`, 300 companies, 12 items, one date | under 30 s | target; measured in FS-T5 |
 | `leak_table`, all cohort companies, 177 month ends | under 30 minutes | target; measured 26.6 s for 740 companies, 50 at a time (`asfiled leak`, 2026-12-01) |

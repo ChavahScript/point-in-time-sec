@@ -90,10 +90,10 @@ The numbers of a missing filing usually appear later as comparatives, so the sto
 
 | Class | Count | Cause |
 |---|---|---|
-| filings without a revenue item | 11.9 to 14.5% a year from 2019 on, 27.3 to 29.6% in 2011 to 2017 (`reports/tags.csv`) | tags outside the list of SPEC 6: `SalesRevenueGoodsNet` alone (0 to 473 filings a quarter until 2019, `reports/tags_goods_only.csv`), utilities, shell companies |
+| filings without a revenue item | 11.9 to 14.5% a year from 2019 on, 27.3 to 29.6% in 2011 to 2017 (`reports/tags.csv`) | tags outside the list of SPEC 6: `SalesRevenueGoodsNet` alone (up to 473 filings a quarter until 2019q2, 0 in the counted quarters after it, `reports/tags_goods_only.csv`), utilities, shell companies |
 | a number with two values in one file | 1 key in 2012q1 | CONSOL Energy, 0001070412-12-000008: cash at the end of 2008, two values with the same key (LD-5); neither is kept |
 | quarterly file rows rejected | 178,896,971 of 187,269,387 read | by rule (LD-3): other filings 86,147,512, other tags 78,145,621, segments 14,469,071, the rest below 0.1 million each (`manifest/fsds.csv`) |
 
-## 8. Filings decided by hand (AP-7, AP-8)
+## 8. Filings decided one by one from the documents (AP-7, AP-8)
 
 14 API filings of 2026-10-26 to 2026-11-18 were on the manual list: 7 because the last three filings did not agree on one revenue tag, 7 because a prior-year number differed from the stored one. Each was decided from the face of the filing's statements; the notes in `reports/api_manual.csv` say what the filing prints. Six of the seven differences are recasts (discontinued operations, a change of the fiscal year end of subsidiaries, rounding to whole millions). The seventh, Katapult (0001785424-26-000009), prints the numbers of CCFI, the accounting acquirer in a merger of 2026-08-11, so the series of this registrant jumps; SPEC 31 does not join companies across such a change.
