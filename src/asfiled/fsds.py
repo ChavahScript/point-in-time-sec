@@ -139,20 +139,23 @@ def run_fetch(args: argparse.Namespace, config: Config) -> int:
         raise UsageError("--delete needs --load")
     if len(quarters) > 1 and not (args.load and args.delete) and not args.keep:
         raise UsageError("a range needs --load --delete, or --keep (DL-7)")
-    with Client.from_config(config) as client:
-        done = _loaded_quarters(config) if args.load else set()
-        changed = False
-        for quarter in quarters:
-            if quarter in done:
-                print(f"{quarter}: already loaded, skipped")
-                continue
-            path = zip_path(config, quarter)
-            result = fetch(client, config, quarter, args.keep)
-            print(f"{quarter}: {result.bytes} bytes, sha256 {result.sha256}")
-            if args.load:
-                changed |= load.load_quarter(config, quarter, refresh=False)
-                if args.delete:
-                    path.unlink()
-    if changed:
-        load.refresh(config)
+    changed = False
+    try:
+        with Client.from_config(config) as client:
+            done = _loaded_quarters(config) if args.load else set()
+            for quarter in quarters:
+                if quarter in done:
+                    print(f"{quarter}: already loaded, skipped")
+                    continue
+                path = zip_path(config, quarter)
+                result = fetch(client, config, quarter, args.keep)
+                print(f"{quarter}: {result.bytes} bytes, sha256 {result.sha256}")
+                if args.load:
+                    changed |= load.load_quarter(config, quarter, refresh=False)
+                    if args.delete:
+                        path.unlink()
+    finally:
+        # DM-5: the quarters loaded before a failure are committed; the views must show them.
+        if changed:
+            load.refresh(config)
     return 0
