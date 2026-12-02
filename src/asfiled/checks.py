@@ -475,20 +475,29 @@ YEAR_SQL = """
          and known_date = %(t)s
          and cik = any(%(ciks)s)
        order by cik, accepted desc, adsh desc
+    ),
+    q as materialized (
+      select cik, item, fy, fq, ddate, value, method, reason
+        from core.quarters(%(t)s, %(ciks)s)
+       where item = any(%(items)s)
+    ),
+    nine as materialized (
+      select cik, item, ddate, value
+        from core.as_of(%(t)s, %(ciks)s)
+       where qtrs = 3
+         and item = any(%(items)s)
     )
     select k.cik, k.adsh, q.item, q.fy, q.fq, q.ddate, q.value, q.method, q.reason, y.value
-      from core.quarters(%(t)s, %(ciks)s) q
+      from q
       join k
         on k.cik = q.cik
        and q.ddate <= k.period
        and q.ddate > (date_trunc('month', k.period) - interval '11 months' - interval '1 day')::date
-      left join core.as_of(%(t)s, %(ciks)s) y
+      left join nine y
         on y.cik = q.cik
        and y.item = q.item
        and y.ddate = q.ddate
-       and y.qtrs = 3
        and q.fq = 3
-     where q.item = any(%(items)s)
      order by k.cik, q.item, q.ddate
 """
 
