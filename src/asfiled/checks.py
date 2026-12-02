@@ -151,6 +151,18 @@ def identity_class(assets: Decimal, other: Decimal) -> str:
     return "0.1_to_5_percent" if 20 * gap <= larger else "above_5_percent"
 
 
+def difference_class(first: Decimal, second: Decimal) -> str:
+    """Size of the difference of two numbers that should be equal (CK-7, CK-8)."""
+    gap, larger = abs(first - second), max(abs(first), abs(second))
+    if gap == 0:
+        return "equal"
+    if gap <= 1000:
+        return "up_to_1000_dollars"
+    if 1000 * gap < larger:
+        return "below_0.1_percent"
+    return "0.1_to_5_percent" if 20 * gap <= larger else "above_5_percent"
+
+
 def run_identity(args: argparse.Namespace, config: Config) -> int:
     """CK-2: every balance sheet that does not tie by more than one dollar is listed."""
     with db.connect(config.dsn) as conn:
@@ -550,7 +562,9 @@ def count_year(
         count.checked += 1
         count.ties += sum(parts) == nine
         if sum(parts) != nine:
-            misses.append((cik, adsh, item, ddate, sum(parts), nine))
+            misses.append(
+                (cik, adsh, item, ddate, sum(parts), nine, difference_class(sum(parts), nine))
+            )
 
 
 def check_sums(conn: psycopg.Connection) -> None:
@@ -592,8 +606,10 @@ def check_sums(conn: psycopg.Connection) -> None:
         for (year, item), c in sorted(counts.items())
     ]
     report("quarters", header, table)
-    columns = ("cik", "adsh_10k", "item", "ddate", "sum_of_quarters", "nine_months")
+    columns = ("cik", "adsh_10k", "item", "ddate", "sum_of_quarters", "nine_months", "class")
     report("quarters_misses", columns, sorted(misses))
+    classes = Counter(row[-1] for row in misses)
+    print("misses by size: " + ", ".join(f"{name} {n:,}" for name, n in sorted(classes.items())))
     checked, ties = (sum(getattr(c, name) for c in counts.values()) for name in ("checked", "ties"))
     refused = sum((c.refused_fourth for c in counts.values()), Counter())
     fourth = sum(c.fourth_quarters for c in counts.values())
@@ -640,8 +656,10 @@ def check_fourth(conn: psycopg.Connection, cache: Cache) -> None:
                 if printed is not None:
                     break
             if printed is not None:
-                table.append((cik, adsh, item, ddate, value, printed, value == printed))
+                size = difference_class(value, printed)
+                table.append((cik, adsh, item, ddate, value, printed, value == printed, size))
     header = ("cik", "adsh_10k", "item", "ddate", "year_minus_nine_months", "printed", "equal")
+    header += ("class",)
     report("quarters_q4", header, sorted(table))
     same = sum(row[-1] for row in table)
     percent = share(same, len(table))
