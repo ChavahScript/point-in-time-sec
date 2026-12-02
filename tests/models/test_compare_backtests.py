@@ -55,3 +55,19 @@ def test_a_change_is_a_problem(script, before: dict[str, str], changes: dict[str
 
 def test_a_lost_line_is_a_problem(script) -> None:
     assert len(script.compare(line(), {})[2]) == 1
+
+
+def test_a_new_line_at_an_origin_of_the_earlier_run_is_a_problem(script) -> None:
+    """WF-8: a later end of the data adds outcomes, never a forecast at an earlier origin."""
+    (row,) = line(data_through="2026-12-10").values()
+    extra = row | {"cik": "2"}
+    later = line(data_through="2026-12-10") | {("2026-07-10", "2", "ridge"): extra}
+    both, new, problems = script.compare(line(), later)
+    assert (both, new) == (1, 0)
+    assert problems == ["('2026-07-10', '2', 'ridge'): only in the later run"]
+
+
+def test_a_line_at_an_origin_only_the_later_run_has_is_allowed(script) -> None:
+    (row,) = line(data_through="2027-01-10").values()
+    later = line(data_through="2027-01-10") | {("2026-10-10", "1", "ridge"): row}
+    assert script.compare(line(), later) == (1, 0, [])

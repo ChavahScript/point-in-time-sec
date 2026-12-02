@@ -25,9 +25,19 @@ def read(path: Path) -> dict[tuple[str, ...], dict[str, str]]:
 def compare(
     earlier: dict[tuple[str, ...], dict[str, str]], later: dict[tuple[str, ...], dict[str, str]]
 ) -> tuple[int, int, list[str]]:
-    """(lines in both, new outcomes, problems)."""
+    """(lines in both, new outcomes, problems).
+
+    A line of the later run at an origin of the earlier run that the earlier run does not have is a
+    forecast that changed, too: the panel of that origin gained a row.
+    """
     common = sorted(earlier.keys() & later.keys())
     problems = [f"{key}: only in the earlier run" for key in sorted(earlier.keys() - later.keys())]
+    origins = {key[0] for key in earlier}
+    problems += [
+        f"{key}: only in the later run"
+        for key in sorted(later.keys() - earlier.keys())
+        if key[0] in origins
+    ]
     new = 0
     for key in common:
         a, b = earlier[key], later[key]
