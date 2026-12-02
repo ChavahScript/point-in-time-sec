@@ -1,4 +1,6 @@
-# As-Filed
+# Point-in-Time SEC Financials
+
+Code name: As-Filed. The Python package and the CLI keep the name `asfiled`, and the documents use As-Filed.
 
 SEC financial statements exactly as they were known on any date, and what goes wrong when you ignore that.
 
