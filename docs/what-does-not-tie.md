@@ -53,8 +53,8 @@ Q1 + Q2 + Q3 against the nine months (CK-7): 148,040 of 177,347 fiscal years tie
 |---|---|---|---|
 | up to 1,000 dollars | 14,790 | each quarter and the nine months are rounded to thousands on their own | 0000950170-24-027907: 149,558,000 against 149,559,000 |
 | below 0.1% | 4,084 | the same with millions | 0001047469-14-001176: 16,193,000,000 against 16,193,059,000 |
-| 0.1% to 5% | 5,310 | mostly a quarter that a later 10-Q recast (a business sold, a change of presentation) while the nine months stayed as filed; not checked one by one | 0001193125-12-476878: cost of revenue 5,180.9 million against 5,128.9 million |
-| above 5% | 5,123 | the same, a sign or a scale written wrong by the filer, or a quarter that is a different line | 0001437749-25-009464: operating income 4,636,983 against 5,619,000 |
+| 0.1% to 5% | 5,310 | not checked one by one. Possible causes: a quarter that a later filing recast while the nine months stayed as filed, a quarter and a nine-month number taken from different lines | 0001193125-12-476878: cost of revenue 5,180.9 million against 5,128.9 million |
+| above 5% | 5,123 | not checked one by one. Possible causes as above, and signs or scales written wrong by the filer | 0001437749-25-009464: operating income 4,636,983 against 5,619,000 |
 
 Derived revenue quarters at or below zero: 3,016 of all derived quarters, as known on the day of a 10-K. They are not refused when QT-8 and QT-9 do not see a change of basis; a forecast row that would need one as a label gets `nonpositive` (SPEC 19).
 
