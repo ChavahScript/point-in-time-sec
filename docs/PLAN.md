@@ -48,7 +48,7 @@ Stop line: a three-statement model and DCF with live formulas, one filing link p
 - [x] 2.4 `oracle.py`, written separately from the SQL. Done when: `m2_4` passes; SQL and oracle agree on every fixture, and the first disagreements with their causes are in LOG.md
 - [x] 2.5 Property tests P1 to P7 and the first mutation drill. Done when: `m2_5` passes, the generator counts are in LOG.md, MU1, MU2, MU3, MU5 and MU7 are caught
 - [x] 2.6 `quarters.sql`, `ttm.sql`, P8 and P9. Done when: `m2_6` passes with the Microsoft, Adobe and toy tables; MU4, MU9 and MU10 are caught. If QT-9 cannot be made to work, leave it out, mark QT-T12 as not done for 2020 Q4, and say so in README and SPEC 32; QT-8 must be there
-- [ ] 2.7 Full history 2011q1 to 2026q3, one zip at a time; 13 cohorts; CK-1 to CK-8. Done when: `m2_7` passes, reports exist, CK-3 is 50 of 50 or the day-level wording stays and the cause is logged
+- [x] 2.7 Full history 2011q1 to 2026q3, one zip at a time; 13 cohorts; CK-1 to CK-8. Done when: `m2_7` passes, reports exist, CK-3 is 50 of 50 or the day-level wording stays and the cause is logged
 - [x] 2.8 Golden file: 20 company-quarters transcribed from the filing documents in a separate pass that does not see the store's answers (TESTING section 7), committed before GD-T1 runs. Done when: `m2_8` passes, or every miss has a written cause
 - [x] 2.9 `leak.sql`. Done when: `m2_9` passes and `reports/leak.csv` exists
 - [ ] 2.10 End-to-end and full-store tests (FS-T1, FS-T2, FS-T3, FS-T5), README results for M2, run from a fresh clone. Done when: `m2_10` passes and `reports/full_store.csv` exists
@@ -74,9 +74,9 @@ Stop line after 3.10: the same for a second lock at a date that is like the back
 
 ## 6. M4 README, mismatch page, scores
 
-- [ ] 4.1 `export tableau`: three CSV files, checked against `reports/`
+- [x] 4.1 `export tableau`: three CSV files, checked against `reports/`
 - [ ] 4.2 Tableau page (later; needs a person's account). SPEC 29
-- [ ] 4.3 `docs/what-does-not-tie.md`: every mismatch class (golden, feed 2, identity, quarters, refused companies), counts from `reports/`, one accession number each; README tables filled
+- [x] 4.3 `docs/what-does-not-tie.md`: every mismatch class (golden, feed 2, identity, quarters, refused companies), counts from `reports/`, one accession number each; README tables filled
 - [ ] 4.4 Quick start followed on a clean machine or in a new user account; what stopped it is fixed and in LOG.md
 - [ ] 4.5 Scores on 2027-03-20 and 2027-04-17, one table per lock, one page on the biggest miss
 
