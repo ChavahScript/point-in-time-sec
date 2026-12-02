@@ -214,6 +214,16 @@ def test_dry_run_writes_all_files(toy_project: Path) -> None:
     assert manifest["counts"]["excluded_companies"] == 2
 
 
+def test_a_dry_run_names_only_commands_that_ran(toy_project: Path) -> None:
+    """Without a back-test file the dry run makes the back-test in memory; the manifest says so
+    and does not list `asfiled backtest` among its commands."""
+    out = toy_project / "out"
+    assert cli.main(["lock", "--info-date", "2018-01-10", "--out", str(out), "--dry-run"]) == 0
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert not [line for line in manifest["commands"] if line.startswith("asfiled backtest")]
+    assert manifest["backtest"] == "made in memory by the dry run, data through 2018-01-10"
+
+
 def test_a_date_that_is_not_named(toy_project: Path, capsys) -> None:
     out = toy_project / "out"
     assert cli.main(["lock", "--info-date", "2026-11-10", "--out", str(out)]) == 2

@@ -235,23 +235,23 @@ def forecast_lines(
 
 def backtest_records(
     grid_rows: Sequence[PanelRow], info_date: dt.date, dry_run: bool
-) -> list[dict[str, Any]]:
-    """The records of the back-test with data through the information date.
-
-    A dry run without one makes it in memory.
+) -> tuple[list[dict[str, Any]], str]:
+    """The records of the back-test with data through the information date, and where they come
+    from. A dry run without such a file makes the back-test in memory and says so.
     """
     for folder in (REPORTS, REPORTS / f"backtest_{info_date}"):
         path = folder / "backtest_forecasts.csv"
         lines = read_csv(path)
         if lines and lines[0]["data_through"] == info_date.isoformat():
-            return report.read_records(path)
+            return report.read_records(path), path.relative_to(REPORTS.parent).as_posix()
     if not dry_run:
         raise UsageError(f"run first: asfiled backtest --data-through {info_date}")
     made = walk.backtest(grid_rows, info_date)
     with tempfile.TemporaryDirectory() as folder_name:
         path = Path(folder_name) / "forecasts.csv"
         write_csv(path, walk.FORECAST_COLUMNS, walk.forecast_lines(made, made.scored))
-        return report.read_records(path)
+        source = f"made in memory by the dry run, data through {info_date}"
+        return report.read_records(path), source
 
 
 def compare_with_backtest(
@@ -300,7 +300,7 @@ def release(args: argparse.Namespace, config: Config, out: Path, now: dt.datetim
     here = panel.read_panel(panel.panel_file(config, info_date))
     rows = {row.cik: row for row in here if row.origin == info_date}
     forecasts, earlier = walk.live(grid_rows, list(rows.values()), info_date)
-    records = backtest_records(grid_rows, info_date, args.dry_run)
+    records, source = backtest_records(grid_rows, info_date, args.dry_run)
     compared = compare_with_backtest(earlier, records)
     feeds, folders = read_feeds(config, info_date, sorted(rows))
     if "none" in folders and not args.dry_run:
@@ -330,7 +330,8 @@ def release(args: argparse.Namespace, config: Config, out: Path, now: dt.datetim
         "dry_run": bool(args.dry_run),
         "commit": git_commit(),
         "uv_lock_sha256": walk.file_sha256(ROOT / "uv.lock"),
-        "commands": _commands(info_date),
+        "commands": _commands(info_date, from_file=not source.startswith("made in memory")),
+        "backtest": source,
         "platform": walk.platform_facts(),
         "panel": meta["panels"] | {"commit": meta["commit"], "through": meta["through"]},
         "store": {
@@ -361,12 +362,10 @@ def release(args: argparse.Namespace, config: Config, out: Path, now: dt.datetim
         print(f"{name}: {count}")
 
 
-def _commands(info_date: dt.date) -> list[str]:
-    return [
-        "asfiled panel build",
-        f"asfiled backtest --data-through {info_date}",
-        "asfiled " + " ".join(sys.argv[1:]),
-    ]
+def _commands(info_date: dt.date, from_file: bool) -> list[str]:
+    """The commands behind the files; the back-test command only if its file was read."""
+    backtest = [f"asfiled backtest --data-through {info_date}"] if from_file else []
+    return ["asfiled panel build", *backtest, "asfiled " + " ".join(sys.argv[1:])]
 
 
 def run_lock(args: argparse.Namespace, config: Config) -> int:
