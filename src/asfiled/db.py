@@ -51,6 +51,10 @@ def connect(dsn: str) -> psycopg.Connection:
         ) from error
     conn.execute("set client_min_messages = warning")
     conn.execute("set timezone = 'UTC'")
+    # psycopg prepares a statement on its fifth run, and PostgreSQL then may switch to a generic
+    # plan, in which the company array is not known: one query of `check quarters` took 5 s
+    # instead of 0.5 s. A plan for the actual arguments is made every time.
+    conn.execute("set plan_cache_mode = force_custom_plan")
     conn.commit()
     return conn
 
