@@ -2,9 +2,9 @@
 
 Version 3, 2026-12-01. How this repository is built, what each step is meant to catch, and where the evidence is. The state column says what has happened; "planned" means it has not.
 
-The repository's owner specified the work, decides what is merged and answers for the code.
+The repository's owner chose the project and answers for the code; no check by a person is claimed (section 4).
 
-The implementation, the tests and the documents are written by coding agents (Claude Code) in separate sessions with separate briefs. Commits carry the co-author line. The rules that every session follows are in [../CLAUDE.md](../CLAUDE.md).
+The specification, the implementation, the tests and the documents are written by coding agents (Claude Code) in separate sessions with separate briefs. Commits carry the co-author line. The rules that every session follows are in [../CLAUDE.md](../CLAUDE.md).
 
 ## 1. The idea
 
