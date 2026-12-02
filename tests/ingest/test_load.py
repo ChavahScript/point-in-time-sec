@@ -235,6 +235,20 @@ def test_two_values_refuse_the_key_and_not_the_file(
     assert "101" not in printed
 
 
+def test_a_repeat_before_the_other_value_is_counted_as_two_values(
+    empty: psycopg.Connection, tmp_path: Path
+) -> None:
+    """LD-5: none of the rows of the key is kept, and each is counted as two_values."""
+    nums = [
+        num_row(),
+        num_row(value="100", version="us-gaap/2018"),
+        num_row(value="101.0000", version="us-gaap/2017"),
+    ]
+    counts = load.load_folder(empty, write(tmp_path / "r", [sub_row()], nums), refresh=False).counts
+    assert (counts.num_kept, counts.duplicate_same) == (0, 0)
+    assert (counts.num_rejected["two_values"], counts.balanced()) == (3, True)
+
+
 def test_too_many_keys_with_two_values_abort(empty: psycopg.Connection, tmp_path: Path) -> None:
     days = [f"{2000 + i}0331" for i in range(load.MAX_TWO_VALUES + 1)]
     nums = [num_row(value=v, ddate=d, version=f"us-gaap/20{v}") for d in days for v in ("18", "19")]

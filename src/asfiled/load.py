@@ -334,6 +334,7 @@ def read_numbers(
     already = {adsh.encode("ascii"): adsh for adsh in parsed.already}
     goods: set[str] = set()
     refused: set[NumKey] = set()
+    repeats: Counter[NumKey] = Counter()
     with source.open("num.txt") as file:
         for cells in read_table(file, "num.txt", NUM_FIELDS):
             counts.num_read += 1
@@ -363,10 +364,13 @@ def read_numbers(
                     progress(counts.num_kept)
             elif before == value:
                 counts.duplicate_same += 1
+                repeats[key] += 1
             else:
+                # Every row of the key counts as two_values, also a repeat of the first value.
                 del parsed.numbers[key]
                 counts.num_kept -= 1
-                counts.num_rejected["two_values"] += 2
+                counts.duplicate_same -= repeats[key]
+                counts.num_rejected["two_values"] += 2 + repeats.pop(key, 0)
                 parsed.two_values.append(key)
                 refused.add(key)
                 if len(refused) > MAX_TWO_VALUES:
