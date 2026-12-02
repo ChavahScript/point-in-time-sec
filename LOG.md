@@ -120,6 +120,7 @@ Also log, as they happen: a changed default (SPEC section 32), a CHECK that was 
 - Found: the row of `reports/mutants.csv` in `reports/runs.csv` names `asfiled backtest` and a hash of an older file (53 of 54 rows match their files). The drill rewrote the table while the back-test ran; `track_runs` notes every table whose time changed, and `scripts/mutation.py` notes nothing. The row is left as written; the file's own `commit` column (a7aae0a) is right
 - Found and corrected: database 2.8 GB was `pg_size_pretty` (2805 MB, binary) next to decimal GB, now 2,941,180,951 bytes; `edgar_open_days.csv` holds 11 days, not 186; the golden rows hold 19 companies, not 20; CI "not run" in PLAN and AGENT-WORKFLOW; runs.csv said to cover every file; the generator counts were one random draw (reruns 208, 123, 125, 171 and 162, 89, 90, 115)
 - Added: which tables predate the API filings (272,323 filings), what the history shows about sessions (AGENT-WORKFLOW 2), README order results, quick start, limits
+- CI after one push of this review: run 46789042343 on 970a148 (with the fixes of the review of the code), 1,310 passed, 14 deselected, 264 s, green. The scratch clone at 8533ea6 gave 1,302 passed in 216 s
 - Open: the `runs.csv` row and its code (PLAN 11); merge commits 72daa03 and 8fcccca lack the co-author line, f996bfd and 9dca50e lack a prefix (history is not rewritten); `tests/spec/test_m2_9.py` says "By hand" in a docstring (tests unchanged by this review)
 
 ## 2026-12-01 review of the code
