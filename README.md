@@ -18,21 +18,6 @@ A number in a filing has two dates: the period it describes and the day it becam
 
 Example. Microsoft's fourth quarter of fiscal 2017 can be derived as year minus nine months. On 2018-05-15 the latest known year was 89,950 million (10-K of 2017-08-02) and the latest known nine months were 70,966 million (restated in the 10-Q of 2018-04-26). The difference, 18,984, is a number Microsoft never reported. The number known on that day was 23,317. [docs/SPEC.md](docs/SPEC.md) section 10.2 has the filings.
 
-## What it does not claim
-
-- It does not say what the market knew. Press releases usually come before the 10-Q. The store says what had been reported in 10-K and 10-Q filings.
-- It does not prove that nothing leaks. Tests on 1,000 random dates found 0 later facts. Tests find errors; they do not prove there are none.
-- A second SEC feed is compared with the first. It comes from the same filings, so it is not independent.
-- Not every fourth quarter exists. A year can be restated while its nine months never are, and a division can be sold in the fourth quarter. Then the filings hold no fourth quarter on one basis, and the store refuses the value (the share is in the table below). [docs/SPEC.md](docs/SPEC.md) sections 10.2 and 10.5 show both cases.
-- SEC's files have holes. `2016q3.zip` holds 7 of 480 10-K and 10-Q filings of companies of the store that were accepted from 2016-08-29 to 2016-09-27. The numbers appear later as comparatives, so they are late, and the cohort of 2016-09-30 misses almost all companies concerned. [docs/what-does-not-tie.md](docs/what-does-not-tie.md) has the causes of every mismatch class.
-- 11.9% to 14.5% of the filings of each year from 2019 on, and 27.3% to 29.6% in 2011 to 2017, have no revenue item (`reports/tags.csv`): the filer has no revenue or uses a tag outside the list, for example `SalesRevenueGoodsNet` alone (counted by quarter until 2019, `reports/tags_goods_only.csv`) or a utility's own revenue tag.
-- Days, not minutes. A filing accepted after 17:30 New York time counts from the next business day. A filing that began before 17:30 and was accepted after it is dated one day late.
-- No prices, no returns, no trading strategy.
-- The first lock (2026-12-10) is an extra origin. It is not one of the back-test origins and is reported on its own line. The second one (2027-01-10) is like them. Both look at mostly the same quarter.
-- One live quarter is one draw. The back-test over 36 quarterly origins is the evidence about accuracy. The locked release only shows that the live forecasts came first.
-- 80% intervals are measured for coverage. Nothing is guaranteed.
-- Nothing here is investment advice, and no share price is used.
-
 ## How it works
 
 ```mermaid
@@ -53,56 +38,9 @@ flowchart LR
 
 The known-at rule in one line: the filing's acceptance time in New York, made conservative. Before 17:30 on an open day counts as that day. Anything else counts from the next open day. If SEC's filing date is later, that date counts.
 
-## Quick start
-
-Requirements on macOS: `brew install postgresql@16 uv`. Free disk: 1 GB for the tests, 20 GB for the full history.
-
-```
-git clone <this repository> && cd as-filed
-PGBIN=/opt/homebrew/opt/postgresql@16/bin; PGHOME="$HOME/.local/share/as-filed"; mkdir -p "$PGHOME"
-"$PGBIN/initdb" -D "$PGHOME/pg16" -U asfiled --auth-local=trust --auth-host=scram-sha-256 --locale=C --encoding=UTF8
-"$PGBIN/pg_ctl" -D "$PGHOME/pg16" -l "$PGHOME/pg16.log" -o "-p 5433 -c listen_addresses= -c unix_socket_directories=/tmp" start
-"$PGBIN/createdb" -h /tmp -p 5433 -U asfiled asfiled
-"$PGBIN/createdb" -h /tmp -p 5433 -U asfiled asfiled_test
-```
-
-Without any SEC access, on the committed fixtures:
-
-```
-uv sync --locked
-uv run asfiled db migrate
-uv run asfiled db migrate --test
-CI=true uv run pytest -q
-```
-
-With SEC data: `cp .env.example .env`, put your own name and contact into `SEC_USER_AGENT`, then:
-
-```
-uv run --env-file .env asfiled fetch days
-uv run --env-file .env asfiled fetch fsds 2009q2
-uv run asfiled load fsds 2009q2
-```
-
-The first load should print 19 of 22 filings and 405 of 3,999 numbers kept. [docs/SPEC.md](docs/SPEC.md) section 15 lists every count. `CI=true` leaves out tests of steps that are not finished and tests that need files you do not have.
-
-The complete history is 63 zips (5.66 GB transferred, one at a time, two requests a second at most) and 2.8 GB of database: `uv run --env-file .env asfiled fetch fsds --range 2011q1:2026q3 --load --delete`.
-
-Ask a question (after the load of 2009q2):
-
-```
-"$PGBIN/psql" -h /tmp -p 5433 -U asfiled -d asfiled -c \
-  "select item, ddate, qtrs, value, adsh, known_date from core.as_of('2009-06-25', array[796343]) order by 1, 2, 3"
-```
-
-Adobe's 10-Q for May 2009 was accepted at 21:17 on 2009-06-25. On that date the answer is empty. One day later it has 32 rows, 15 of them for 2009-05-31.
-
-Without SEC access the same question works on the committed copy of that file in the test database: `uv run asfiled load fixture tests/fixtures/fsds_2009q2 --test`, then the query above with `-d asfiled_test`.
-
-These steps were followed on 2026-12-01 in a new folder with a new database cluster: 1,296 tests passed with `CI=true` in 160 seconds, and the two answers were 0 and 32 rows.
-
 ## Results
 
-The tables are made from `reports/` by `uv run python scripts/results.py --write`; a test compares them. `reports/runs.csv` names the command, the commit and the time of every file. All tables, also by sector, size and year: [docs/RESULTS.md](docs/RESULTS.md). Definitions: [docs/MEASUREMENT.md](docs/MEASUREMENT.md).
+The tables are made from `reports/` by `uv run python scripts/results.py --write`; a test compares them. `reports/runs.csv` names the command, the commit, the time and the SHA-256 of each table that an `asfiled` command or `scripts/golden_report.py` wrote; the other files of `reports/` carry their command or commit inside, and the row of `mutants.csv` in `runs.csv` is wrong ([LOG.md](LOG.md), review of claims). All tables, also by sector, size and year: [docs/RESULTS.md](docs/RESULTS.md). Definitions: [docs/MEASUREMENT.md](docs/MEASUREMENT.md).
 
 <!-- table store -->
 | Result | Value | Command |
@@ -121,7 +59,7 @@ The tables are made from `reports/` by `uv run python scripts/results.py --write
 | Planted mistakes tried, caught | 11, 11 | `scripts/mutation.py` |
 <!-- end -->
 
-The store holds 64 quarterly files and the API filings of 2026-10-01 to 2026-12-01. The golden answers were transcribed from the filing documents in a pass that did not see the store's answers. The second feed comes from the same XBRL filings; at its first run one of the 2,000 values differed, because a rule of this project was wrong (SPEC AP-3, LOG).
+The store holds 64 quarterly files and the API filings of 2026-10-01 to 2026-12-01. The rows of FS-T1, FS-T2, FS-T3 and FS-T6 and the leak table below were measured on the 64 quarterly files alone, before the API filings were loaded (272,323 filings and 8,372,416 numbers, columns of `reports/full_store.csv`). The golden answers were transcribed from the filing documents in two passes that saw no stored value; the two halves are not independent readings of each other ([docs/RESULTS.md](docs/RESULTS.md) section 1). The second feed comes from the same XBRL filings; at its first run one of the 2,000 values differed, because a rule of this project was wrong (SPEC AP-3, LOG).
 
 `asfiled leak --d0 2012-01-31 --d1 2026-09-30`, 740 companies, twelve items, 177 month ends, quarterly files only:
 
@@ -166,6 +104,70 @@ MASE is the mean of the absolute error divided by the company's average seasonal
 | MASE ridge, MASE last year | [X], [X] | [X], [X] |
 | 80% interval coverage | [X]% | [X]% |
 | Company and quarter pairs in both | [X] | [X] |
+
+## Quick start
+
+Requirements on macOS: `brew install postgresql@16 uv`. Free disk: 1 GB for the tests, 20 GB for the full history.
+
+```
+git clone <this repository> && cd as-filed
+PGBIN="$(brew --prefix postgresql@16)/bin"; PGHOME="$HOME/.local/share/as-filed"; mkdir -p "$PGHOME"
+"$PGBIN/initdb" -D "$PGHOME/pg16" -U asfiled --auth-local=trust --auth-host=scram-sha-256 --locale=C --encoding=UTF8
+"$PGBIN/pg_ctl" -D "$PGHOME/pg16" -l "$PGHOME/pg16.log" -o "-p 5433 -c listen_addresses= -c unix_socket_directories=/tmp" start
+"$PGBIN/createdb" -h /tmp -p 5433 -U asfiled asfiled
+"$PGBIN/createdb" -h /tmp -p 5433 -U asfiled asfiled_test
+```
+
+Without any SEC access, on the committed fixtures:
+
+```
+uv sync --locked
+uv run asfiled db migrate
+uv run asfiled db migrate --test
+CI=true uv run pytest -q
+```
+
+With SEC data: `cp .env.example .env`, put your own name and contact into `SEC_USER_AGENT`, then:
+
+```
+uv run --env-file .env asfiled fetch days
+uv run --env-file .env asfiled fetch fsds 2009q2
+uv run asfiled load fsds 2009q2
+```
+
+The first load should print 19 of 22 filings and 405 of 3,999 numbers kept. [docs/SPEC.md](docs/SPEC.md) section 15 lists every count. `CI=true` leaves out tests of steps that are not finished and tests that need files you do not have.
+
+The complete history is 63 zips (5.66 GB transferred, one at a time, two requests a second at most) and 2.94 GB of database (2,941,180,951 bytes with the API filings, `asfiled db status`, `reports/store.csv`): `uv run --env-file .env asfiled fetch fsds --range 2011q1:2026q3 --load --delete`.
+
+Ask a question (after the load of 2009q2):
+
+```
+"$PGBIN/psql" -h /tmp -p 5433 -U asfiled -d asfiled -c \
+  "select item, ddate, qtrs, value, adsh, known_date from core.as_of('2009-06-25', array[796343]) order by 1, 2, 3"
+```
+
+Adobe's 10-Q for May 2009 was accepted at 21:17 on 2009-06-25. On that date the answer is empty. One day later it has 32 rows, 15 of them for 2009-05-31.
+
+Without SEC access the same question works on the committed copy of that file in the test database: `uv run asfiled load fixture tests/fixtures/fsds_2009q2 --test`, then the query above with `-d asfiled_test`.
+
+These steps were followed twice on 2026-12-01, each time in a new clone with a new database cluster: at 0207ce1, 1,296 tests passed with `CI=true` in 160 seconds; at 109bf07, 1,296 passed in 226 seconds on a busier machine; both times ruff was clean and the two answers were 0 and 32 rows. GitHub Actions runs the same steps on every push (`.github/workflows/ci.yml`).
+
+To reproduce a number of Results: take the commit that `reports/runs.csv` or the report file names, run `uv sync --locked` and the command that stands next to the number, and compare with the file in `reports/`; outputs are sorted, so two runs on the same store give the same bytes. Commands on the store need the full history. The leak table, the cohorts, the cost of the known-at rule and FS-T1, FS-T2, FS-T3 and FS-T6 were made before `asfiled api load` (272,323 filings), so they need the 64 quarterly files alone.
+
+## What it does not claim
+
+- It does not say what the market knew. Press releases usually come before the 10-Q. The store says what had been reported in 10-K and 10-Q filings.
+- It does not prove that nothing leaks. Tests on 1,000 random dates found 0 later facts. Tests find errors; they do not prove there are none.
+- A second SEC feed is compared with the first. It comes from the same filings, so it is not independent.
+- Not every fourth quarter exists. A year can be restated while its nine months never are, and a division can be sold in the fourth quarter. Then the filings hold no fourth quarter on one basis, and the store refuses the value (the share is in the first table of Results). [docs/SPEC.md](docs/SPEC.md) sections 10.2 and 10.5 show both cases.
+- SEC's files have holes. `2016q3.zip` holds 7 of 480 10-K and 10-Q filings of companies of the store that were accepted from 2016-08-29 to 2016-09-27. The numbers appear later as comparatives, so they are late, and the cohort of 2016-09-30 misses almost all companies concerned. [docs/what-does-not-tie.md](docs/what-does-not-tie.md) has the causes of every mismatch class.
+- 11.9% to 14.5% of the filings of each year from 2019 on, and 27.3% to 29.6% in 2011 to 2017, have no revenue item (`reports/tags.csv`): the filer has no revenue or uses a tag outside the list, for example `SalesRevenueGoodsNet` alone (up to 473 filings a quarter until 2019q2 and none in the counted quarters after it, `reports/tags_goods_only.csv`) or a utility's own revenue tag.
+- Days, not minutes. A filing accepted at or after 17:30 New York time counts from the next business day. A filing that began before 17:30 and was accepted after it is dated one day late.
+- No prices, no returns, no trading strategy.
+- The first lock (2026-12-10) is an extra origin. It is not one of the back-test origins and is reported on its own line. The second one (2027-01-10) is like them. Both look at mostly the same quarter.
+- One live quarter is one draw. The back-test over 36 quarterly origins is the evidence about accuracy. The locked release only shows that the live forecasts came first.
+- 80% intervals are measured for coverage. Nothing is guaranteed.
+- Nothing here is investment advice, and no share price is used.
 
 ## Repository map
 
