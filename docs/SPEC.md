@@ -1458,7 +1458,7 @@ All CSV files: UTF-8, comma, header, `\n` line ends, ISO dates, no thousands sep
 | `as_of`, 300 companies, one date | under 5 s | target; measured in FS-T5, `reports/full_store.csv` |
 | `quarters`, 300 companies, 12 items, one date | under 30 s | target; measured in FS-T5 |
 | `leak_table`, all cohort companies, 177 month ends | under 30 minutes | target; measured 26.6 s for 740 companies, 50 at a time (`asfiled leak`, 2026-12-01) |
-| Back-test | under 60 minutes | target; measured 249 s and 186 s (`reports/backtest_run.json`, 2026-12-01, load average about 30) |
+| Back-test | under 60 minutes | target; measured 249 s and 186 s (`reports/backtest_run.json`, 2026-12-01, load average 27 to 34) |
 | Memory | under 4 GB | stream files; never load `num.txt` into pandas |
 
 Not handled: intraday questions, 8-K numbers, IFRS filers, changes of reporting currency, joining companies across a reorganisation, acquisitions (they appear as jumps), disposals beyond what QT-8 and QT-9 see, 53rd weeks (a 14-week quarter is 7.7% longer).

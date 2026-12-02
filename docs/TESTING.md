@@ -32,7 +32,7 @@ A marker is added in a commit of its own, right after the step is green. Removin
 | one step | `uv run pytest -q -m m2_3` |
 | everything on this machine (unfinished steps fail) | `uv run pytest -q` |
 | what CI will run | `CI=true uv run pytest -q` |
-| real database, read-only; 206 s for FS-T1, T2, T3 and T6 on 2026-12-01 at a load average of about 30 | `uv run pytest -q -m full_store` |
+| real database, read-only; 206 s for FS-T1, T2, T3 and T6 on 2026-12-01, load average 27 to 34 (`uptime`) | `uv run pytest -q -m full_store` |
 | long property run | `uv run pytest -q --hypothesis-profile=full -m m2_5` |
 
 Hypothesis profiles (in `conftest.py`): `ci` 100 examples, `local` 300 (default), `full` 2,000; no deadline; failing examples are printed and kept in `.hypothesis/` (git-ignored).
