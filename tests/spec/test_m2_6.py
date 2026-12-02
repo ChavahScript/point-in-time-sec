@@ -95,6 +95,28 @@ def test_fc_1_most_recent_known_filing_that_has_a_year_end(days) -> None:
     assert {(q.fy, q.fq, q.value) for q in rows.values()} == {(2019, 1, 5), (2019, 2, 6)}
 
 
+@pytest.mark.parametrize("fye", ["0000", "1301", "XX31"])
+def test_fc_1_a_year_end_without_a_month_counts_as_none(days, fye: str) -> None:
+    first = doc(
+        adsh_of(8, 1), 8, "10-Q", "2019-03-31", "2019-05-06 09:00", (REVENUES, "2019-03-31", 1, 5)
+    )
+    second = doc(
+        adsh_of(8, 2),
+        8,
+        "10-Q",
+        "2019-06-30",
+        "2019-08-06 09:00",
+        (REVENUES, "2019-06-30", 1, 6),
+        fye=fye,
+    )
+    s.store(days, [second])
+    alone = s.quarters(days, D("2019-12-31"), [8])[8, "revenue", D("2019-06-30")]
+    assert (alone.value, alone.reason) == (None, "no_fye")
+    s.store(days, [first, second])
+    rows = s.quarters(days, D("2019-12-31"), [8])
+    assert {(q.fq, q.value, q.reason) for q in rows.values()} == {(1, 5, None), (2, 6, None)}
+
+
 def test_fc_4_no_year_end(days) -> None:
     s.store(
         days,

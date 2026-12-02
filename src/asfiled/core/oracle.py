@@ -216,8 +216,6 @@ class Oracle:
         for filing in filings:
             if self._filings.setdefault(filing.adsh, filing) != filing:
                 raise ValueError(f"two different filings with accession number {filing.adsh}")
-            if filing.fye is not None:
-                self._year_end(filing.fye)
         self._known = {adsh: self._known_date(filing) for adsh, filing in self._filings.items()}
         for item, _ in item_tags.values():
             if item not in FLOWS | STOCKS:
@@ -294,25 +292,26 @@ class Oracle:
     # Fiscal calendar (SPEC 9)
 
     @staticmethod
-    def _year_end(fye: str) -> int:
-        """The month of `fye`, which is mmdd."""
-        if len(fye) != 4 or not fye.isdigit() or not 1 <= int(fye[:2]) <= 12:
-            raise ValueError(f"fye is not mmdd: {fye!r}")
-        return int(fye[:2])
+    def _year_end(fye: str | None) -> int | None:
+        """The month of `fye` (mmdd). A fye that does not start with 01 to 12 is none (FC-1)."""
+        head = (fye or "")[:2]
+        if len(head) == 2 and head.isdigit() and 1 <= int(head) <= 12:
+            return int(head)
+        return None
 
     def _calendar(self, cik: int, t: date) -> tuple[int | None, str | None]:
         """The fiscal year end month at t, or the code that refuses the whole calendar."""
         known = [f for f in self._filings.values() if f.cik == cik and self._known[f.adsh] <= t]
         known.sort(key=lambda f: (self._known[f.adsh], f.accepted, f.adsh))
-        with_fye = [f.fye for f in known if f.fye is not None]
+        with_fye = [month for f in known if (month := self._year_end(f.fye)) is not None]
         if not with_fye:
             return None, "no_fye"
         start = month_end(max(f.period for f in known), -24)
         recent = [f for f in known if f.period > start]
-        months = {self._year_end(f.fye) for f in recent if f.fye is not None}
+        months = {month for f in recent if (month := self._year_end(f.fye)) is not None}
         if len(months) > 1 or any(f.form in TRANSITION_FORMS for f in recent):
             return None, "fye_changed"
-        return self._year_end(with_fye[-1]), None
+        return with_fye[-1], None
 
     # Discrete quarters (SPEC 10)
 

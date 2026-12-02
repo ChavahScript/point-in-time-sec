@@ -486,6 +486,26 @@ def test_qt_t1_fiscal_calendar(fye: str, ddate: str, qtrs: int, fy, fq) -> None:
         assert (row.value, row.method, row.reason) == (12, "reported", None)
 
 
+@m2_4
+@pytest.mark.parametrize("fye", ["0000", "1301", "XX31"])
+def test_fc_1_a_year_end_without_a_month_counts_as_none(fye: str) -> None:
+    """FC-1: such a fye is no year end. Alone it gives no_fye; an earlier fye still counts."""
+    first = filing(1, "2019-05-06 16:05", "2019-03-31", fye="1231")
+    second = filing(2, "2019-08-06 16:05", "2019-06-30", fye=fye)
+    facts = [fact(first, "2019-03-31", 1, 5), fact(second, "2019-06-30", 1, 6)]
+    rows = make([first, second], facts).quarters(d("2019-12-31"), [9])
+    assert {(row.fq, row.value, row.reason) for row in rows} == {(1, 5, None), (2, 6, None)}
+    (alone,) = make([second], facts[1:]).quarters(d("2019-12-31"), [9])
+    assert (alone.value, alone.reason) == (None, "no_fye")
+
+
+@m2_4
+def test_fc_1_a_year_end_that_starts_with_a_month_counts() -> None:
+    one = filing(1, "2019-05-06 16:05", "2019-03-31", fye="12")
+    (row,) = make([one], [fact(one, "2019-03-31", 1, 5)]).quarters(d("2019-12-31"), [9])
+    assert (row.fy, row.fq, row.value) == (2019, 1, 5)
+
+
 TOY_A = {
     "revenue": [
         ("2019-08-05", [100]),
