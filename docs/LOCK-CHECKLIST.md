@@ -131,3 +131,10 @@ OMP_NUM_THREADS=1 uv run asfiled lock --info-date 2026-11-30 --dry-run
 ```
 
 The output goes to `data/dry-run/lock-2026-11/` (git-ignored) and its notes start with the word REHEARSAL. Without `--dry-run` the command refuses that date, because PREREG.md names only 2026-12-10 and 2027-01-10.
+
+A dry run without a back-test file for its date makes the back-test in memory from the same panel; its `manifest.json` says so in the field `backtest`. So the dry run does not try WF-8. That is tried with an earlier end of the data from the same store (2.5 minutes, nothing in `reports/` is written; 0 problems on 2026-12-01, LOG):
+
+```
+OMP_NUM_THREADS=1 uv run python scripts/rehearse_wf8.py data/wf8 --through 2026-11-15
+uv run python scripts/compare_backtests.py data/wf8/backtest reports
+```

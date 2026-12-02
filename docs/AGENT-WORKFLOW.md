@@ -121,6 +121,20 @@ A session that had not seen the build read README, the documents, `reports/`, LO
 
 Rerun and equal: the README steps in a new clone at 109bf07 with a new cluster (1,296 passed, 14 deselected, 226 s; ruff clean; fixture load 19 of 22 filings and 405 of 3,999 numbers; the question gave 0 rows on 2009-06-25 and 32 rows, 15 for 2009-05-31, on 2009-06-26, also in the full store); `uv run python scripts/results.py`: no table differs from `reports/`; the free-text numbers of README and `what-does-not-tie.md` against their report files (no-revenue ranges, the hole of 2016q3: 473 of 480 and 58 of 1,013, 455 companies, 3, 22 and 19 in the cohorts, 740 companies, rejected rows, identity and quarter classes); BK-T4's order (2568561 is an ancestor of d4ac06f); the headline comparison named in MEASUREMENT 4 at 60d1477 (15:57), eleven minutes before the first SEC file was fetched (21:08 UTC in `manifest/fsds.csv`). Personal data and secrets: none in tracked files or in the files of any commit (`git grep`, and `git log -p` over the whole history, searched for names, e-mail addresses, home paths, keys and tokens). Not rerun: anything that needs SEC, the full-store tests, the drill and the back-test.
 
+### 3.7 Review of the code (2026-12-01, evening)
+
+A session that had not seen the build read the specification next to `sql/`, `src/asfiled/`, `scripts/` and the tests and looked for input that breaks them. Every change came with a test that failed before it. It read both the SQL and the oracle, so its change of the oracle (FC-1) is not independent of the SQL; it follows the text of the specification.
+
+| Finding | Wrong side | How it showed | Change |
+|---|---|---|---|
+| `compare_backtests.py`, the check of WF-8 before the early lock, passed a forecast that only the later back-test has at an old origin | code | reading WF-8 next to the script; a test with such a line | counted as a problem (8d00318) |
+| A dry-run lock listed `asfiled backtest` among its commands although it made the back-test in memory; `reports/lock-rehearsal-2026-11-30.json` names that command, and its 11,310 equal calibration forecasts were compared with the in-memory back-test | code | reading `lock.backtest_records` | the manifest names its back-test source (7a86b0e); the report stays as written |
+| `fetch fsds --range --load` refreshed the views only after the last quarter, so a failed quarter left the earlier ones out of the views (DM-5) | code | reading the error path; a test with a refused second quarter | refresh in a `finally` block (055d4f7) |
+| The oracle raised on a `fye` that does not start with a month instead of counting it as none (FC-1), so on that input it could not disagree with the SQL | code | reading FC-1 next to the oracle | oracle changed, same cases as SQL tests (5542f04) |
+| LD-5 counted a repeat seen before the other value as `duplicate_same` | code | reading LD-5 next to the loader | counted as `two_values` (ca02c38); counts only |
+
+Rerun and equal: the back-test of the committed panel (11 of 11 files); the panel built again from the store (SHA-256 db691a19...) and its back-test; every stored filing's known date against the oracle's rule (272,595, 0 differ). WF-8 was rehearsed on an earlier end of the data, 2026-11-15, with `scripts/rehearse_wf8.py` (45e2668): no feature differs, 100 outcomes are added, 0 problems. Open points are in LOG.
+
 ## 4. Evidence
 
 | Claim | Evidence | State |
@@ -134,7 +148,8 @@ Rerun and equal: the README steps in a new clone at 109bf07 with a new cluster (
 | Golden values matched at the first run | `pytest -m golden`, `reports/golden.csv`, `reports/golden_first_run.txt`: 60 of 60 | done; limits in section 3.4 |
 | Mutants caught | `scripts/mutation.py`, `reports/mutants.csv`: 11 of 11, each with its first failing test | done |
 | Planted leaks caught | `pytest -m m3_6`: PL-T1, PL-T2 | done |
-| Adversarial review of code | none when the build ended | planned; findings of integration are in section 3.2 |
+| Adversarial review of code | section 3.7: five findings, each fixed with a test that failed first | done 2026-12-01; open points in LOG |
+| WF-8 can be checked before the run with data through 2026-12-10 | `scripts/rehearse_wf8.py OUT --through 2026-11-15`, then `scripts/compare_backtests.py OUT/backtest reports`: 0 problems, 100 new outcomes | done 2026-12-01 |
 | Review of claims and reproducibility | section 3.6 | done 2026-12-01 |
 | Headline fixed before any data | MEASUREMENT 4 at 60d1477 (15:57) names ridge against last_year; the first SEC file was fetched at 21:08 UTC (16:08 New York, `manifest/fsds.csv`) | done |
 | Rules committed before results | BK-T4: 2568561 is an ancestor of d4ac06f | done |
