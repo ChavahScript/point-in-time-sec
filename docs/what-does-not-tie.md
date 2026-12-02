@@ -69,7 +69,7 @@ The numbers of a missing filing usually appear later as comparatives, so the sto
 |---|---|---|
 | filings without a revenue item | 11.9 to 14.5% a year from 2019 on, 27.3 to 29.6% in 2011 to 2017 (`reports/tags.csv`) | tags outside the list of SPEC 6: `SalesRevenueGoodsNet` alone (0 to 473 filings a quarter until 2019, `reports/tags_goods_only.csv`), utilities, shell companies |
 | a number with two values in one file | 1 key in 2012q1 | CONSOL Energy, 0001070412-12-000008: cash at the end of 2008, two values with the same key (LD-5); neither is kept |
-| quarterly file rows rejected | 178,897,026 of 187,269,387 read | by rule (LD-3): other filings 86,147,512, other tags 78,145,621, segments 14,469,071, the rest below 0.1 million each (`manifest/fsds.csv`) |
+| quarterly file rows rejected | 178,896,971 of 187,269,387 read | by rule (LD-3): other filings 86,147,512, other tags 78,145,621, segments 14,469,071, the rest below 0.1 million each (`manifest/fsds.csv`) |
 
 ## 8. Filings decided by hand (AP-7, AP-8)
 
