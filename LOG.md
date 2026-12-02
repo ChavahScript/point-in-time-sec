@@ -107,3 +107,9 @@ Also log, as they happen: a changed default (SPEC section 32), a CHECK that was 
 - Ran: `uv run --env-file .env asfiled check quarters`. CK-7: 148,040 of 177,347 fiscal years tie (83.5%); of the misses 14,790 are within 1,000 dollars and 4,084 below 0.1% (rounding), 10,433 larger and not checked one by one. Fourth quarters refused: `missing_ytd` 4.76%, `basis_unknown` 2.84% of 201,590. Derived revenue quarters at or below zero: 3,016. CK-8: 777 of 845 printed fourth quarters equal
 - Ran: `uv run pytest -q -s -m full_store -k fs_t5` with a load average of 2.4 to 2.8: `as_of` for 300 companies p50 0.17 s, max 0.31 s; `quarters` p50 0.67 s, max 1.15 s (targets 5 s and 30 s)
 - Open: the target of SPEC 31 for `quarters` is met by random companies; for 100 cohort companies with long histories `quarters` took 0.77 s on 2025-09-30 (throwaway timing, not in `reports/`)
+
+## 2026-12-01 quick start from zero (E2E-T3)
+
+- Ran: the commands of README in a new folder with a new cluster (initdb, port 5433, the main cluster stopped meanwhile), at 0207ce1: `uv sync --locked`, `db migrate`, `db migrate --test`, `CI=true uv run pytest -q`: 1,296 passed, 14 deselected, 160 s; ruff clean
+- Found: the question of README needs `load fsds 2009q2`, which needs SEC access; `load fixture` refuses the main database. README now says how to ask it in the test database: 0 rows on 2009-06-25, 32 rows (15 for 2009-05-31) on 2009-06-26
+- Local, all steps and `needs_data`: `uv run pytest -q`, 1,299 passed, 3 skipped (the workbook linter, a later milestone), 8 deselected (full store), 171 s

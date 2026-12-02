@@ -51,7 +51,7 @@ Stop line: a three-statement model and DCF with live formulas, one filing link p
 - [x] 2.7 Full history 2011q1 to 2026q3, one zip at a time; 13 cohorts; CK-1 to CK-8. Done when: `m2_7` passes, reports exist, CK-3 is 50 of 50 or the day-level wording stays and the cause is logged
 - [x] 2.8 Golden file: 20 company-quarters transcribed from the filing documents in a separate pass that does not see the store's answers (TESTING section 7), committed before GD-T1 runs. Done when: `m2_8` passes, or every miss has a written cause
 - [x] 2.9 `leak.sql`. Done when: `m2_9` passes and `reports/leak.csv` exists
-- [ ] 2.10 End-to-end and full-store tests (FS-T1, FS-T2, FS-T3, FS-T5), README results for M2, run from a fresh clone. Done when: `m2_10` passes and `reports/full_store.csv` exists
+- [x] 2.10 End-to-end and full-store tests (FS-T1, FS-T2, FS-T3, FS-T5), README results for M2, run from a fresh clone. Done when: `m2_10` passes and `reports/full_store.csv` exists
 
 Stop line: a public store with green CI that answers as-of questions at day level, agrees with a separate Python implementation on [X] keys, matches [X] of 60 golden values, and has a leak table. No statement about forecasting is true yet.
 
@@ -77,7 +77,7 @@ Stop line after 3.10: the same for a second lock at a date that is like the back
 - [x] 4.1 `export tableau`: three CSV files, checked against `reports/`
 - [ ] 4.2 Tableau page (later; needs a person's account). SPEC 29
 - [x] 4.3 `docs/what-does-not-tie.md`: every mismatch class (golden, feed 2, identity, quarters, refused companies), counts from `reports/`, one accession number each; README tables filled
-- [ ] 4.4 Quick start followed on a clean machine or in a new user account; what stopped it is fixed and in LOG.md
+- [ ] 4.4 Quick start followed on a clean machine or in a new user account (followed on 2026-12-01 in a new folder with a new cluster, same machine and account: it worked; LOG); what stopped it is fixed and in LOG.md
 - [ ] 4.5 Scores on 2027-03-20 and 2027-04-17, one table per lock, one page on the biggest miss
 
 Stop line: every number in README equals a number in `reports/`. After 4.5: the live scores, good or bad.

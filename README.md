@@ -96,6 +96,10 @@ Ask a question (after the load of 2009q2):
 
 Adobe's 10-Q for May 2009 was accepted at 21:17 on 2009-06-25. On that date the answer is empty. One day later it has 32 rows, 15 of them for 2009-05-31.
 
+Without SEC access the same question works on the committed copy of that file in the test database: `uv run asfiled load fixture tests/fixtures/fsds_2009q2 --test`, then the query above with `-d asfiled_test`.
+
+These steps were followed on 2026-12-01 in a new folder with a new database cluster: 1,296 tests passed with `CI=true` in 160 seconds, and the two answers were 0 and 32 rows.
+
 ## Results
 
 The tables are made from `reports/` by `uv run python scripts/results.py --write`; a test compares them. `reports/runs.csv` names the command, the commit and the time of every file. All tables, also by sector, size and year: [docs/RESULTS.md](docs/RESULTS.md). Definitions: [docs/MEASUREMENT.md](docs/MEASUREMENT.md).
