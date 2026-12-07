@@ -253,6 +253,58 @@ def on_grid(day: dt.date) -> bool:
     return day.day == 10 and day.month in (1, 4, 7, 10)
 
 
+# SPEC 18: sectors by SIC code, first match wins; services_other takes every other code. The
+# order is that of f11 to f18 (SPEC 19).
+SECTORS = (
+    ("health", ((2833, 2836), (3841, 3851), (8000, 8099), (8731, 8731))),
+    ("technology", ((3570, 3579), (3660, 3699), (7370, 7379))),
+    ("mining_construction", ((1000, 1799),)),
+    ("manufacturing_nondurable", ((2000, 3199),)),
+    ("manufacturing_durable", ((3200, 3999),)),
+    ("transport_utilities", ((4000, 4999),)),
+    ("trade", ((5000, 5999),)),
+    ("services_other", ()),
+)
+CODES = tuple(f"f{number}" for number in range(11, 26))
+MONTHS = {f"{month:02d}" for month in range(1, 13)}
+
+
+def sector_of(sic: int) -> str:
+    """SPEC 18: the first sector whose ranges hold the SIC code."""
+    for name, ranges in SECTORS:
+        if any(low <= sic <= high for low, high in ranges):
+            return name
+    return "services_other"
+
+
+def cohort_date(origin: dt.date) -> dt.date:
+    """SPEC 18: the latest cohort date, 30 September of 2014 to 2026, on or before the origin."""
+    year = min(origin.year - (origin < dt.date(origin.year, 9, 30)), 2026)
+    assert year >= 2014, f"no cohort is in force at {origin}"
+    return dt.date(year, 9, 30)
+
+
+def expected_codes(
+    filings: list[tuple], origin: dt.date, wanted: dict[str, Any]
+) -> dict[str, float]:
+    """f11 to f25 of a row (SPEC 19) from the raw filings of its company, known at the origin.
+
+    `filings` holds (known_date, accepted, adsh, sic, fye) of each filing; the latest is the last
+    in that order. f11 to f18: the sector of the SIC code of the latest filing known at the
+    cohort date in force at the origin (SPEC 18, EL-6, SPEC 32 no. 24). f19 to f22: the fiscal
+    quarter of the target by FC-2, with the year end month of FC-1 at the origin. f23 to f25: 1
+    if f6, f7, f8 is missing. `wanted` holds the target end and f6 to f8 computed again.
+    """
+    sic = max(f for f in filings if f[0] <= cohort_date(origin))[3]
+    fye = max(f for f in filings if f[0] <= origin and (f[4] or "")[:2] in MONTHS)[4]
+    quarter = {3: 1, 6: 2, 9: 3, 0: 4}.get((wanted["target_end"].month - int(fye[:2])) % 12)
+    sector = sector_of(sic)
+    values = [float(name == sector) for name, _ in SECTORS]
+    values += [float(quarter == number) for number in (1, 2, 3, 4)]
+    values += [float(wanted[name] is None) for name in ("f6", "f7", "f8")]
+    return dict(zip(CODES, values, strict=True))
+
+
 def oracle_inputs(store, ciks: list[int]) -> tuple[dict[int, list], dict[int, list]]:
     """The raw rows of some companies as the oracle's filings and facts (SPEC 12), by company."""
     from asfiled.core import oracle
@@ -290,15 +342,28 @@ def oracle_inputs(store, ciks: list[int]) -> tuple[dict[int, list], dict[int, li
 def rows_again(
     store, rows: Iterable[Any], through: dt.date, closed: frozenset[dt.date]
 ) -> tuple[dict[tuple, tuple | None], dict[tuple, list]]:
-    """Label and differing features of panel rows, from the oracle on the raw rows (SPEC 19).
+    """Label and differing features of panel rows, computed again from the raw rows (SPEC 19).
 
     The label is the first value of the target that the quarters give on a known date up to the
     end of the data; none if that date is not after the origin or the value is not above zero. The
-    features come from an oracle that holds only the filings known at the row's origin. Known
-    dates follow KA-1 to KA-4 with the given closed days. Both results are keyed by (origin, cik).
+    columns of `expected_features` come from an oracle that holds only the filings known at the
+    row's origin and are compared with the row's columns. f11 to f25 come from `expected_codes`
+    and are compared, exactly, with the columns that the harness builds from the row
+    (`walk.features`, `walk.ridge_features`). Known dates follow KA-1 to KA-4 with the given
+    closed days. Both results are keyed by (origin, cik).
     """
+    from asfiled import walk
     from asfiled.core import oracle
 
+    rows = list(rows)
+    raw = walk.features(rows)
+    ridge = walk.ridge_features(raw)
+    built = {
+        (row.origin, row.cik): dict(
+            zip(CODES, map(float, [*raw[i, 10:22], *ridge[i, 22:25]]), strict=True)
+        )
+        for i, row in enumerate(rows)
+    }
     by_company: dict[int, list] = defaultdict(list)
     for row in rows:
         by_company[row.cik].append(row)
@@ -306,9 +371,14 @@ def rows_again(
     differences: dict[tuple, list] = {}
     ciks = sorted(by_company)
     for start in range(0, len(ciks), 50):
-        filings, facts = oracle_inputs(store, ciks[start : start + 50])
-        for cik in ciks[start : start + 50]:
+        chunk = ciks[start : start + 50]
+        filings, facts = oracle_inputs(store, chunk)
+        sics = dict(store.execute("select adsh, sic from raw.filing where cik = any(%s)", (chunk,)))
+        for cik in chunk:
             clock = {f.adsh: s.known_date(f.accepted, f.filed, closed) for f in filings[cik]}
+            per_filing = [
+                (clock[f.adsh], f.accepted, f.adsh, sics[f.adsh], f.fye) for f in filings[cik]
+            ]
             everything = oracle.Oracle(filings[cik], facts[cik], s.ITEM_TAGS, closed)
             first: dict[dt.date, tuple[float, dt.date]] = {}
             for day in sorted({day for day in clock.values() if day <= through}):
@@ -332,10 +402,15 @@ def rows_again(
                     at_origin.as_of(row.origin, [cik]),
                     cik,
                 )
+                found = built[row.origin, cik]
                 differences[row.origin, cik] = [
                     (name, value, getattr(row, name))
                     for name, value in wanted.items()
                     if not same(value, getattr(row, name))
+                ] + [
+                    (name, value, found[name])
+                    for name, value in expected_codes(per_filing, row.origin, wanted).items()
+                    if value != found[name]
                 ]
     return labels, differences
 
@@ -344,11 +419,12 @@ def rows_again(
 def test_fs_t4_training_sets(store, record) -> None:
     """P11 on every training set that the harness builds on the real panel files.
 
-    The label of every training row and the features of its origin are computed again by the
-    oracle from the raw rows (`rows_again`); the panel's columns label_known and features_known are
-    not used. A row counts against P11 in a set if its label computed again does not exist or
-    became known after the set's T. Every label and feature computed again must also equal the
-    row's.
+    The label of every training row and the features of its origin are computed again from the
+    raw rows (`rows_again`), never from the panel's columns label_known and features_known. A row
+    counts against P11 in a set if its label computed again does not exist or became known after
+    the set's T, or if its features_known is after its origin (P11, second clause). Every label
+    and feature computed again must also equal the row's: the columns of `expected_features`
+    (f1 to f10 among them) those of the row, f11 to f25 those that the harness builds from it.
     """
     from asfiled import panel, walk
     from asfiled.config import load_config
@@ -366,11 +442,12 @@ def test_fs_t4_training_sets(store, record) -> None:
     }
     used = {(row.origin, row.cik): row for train in sets.values() for row in train}
     labels, differences = rows_again(store, used.values(), through, reference_days())
-    late = off_grid = 0
+    late = features_late = off_grid = 0
     for t, train in sets.items():
         for row in train:
             label = labels[row.origin, row.cik]
             late += row.origin >= t or label is None or label[1] > t
+            features_late += row.features_known is None or row.features_known > row.origin
             off_grid += not on_grid(row.origin)
     other_labels = sorted(
         key
@@ -386,11 +463,12 @@ def test_fs_t4_training_sets(store, record) -> None:
     record("FS-T4", "training_sets", checked)
     record("FS-T4", "rows", len(used))
     record("FS-T4", "labels_after_t", late)
+    record("FS-T4", "features_after_origin", features_late)
     record("FS-T4", "labels_differ", len(other_labels))
     record("FS-T4", "features_differ", len(other_features))
     record("FS-T4", "rows_off_grid", off_grid)
     assert checked == 46
-    assert (late, len(other_labels), len(other_features), off_grid) == (0, 0, 0, 0)
+    assert (late, features_late, len(other_labels), len(other_features), off_grid) == (0,) * 5
 
 
 def test_fs_t5_timing(store, record) -> None:
