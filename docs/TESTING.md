@@ -339,7 +339,7 @@ For n = 8 the lower rank is floor(0.9) = 0, which is below 1. IV-T2 fails for n 
 | PN-T6 | T 2026-12-10 | cohort in force is 2026-09-30; training origins end at 2026-10-10; V is 2026-01-10, 2026-04-10, 2026-07-10, 2026-10-10; calibration origins run from 2025-01-10 to 2026-10-10 (EL-1, EL-5) |
 | WF-T5 | the panel with and without rows of the extra origin 2026-12-10, labels known | every grid forecast, training set and calibration set byte-identical; 2027-01-10 included (WF-7) |
 | WF-T6 | two runs with `--data-through` a month apart | same forecasts for the common origins, byte-identical; only outcomes added; each file carries its date (WF-8) |
-| P10 | (a) random small panel stores with the 500-row limit lowered to 20, so that ridge and trees do forecast; (b) one fixed synthetic store, 40 companies, 20 origins, real settings. Multiply every value with known_date after T by 10, or delete those filings | forecasts at T are byte-identical |
+| P10 | (a) random small panel stores with the 500-row limit lowered to 20, so that ridge and trees do forecast; a draw whose store has no label known later than the next origin cannot show a leak of labels, so it is discarded (`hypothesis.assume`) before P10 and P11 are checked, and Hypothesis draws another; (b) one fixed synthetic store, 40 companies, 20 origins, real settings. Multiply every value with known_date after T by 10, or delete those filings | forecasts at T are byte-identical |
 | P11 | every training set the harness builds | max(label_known) <= T, and every feature of a row uses facts known at that row's origin |
 | PL-T1 | planted leak 1: labels not filtered by label_known | P10 or P11 fails |
 | PL-T2 | planted leak 2: features computed at T instead of at the row's origin | P10 or P11 fails |

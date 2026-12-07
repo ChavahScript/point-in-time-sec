@@ -16,7 +16,7 @@ from typing import Any
 
 import pytest
 import spec_support as s
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, assume, given, settings
 from hypothesis import strategies as st
 from panel_support import invented_rows, origins_from, quick
 from spec_support import D, Doc, Num, adsh_of, doc
@@ -598,13 +598,17 @@ def p11_holds(rows: Sequence[Any], origins: Sequence[dt.date], options: Any) -> 
 @settings(max_examples=12, deadline=None, suppress_health_check=list(HealthCheck))
 @given(seed=st.integers(0, 10_000), how=st.sampled_from(["times_ten", "delete"]))
 def test_p10_a_random_small_stores(days, seed: int, how: str) -> None:
+    """A store with no label known later than the next origin cannot show a leak of labels.
+
+    Such a draw is not a test case of P10 or P11: it is discarded, and Hypothesis draws another.
+    """
     docs = random_store(random.Random(seed), 8, 24)
     origins = origins_from("2015-04-10", 8)
     options = quick()
     before, rows = forecasts_at(days, docs, origins, options)
     assert "ridge" in before
     assert "trees" in before
-    assert some_label_is_late(rows), "the store cannot show a leak of labels"
+    assume(some_label_is_late(rows))
     assert p11_holds(rows, origins, options)
     assert p10_holds(days, docs, origins, options, how)
 
