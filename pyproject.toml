@@ -28,6 +28,19 @@ dev = [
     "pytest>=9.2,<10",
     "ruff>=0.17,<0.18",
 ]
+# Only for the exploratory network of docs/EXPLORATORY.md, added after pre-registration.
+# Not installed by `uv sync --locked`: `uv sync --locked --group exploratory`.
+exploratory = [
+    "torch>=2.15,<2.16",
+]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
