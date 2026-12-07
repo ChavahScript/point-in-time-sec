@@ -1,4 +1,4 @@
-"""Exploratory network, added after pre-registration: EX-T1 to EX-T7 (docs/EXPLORATORY.md).
+"""Exploratory network, added after pre-registration: EX-T1 to EX-T8 (docs/EXPLORATORY.md).
 
 Not a step of the plan. Run with: uv run --group exploratory pytest -q -m m5_1
 The store of PL-T1 and PL-T2 and the checks P10 and P11 come from tests/spec/test_m3_6.py,
@@ -72,16 +72,18 @@ def test_ex_t1_it_learns_a_plain_relation() -> None:
 
 
 def test_ex_t1_targets_are_clipped_in_training() -> None:
+    """Most targets lie beyond [-5, 5], and the fit is long enough for the forecasts to pass 5:
+    the absolute error gives the same gradient for any target beyond a forecast, so a short fit
+    could not tell whether the targets were clipped."""
     from asfiled import exploratory
 
-    X, z = problem(300, 4)
-    far, edge = z.copy(), z.copy()
-    far[:10], edge[:10] = 1000.0, 5.0
-    far[10:20], edge[10:20] = -1000.0, -5.0
-    net = exploratory.Net(epochs=20)
+    X = problem(300, 4)[0]
+    far = 10 * X[:, 0]
+    assert (np.abs(far) > 5).mean() > 0.5
+    net = exploratory.Net(epochs=100)
     assert (
         exploratory.fit_predict(X, far, X, 3, net).tobytes()
-        == exploratory.fit_predict(X, edge, X, 3, net).tobytes()
+        == exploratory.fit_predict(X, np.clip(far, -5, 5), X, 3, net).tobytes()
     )
 
 
@@ -142,6 +144,37 @@ def test_ex_t1_torch_settings_are_restored() -> None:
         assert torch.equal(torch.random.get_rng_state(), state)
     finally:
         torch.set_num_threads(before)
+
+
+# EX-T8 the harness around the network
+
+
+def test_ex_t8_the_harness_of_the_network(monkeypatch: pytest.MonkeyPatch) -> None:
+    """500 training rows are needed, a forecast below zero becomes zero, each origin its seed."""
+    from asfiled import exploratory, panel, walk
+
+    day = D("2020-10-10")
+    rows = invented_rows(panel.grid_origins(D("2014-10-10"), day), 25)
+    train = walk.training_rows(rows, day, walk.Settings())
+    here = [row for row in rows if row.origin == day]
+    assert len(train) >= 500
+    seeds = []
+
+    def falling(X, z, X_new, seed, net=None):
+        seeds.append(seed)
+        return np.full(len(X_new), -100.0)
+
+    monkeypatch.setattr(exploratory, "fit_predict", falling)
+    net = exploratory.Net()
+    assert exploratory.forecast_origin([*train[:499], *here], day, walk.Settings(), net) == []
+    made = exploratory.forecast_origin([*train[:500], *here], day, walk.Settings(), net)
+    assert [item.cik for item in made] == sorted(row.cik for row in here)
+    assert {item.model for item in made} == {exploratory.MODEL}
+    assert {item.forecast for item in made} == {0.0}
+    assert {item.fallbacks for item in made} == {"floored"}
+    assert {item.n_train for item in made} == {500}
+    assert seeds == [20201010]
+    assert {item.setting for item in made} == {"hidden=32x32 epochs=100 batch=256 seed=20201010"}
 
 
 # EX-T2 two runs

@@ -25,7 +25,7 @@ Files that need a SEC download once, and therefore `SEC_USER_AGENT`: `tests/fixt
 
 A marker is added in a commit of its own, right after the step is green. Removing a marker needs a LOG line.
 
-`m5_1` marks the tests EX-T1 to EX-T7 of the exploratory network, which was added after pre-registration ([EXPLORATORY.md](EXPLORATORY.md)). It is not a step of the plan or of the locks and is not in `done.txt`. `tests/exploratory/conftest.py` deselects these tests unless `-m` names `m5_1`, so `uv run pytest -q` and `CI=true uv run pytest -q` do not run them.
+`m5_1` marks the tests EX-T1 to EX-T8 of the exploratory network, which was added after pre-registration ([EXPLORATORY.md](EXPLORATORY.md)). It is not a step of the plan or of the locks and is not in `done.txt`. `tests/exploratory/conftest.py` deselects these tests unless `-m` names `m5_1`, so `uv run pytest -q` and `CI=true uv run pytest -q` do not run them.
 
 ## 3. Commands
 

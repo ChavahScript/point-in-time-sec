@@ -67,3 +67,4 @@ It is run twice; the second run writes into another folder (`--out`), and the CS
 | EX-T5 | `walk.py`, `lock.py`, `score.py`, `report.py`, `panel.py`, `cli.py`, `dashboard.py` | none of them contains the words `exploratory`, `torch` or `mlp`; `report.MODELS` holds the five models |
 | EX-T6 | invented forecasts of the five models and of `mlp` | the five models' lines of the summary equal `report.overall_table`; the lines and the comparisons of `mlp` equal the scorecard and bootstrap functions applied directly |
 | EX-T7 | the committed files | the `tables` of the summary equal a recomputation from the two forecast files, the five models' lines equal `reports/backtest_overall.csv`, the hashes fit |
+| EX-T8 | the harness around the network, with a network that returns -100 | 499 training rows: no forecast; 500: one per row, each 0 with the note `floored`; the seed is the origin as YYYYMMDD |
