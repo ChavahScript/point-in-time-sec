@@ -1,6 +1,6 @@
 # PLAN: As-Filed
 
-Version 1.3, 2026-12-01. Requirements: [SPEC.md](SPEC.md). Tests: [TESTING.md](TESTING.md). Dates are New York dates. A box is ticked in the commit that contains the proof, never before. CI on GitHub ran on every push and was green each time; the last run before the review of claims, 46784256677 on 109bf07, passed 1,296 tests with 14 deselected and no skip. A marker in `tests/done.txt` means that the step's tests pass; `m3_7`, `m3_8` and `m3_9` are there because their tests pass on fixtures and on the rehearsal of 2026-11-30, while steps 3.7 to 3.9 stay open until their other conditions hold.
+Version 1.3, 2026-12-01. Requirements: [SPEC.md](SPEC.md). Tests: [TESTING.md](TESTING.md). Dates are New York dates. A box is ticked in the commit that contains the proof, never before. CI on GitHub ran on every push and was green each time; the last run before the review of claims, 46784256677 on 3471438, passed 1,296 tests with 14 deselected and no skip. A marker in `tests/done.txt` means that the step's tests pass; `m3_7`, `m3_8` and `m3_9` are there because their tests pass on fixtures and on the rehearsal of 2026-11-30, while steps 3.7 to 3.9 stay open until their other conditions hold.
 
 ## 1. Overview
 
@@ -24,7 +24,7 @@ Fixed dates, from SPEC 27: information dates 2026-12-10 and 2027-01-10; publicat
 - [x] PostgreSQL 16 on port 5433 (SPEC 3.1): `select version()` prints 16.x
 - [x] `uv run --no-project --python 3.13 python -V` prints 3.13.x
 - [x] `.env` made from `.env.example` by the repository owner, with a contact in `SEC_USER_AGENT`. Only the network steps wait for it (EN-3)
-- [x] CI green on GitHub after the first push: runs 46745338720, 46748322136, 46749910785 and 46751439826 on early commits, and 46784256677 on 109bf07 (1,296 passed, 14 deselected, 376 s)
+- [x] CI green on GitHub after the first push: runs 46745338720, 46748322136, 46749910785 and 46751439826 on early commits, and 46784256677 on 3471438 (1,296 passed, 14 deselected, 376 s)
 
 ## 3. M1 Workbook (later)
 
@@ -77,7 +77,7 @@ Stop line after 3.10: the same for a second lock at a date that is like the back
 - [x] 4.1 `export tableau`: three CSV files, checked against `reports/`
 - [ ] 4.2 Tableau page (later; needs a person's account). SPEC 29
 - [x] 4.3 `docs/what-does-not-tie.md`: every mismatch class (golden, feed 2, identity, quarters, refused companies), counts from `reports/`, one accession number each; README tables filled
-- [ ] 4.4 Quick start followed on a clean machine or in a new user account (followed twice on 2026-12-01 in a new clone with a new cluster, at 0207ce1 and at 109bf07, same machine and account: it worked; LOG); what stopped it is fixed and in LOG.md
+- [ ] 4.4 Quick start followed on a clean machine or in a new user account (followed twice on 2026-12-01 in a new clone with a new cluster, at 603e6d7 and at 3471438, same machine and account: it worked; LOG); what stopped it is fixed and in LOG.md
 - [ ] 4.5 Scores on 2027-03-20 and 2027-04-17, one table per lock, one page on the biggest miss
 
 Stop line: every number in README equals a number in `reports/`. After 4.5: the live scores, good or bad.
@@ -170,4 +170,4 @@ What is out of the current scope, and to-dos that need a person. Cuts are added 
 | Docker fallback of SPEC 3.1 | not tried | DATA section 10 |
 | Labels after 2026-09-30 of companies outside the 2026-09-30 cohort | not fetched | SPEC AP-11 |
 | The row of `reports/mutants.csv` in `reports/runs.csv` (2026-12-01) | it names `asfiled backtest` and an older hash: `track_runs` notes every table whose time changed during a command, and `scripts/mutation.py` does not note its runs. A fix needs a test that fails first and a new drill (578 s) | LOG, review of claims |
-| Co-author line of two merge commits (72daa03, 8fcccca) | git wrote their messages; history is not rewritten | LOG, review of claims |
+| Co-author line of two merge commits, e7aca51 and 7e1de0f (72daa03 and 8fcccca before 2026-12-02): git wrote their messages, so they lacked the co-author line that CLAUDE.md asked for until then (review of claims, 2026-12-01) | closed. On 2026-12-02 the messages of all commits were edited with `git filter-repo` (message text only; trees, dates and authors unchanged), and CLAUDE.md 6 now says no co-author line: `git log --format=%B \| grep -ci co-authored` gives 0 on `main` and on `origin/main` (2026-12-07). LOG records two rewrites of history: that edit, and on 2026-12-07 the owner's fold of four commits that had not been pushed | LOG 2026-12-01 (review of claims), 2026-12-02 and 2026-12-07; `docs/commit-map.csv` |
