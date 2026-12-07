@@ -452,7 +452,7 @@ In full-store runs the oracle reads rows exported from `raw`, so it no longer ch
 
 | ID | What | Size |
 |---|---|---|
-| FS-T1 | P1 and P7 on random dates, uniform from 2011-06-30 to 2026-09-30, seed 20261130 | 1,000 dates, 20 random companies each |
+| FS-T1 | P1 and P7 on random dates, uniform from 2011-06-30 to 2026-09-30, seed 20261130. Every answer is computed again from `raw.filing` and `raw.num` by SPEC 6 to 8 with the closed days of `reference/edgar_closed_days.csv`, never from `core.filing_clock`; P1 uses those known dates, and the store's answer must equal the one computed again | 1,000 dates, 20 random companies each |
 | FS-T2 | P2 on random dates, also `quarters` and `ttm` | 100 dates, 5 companies each |
 | FS-T3 | P8 on every `fy_minus_ytd3` row at 12 dates | all companies that were ever in a cohort |
 | FS-T4 | P11 on every training set the harness builds | 46 sets (8 burn-in, 36 scored, 2 live) |

@@ -9,6 +9,7 @@ import datetime as dt
 import random
 import statistics
 import time
+from collections import defaultdict
 from pathlib import Path
 
 import pytest
@@ -18,6 +19,7 @@ from spec_support import ROOT, D
 pytestmark = [pytest.mark.full_store, pytest.mark.m2_10]
 SEED = 20261130
 FIRST, LAST = D("2011-06-30"), D("2026-09-30")
+REFERENCE_DAYS = ROOT / "reference" / "edgar_closed_days.csv"
 
 
 def random_dates(rng: random.Random, n: int) -> list[dt.date]:
@@ -31,31 +33,96 @@ def companies(store) -> list[int]:
     ]
 
 
+def reference_days() -> frozenset[dt.date]:
+    """The closed days of the committed reference file, not of ref.closed_day."""
+    if not REFERENCE_DAYS.exists():
+        pytest.skip("not built yet: needs SEC_USER_AGENT")
+    return s.closed_days(REFERENCE_DAYS)
+
+
+RAW_NUMBERS = """
+select f.cik, f.adsh, f.accepted, f.filed, n.tag, n.ddate, n.qtrs, n.value
+  from raw.filing f
+  join raw.num n
+    on n.filing_id = f.filing_id
+ where f.cik = any(%(ciks)s)
+   and f.filed <= %(t)s
+   and f.accepted < %(t)s::date + 1
+"""
+
+
+def raw_answers(
+    store, t: dt.date, ciks: list[int], closed: frozenset[dt.date]
+) -> tuple[dict[str, dt.date], dict[s.Key, s.Answer]]:
+    """as_of(t) of some companies computed again from raw.filing and raw.num alone.
+
+    Known dates by KA-1 to KA-4 with the given closed days; in each filing the tag of the smallest
+    rank (IT-1); versions ordered by known date, acceptance and accession; one answer per key by
+    AO-1 to AO-6. A filing with a filed date or an acceptance day after t cannot be known at t
+    (KA-1 to KA-3), so it is not read. Returns the known date of every filing read, and the answers.
+    """
+    clock: dict[str, dt.date] = {}
+    best: dict[tuple, tuple] = {}
+    for cik, adsh, accepted, filed, tag, ddate, qtrs, value in store.execute(
+        RAW_NUMBERS, {"ciks": ciks, "t": t}
+    ):
+        if adsh not in clock:
+            clock[adsh] = s.known_date(accepted, filed, closed)
+        if clock[adsh] > t or tag not in s.ITEM_TAGS:
+            continue
+        item, rank = s.ITEM_TAGS[tag]
+        key = (adsh, item, ddate, qtrs)
+        if key not in best or rank < best[key][0]:
+            best[key] = (rank, cik, accepted, value)
+    versions: dict[s.Key, list[tuple]] = defaultdict(list)
+    for (adsh, item, ddate, qtrs), (_, cik, accepted, value) in best.items():
+        versions[cik, item, ddate, qtrs].append((clock[adsh], accepted, adsh, value))
+    answers: dict[s.Key, s.Answer] = {}
+    for key, found in versions.items():
+        found.sort()
+        known_on, _, adsh, value = found[-1]
+        since = known_on
+        for version in reversed(found):
+            if version[3] != value:
+                break
+            since = version[0]
+        answers[key] = (value, adsh, known_on, since, found[0][0], len(found))
+    return clock, answers
+
+
 def test_fs_t1_no_later_fact(store, record) -> None:
-    """P1 and P7 on 1,000 random dates with 20 random companies each."""
+    """P1 and P7 on 1,000 random dates with 20 random companies each.
+
+    The expected answers are computed again from raw.filing and raw.num with SPEC 6 to 8 and the
+    closed days of the reference file (`raw_answers`); nothing is read from core.filing_clock or
+    core.fact_version. P1 is judged by the known date of each answer's filing computed that way,
+    P7 on the store's columns, and every answer of the store must equal the one computed again.
+    """
+    closed = reference_days()
     rng = random.Random(SEED)
-    ciks = companies(store)
-    facts = later = 0
+    ciks = [row[0] for row in store.execute("select distinct cik from raw.filing order by 1")]
+    facts = later = bookkeeping = differ = 0
     for t in random_dates(rng, 1000):
         chosen = rng.sample(ciks, 20)
         answers = s.as_of(store, t, chosen)
+        clock, expected = raw_answers(store, t, chosen, closed)
         facts += len(answers)
-        clock = dict(
-            store.execute(
-                "select adsh, known_date from core.filing_clock where cik = any(%s)", (chosen,)
-            ).fetchall()
+        for _, adsh, known_on, since, first, n_versions in answers.values():
+            later += clock.get(adsh, dt.date.max) > t
+            bookkeeping += not (first <= since <= known_on <= t and n_versions >= 1)
+        wrong = sorted(
+            k for k in answers.keys() | expected.keys() if answers.get(k) != expected.get(k)
         )
-        for answer in answers.values():
-            _, adsh, known_on, since, first, n_versions = answer
-            later += known_on > t or clock[adsh] > t
-            assert clock[adsh] == known_on
-            assert first <= since <= known_on
-            assert n_versions >= 1
+        differ += len(wrong)
+        for key in wrong[:5]:
+            print(t, key, "store", answers.get(key), "raw rows", expected.get(key))
     record("FS-T1", "dates", 1000)
     record("FS-T1", "answers", facts)
     record("FS-T1", "later_facts", later)
+    record("FS-T1", "bookkeeping", bookkeeping)
+    record("FS-T1", "mismatches", differ)
     assert facts > 0
-    assert later == 0
+    assert (later, bookkeeping, differ) == (0, 0, 0)
 
 
 def cohort_companies(store) -> list[int]:
