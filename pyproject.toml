@@ -69,6 +69,7 @@ markers = [
     "m3_9: lock and score",
     "m4_1: static dashboard",
     "m4_2: R reproduction",
+    "m5_1: exploratory network added after pre-registration, not a step; only with -m m5_1",
     "golden: compares with the transcribed filing documents",
     "full_store: reads the real database, only with -m full_store",
     "needs_data: wants a file in data/",
