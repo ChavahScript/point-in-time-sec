@@ -12,7 +12,7 @@ What was tried before: the whole path up to publication, with the past date 2026
 | Fetch starts | not before Friday 2026-12-11 (EL-2) |
 | Publication target | Saturday 2026-12-12 |
 | Hard stop | Sunday 2026-12-13, 23:59; `lock` refuses after it (EL-7) |
-| No lock at all | if a leak test fails (P10, P11, PL-T1, PL-T2, WF-T1 to WF-T6, FS-T4), if two runs differ, or if the manual list has an undecided filing that concerns a forecast company (GN5, AP-12) |
+| No lock at all | if a leak test fails (P10, P11, PL-T1, PL-T2, WF-T1 to WF-T6, FS-T4), if two runs differ, or if the manual list has an undecided filing that concerns a forecast company (GN5, AP-12). Any failure of FS-T4 counts, also a label or feature that differs between the oracle and the panel while no label is late, and so does a skip of FS-T4 on the lock day: it is a leak test, and a difference is not explained away (CLAUDE.md section 1: refuse instead of guess) |
 
 EDGAR accepts nothing from Friday 22:00 to Monday 06:00, so an exclusion check on that weekend is complete.
 
@@ -75,6 +75,7 @@ uv run pytest -q
 - The first run on real data (data through 2026-12-01) keeps `reports/`; this run writes `reports/backtest_2026-12-10/`. `compare_backtests.py` must print 0 problems: same forecasts, only outcomes added (WF-8).
 - Every hash line must say OK (WF-5).
 - `uv run pytest -q -m m3_6` draws random stores for P10 (a). A draw whose store has no label known later than the next origin is discarded and replaced by another (decided by the owner on 2026-12-07, route A of PLAN 11; TESTING P10). The commands run as written: `.hypothesis/` stays as it is and no seed is fixed. A failure of `test_p10_a_random_small_stores` is a failing leak test (section 5).
+- `uv run pytest -q -m full_store -k fs_t4` must print `1 passed`. A skip, for example for a missing main database, panel or `reference/edgar_closed_days.csv`, is a failure on the lock day.
 - All tests green. Do not change code or settings after the tables have been read (PREREG).
 
 Commit: `git add -- reports LOG.md`, message `data: add the back-test with data through 2026-12-10`. `git status` must be empty afterwards.
@@ -119,6 +120,7 @@ Read the draft in the browser before the `--draft=false` line. Afterwards commit
 | SEC answers 403 | stop for 10 minutes or longer, never route around it |
 | a leak test, WF-8 or the hash fails | no lock; LOG entry with the first failing line; January stays |
 | `test_p10_a_random_small_stores` fails | no lock, as for any leak test: only a draw without a late label is discarded (owner, 2026-12-07), every other failure counts. LOG entry with the draw that Hypothesis prints (seed, how); a later run that passes does not undo it |
+| FS-T4 fails or is skipped | no lock, whatever it reports: other than 46 training sets, a label known after T, `features_known` after the origin, a label or feature that differs between the oracle and the panel (also without a late label), a row off the grid. It is a leak test; a difference is not explained away on the lock day (CLAUDE.md section 1: refuse instead of guess). LOG entry with the rows it prints; January stays |
 | a filing stays undecided | `skip` it with a note; its company is then excluded by `already_reported_filing` if the filing covers the target |
 | not published by 2026-12-13 23:59 | missed; no other date replaces it (EL-7); LOG entry, README line |
 | an error is found after publication | erratum release `lock-2026-12-erratum`, score both (27.5) |
