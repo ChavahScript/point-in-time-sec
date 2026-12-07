@@ -2,6 +2,8 @@
 
 Version 1, 2026-12-06. Written and committed before the network's first run on real data. This file is not part of [rules/PREREG.md](rules/PREREG.md) and changes nothing in it.
 
+Version 2, 2026-12-07. Sections 4 and 5 say that another platform than the run's can print other last digits in the bootstrap bounds, and EX-T7 lets the four bounds of each entry of `comparisons` differ there by up to 1e-9 of the larger magnitude (5bbca36, LOG 2026-12-07). Sections 1 to 3 are unchanged.
+
 ## 1. What it is and what it is not
 
 - One extra model, `mlp`: a small feed-forward network fitted with PyTorch. It is tabular regression, like ridge and the trees (MEASUREMENT 8).
