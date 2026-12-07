@@ -173,3 +173,8 @@ Also log, as they happen: a changed default (SPEC section 32), a CHECK that was 
 - Found: the first version of the clip test (EX-T1) passed without the clip, because the absolute error gives the same gradient for any target beyond a forecast; it was made stronger before the module was committed (71110ce, which lists the planted mistakes and the test that caught each)
 - Found again: `test_p10_a_random_small_stores` failed in `uv run pytest -q` on the local draw seed=4088, how=times_ten, at "the store cannot show a leak of labels" (PLAN 11). Checked on that draw outside Hypothesis, in a rolled-back transaction: ridge and trees forecast, P11 holds, P10 holds for times_ten and delete. The draw stays in `.hypothesis/`, so every later local run of the whole suite on this machine fails on it until the owner decides (PLAN 11). A fresh clone at c6664af passed `CI=true uv run pytest -q` and `-m m5_1` against the local test database
 - Open: the job `exploratory` has not run on GitHub; it installs torch from the PyTorch CPU index
+
+## 2026-12-07 review: the patterns of the readiness check, the replayed draw of P10
+
+- Found by a review, before `docs/PUBLIC-READINESS.md` was pushed: its first version wrote the search patterns of checks 1g and 1i into their own cells (the owner's names and account handle; words of personal notes), so each search found its own cell and the recorded "none" was wrong; 1i also left out hits in `docs/SPEC.md` and `site/plotly.min.js`. CLAUDE.md section 5: no names are committed
+- Changed: the patterns are out of the tracked file; 1g and 1i read lists that the owner keeps in `private/`; 1g, 1h and 1i say what the tree and the history show, from their commands run on 2026-12-07

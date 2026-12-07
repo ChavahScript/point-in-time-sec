@@ -116,7 +116,7 @@ Added after pre-registration, exploratory, and not part of the headline or of ei
 Requirements on macOS: `brew install postgresql@16 uv`. Free disk: 1 GB for the tests, 20 GB for the full history.
 
 ```
-git clone <this repository> && cd as-filed
+git clone <this repository> && cd point-in-time-sec
 PGBIN="$(brew --prefix postgresql@16)/bin"; PGHOME="$HOME/.local/share/as-filed"; mkdir -p "$PGHOME"
 "$PGBIN/initdb" -D "$PGHOME/pg16" -U asfiled --auth-local=trust --auth-host=scram-sha-256 --locale=C --encoding=UTF8
 "$PGBIN/pg_ctl" -D "$PGHOME/pg16" -l "$PGHOME/pg16.log" -o "-p 5433 -c listen_addresses= -c unix_socket_directories=/tmp" start
@@ -156,7 +156,7 @@ Adobe's 10-Q for May 2009 was accepted at 21:17 on 2009-06-25. On that date the 
 
 Without SEC access the same question works on the committed copy of that file in the test database: `uv run asfiled load fixture tests/fixtures/fsds_2009q2 --test`, then the query above with `-d asfiled_test`.
 
-These steps were followed twice on 2026-12-01, each time in a new clone with a new database cluster: at 0207ce1, 1,296 tests passed with `CI=true` in 160 seconds; at 109bf07, 1,296 passed in 226 seconds on a busier machine; both times ruff was clean and the two answers were 0 and 32 rows. GitHub Actions runs the same steps on every push (`.github/workflows/ci.yml`).
+These steps were followed twice on 2026-12-01, each time in a new clone with a new database cluster: at 603e6d7, 1,296 tests passed with `CI=true` in 160 seconds; at 3471438, 1,296 passed in 226 seconds on a busier machine; both times ruff was clean and the two answers were 0 and 32 rows. GitHub Actions runs the same steps on every push (`.github/workflows/ci.yml`).
 
 To reproduce a number of Results: take the commit that `reports/runs.csv` or the report file names, run `uv sync --locked` and the command that stands next to the number, and compare with the file in `reports/`; outputs are sorted, so two runs on the same store give the same bytes. Commands on the store need the full history. The leak table, the cohorts, the cost of the known-at rule and FS-T1, FS-T2, FS-T3 and FS-T6 were made before `asfiled api load` (272,323 filings), so they need the 64 quarterly files alone.
 
