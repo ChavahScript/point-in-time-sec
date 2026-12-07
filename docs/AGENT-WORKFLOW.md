@@ -168,7 +168,7 @@ Rerun and equal: the back-test of the committed panel (11 of 11 files); the pane
 2. Check out the commit that the report file names, then `uv sync --locked`.
 3. Run the command. Commands that need SEC data need `SEC_USER_AGENT` in `.env`; `manifest/` lists every file with its SHA-256. If SEC has reposted a file, the hash differs and the loader stops and says so.
 4. Compare with the file in `reports/`. Output files are sorted and byte-identical between runs (SPEC 30).
-5. Use the state of the store the number was made on. The cost of the known-at rule, the cohorts, the leak table and FS-T1, FS-T2, FS-T3 and FS-T6 were made from the 64 quarterly files before `asfiled api load` (272,323 filings); a store that already holds the API filings gives other counts for them.
+5. Use the state of the store the number was made on. The cost of the known-at rule, the cohorts and the leak table were made from the 64 quarterly files before `asfiled api load` (272,323 filings); a store that already holds the API filings gives other counts for them. The full-store tests of `reports/full_store.csv` ran on the store with the API filings (272,595 filings).
 
 ## 6. Limits
 

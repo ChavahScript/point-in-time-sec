@@ -61,7 +61,7 @@ The tables are made from `reports/` by `uv run python scripts/results.py --write
 | Planted mistakes tried, caught | 11, 11 | `scripts/mutation.py` |
 <!-- end -->
 
-The store holds 64 quarterly files and the API filings of 2026-10-01 to 2026-12-01. The rows of FS-T1, FS-T2, FS-T3 and FS-T6 and the leak table below were measured on the 64 quarterly files alone, before the API filings were loaded (272,323 filings and 8,372,416 numbers, columns of `reports/full_store.csv`). The golden answers were transcribed from the filing documents in two passes that saw no stored value; the two halves are not independent readings of each other ([docs/RESULTS.md](docs/RESULTS.md) section 1). The second feed comes from the same XBRL filings; at its first run one of the 2,000 values differed, because a rule of this project was wrong (SPEC AP-3, LOG).
+The store holds 64 quarterly files and the API filings of 2026-10-01 to 2026-12-01. The leak table below was measured on the 64 quarterly files alone, before the API filings were loaded (272,323 filings and 8,372,416 numbers, the sums of `sub_kept` and `num_kept` in `manifest/fsds.csv`). The rows of FS-T1, FS-T2, FS-T3 and FS-T6 come from the full-store tests as they are now, run at 9c2c675 on the store with the API filings (272,595 filings, columns of `reports/full_store.csv`); FS-T1 also found 0 answers that differ from the ones computed again from the raw rows. The golden answers were transcribed from the filing documents in two passes that saw no stored value; the two halves are not independent readings of each other ([docs/RESULTS.md](docs/RESULTS.md) section 1). The second feed comes from the same XBRL filings; at its first run one of the 2,000 values differed, because a rule of this project was wrong (SPEC AP-3, LOG).
 
 `asfiled leak --d0 2012-01-31 --d1 2026-09-30`, 740 companies, twelve items, 177 month ends, quarterly files only:
 
@@ -158,7 +158,7 @@ Without SEC access the same question works on the committed copy of that file in
 
 These steps were followed twice on 2026-12-01, each time in a new clone with a new database cluster: at 603e6d7, 1,296 tests passed with `CI=true` in 160 seconds; at 3471438, 1,296 passed in 226 seconds on a busier machine; both times ruff was clean and the two answers were 0 and 32 rows. GitHub Actions runs the same steps on every push (`.github/workflows/ci.yml`).
 
-To reproduce a number of Results: take the commit that `reports/runs.csv` or the report file names, run `uv sync --locked` and the command that stands next to the number, and compare with the file in `reports/`; outputs are sorted, so two runs on the same store give the same bytes. Commands on the store need the full history. The leak table, the cohorts, the cost of the known-at rule and FS-T1, FS-T2, FS-T3 and FS-T6 were made before `asfiled api load` (272,323 filings), so they need the 64 quarterly files alone.
+To reproduce a number of Results: take the commit that `reports/runs.csv` or the report file names, run `uv sync --locked` and the command that stands next to the number, and compare with the file in `reports/`; outputs are sorted, so two runs on the same store give the same bytes. Commands on the store need the full history. The leak table, the cohorts and the cost of the known-at rule were made before `asfiled api load` (272,323 filings), so they need the 64 quarterly files alone.
 
 ## Dashboard
 
