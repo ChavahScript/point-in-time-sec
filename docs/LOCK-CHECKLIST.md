@@ -74,6 +74,7 @@ uv run pytest -q
 
 - The first run on real data (data through 2026-12-01) keeps `reports/`; this run writes `reports/backtest_2026-12-10/`. `compare_backtests.py` must print 0 problems: same forecasts, only outcomes added (WF-8).
 - Every hash line must say OK (WF-5).
+- `uv run pytest -q -m m3_6` draws random stores for P10 (a). A draw whose store has no label known later than the next origin is discarded and replaced by another (decided by the owner on 2026-12-07, route A of PLAN 11; TESTING P10). The commands run as written: `.hypothesis/` stays as it is and no seed is fixed. A failure of `test_p10_a_random_small_stores` is a failing leak test (section 5).
 - All tests green. Do not change code or settings after the tables have been read (PREREG).
 
 Commit: `git add -- reports LOG.md`, message `data: add the back-test with data through 2026-12-10`. `git status` must be empty afterwards.
@@ -117,6 +118,7 @@ Read the draft in the browser before the `--draft=false` line. Afterwards commit
 |---|---|
 | SEC answers 403 | stop for 10 minutes or longer, never route around it |
 | a leak test, WF-8 or the hash fails | no lock; LOG entry with the first failing line; January stays |
+| `test_p10_a_random_small_stores` fails | no lock, as for any leak test: only a draw without a late label is discarded (owner, 2026-12-07), every other failure counts. LOG entry with the draw that Hypothesis prints (seed, how); a later run that passes does not undo it |
 | a filing stays undecided | `skip` it with a note; its company is then excluded by `already_reported_filing` if the filing covers the target |
 | not published by 2026-12-13 23:59 | missed; no other date replaces it (EL-7); LOG entry, README line |
 | an error is found after publication | erratum release `lock-2026-12-erratum`, score both (27.5) |
