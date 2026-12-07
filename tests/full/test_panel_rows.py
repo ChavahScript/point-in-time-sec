@@ -7,71 +7,18 @@ filings, one known_date after the other.
 
 from __future__ import annotations
 
-import datetime as dt
 import json
-import math
 import random
 from pathlib import Path
 
 import pytest
 import spec_support as s
+from panel_support import expected_features, same
 from spec_support import D
 
 pytestmark = [pytest.mark.full_store, pytest.mark.m3_6]
 SEED = 20261130
 SAMPLE = 300
-
-
-def clip(value: float) -> float:
-    return max(-5.0, min(5.0, value))
-
-
-def expected_features(quarters: dict, answers: dict, cik: int) -> dict[str, object]:
-    """The columns of one row from the quarters and the as_of answers at the origin."""
-
-    def value(item: str, day: dt.date) -> float | None:
-        found = quarters.get((cik, item, day))
-        return None if found is None or found.value is None else float(found.value)
-
-    last = max(day for (_, item, day), q in quarters.items() if item == "revenue" and q.value)
-    year_ago = s.month_end(last, -12)
-    y: list[float] = []
-    while (number := value("revenue", s.month_end(last, -3 * len(y)))) is not None:
-        y.append(number)
-    changes = [abs(y[k] - y[k + 4]) for k in range(len(y) - 4)][:16]
-    scale = sum(changes) / len(changes)
-
-    def change(item: str) -> float | None:
-        now, before = value(item, last), value(item, year_ago)
-        return None if now is None or before is None or y[0] <= 0 else clip((now - before) / y[0])
-
-    margin = None
-    now, before = value("operating_income", last), value("operating_income", year_ago)
-    if now is not None and before is not None and y[0] > 0 and y[4] > 0:
-        margin = clip(now / y[0] - before / y[4])
-    newest = quarters[cik, "revenue", last]
-    length = 1 if newest.method == "reported" else newest.fq
-    row: dict[str, object] = {f"f{k + 1}": clip((y[k] - y[k + 4]) / scale) for k in range(4)}
-    row |= {
-        "f5": clip((sum(y[:4]) - sum(y[4:8])) / sum(y[4:8])),
-        "f6": change("receivables"),
-        "f7": change("inventory"),
-        "f8": margin,
-        "f9": math.log10(sum(y[:4])),
-        "f10": float((answers[cik, "revenue", last, length][4] - last).days),
-        "scale": scale,
-        "last_year": y[3],
-        "n_quarters": len(y),
-        "last_quarter_end": last,
-        "target_end": s.month_end(last, 3),
-    }
-    return row
-
-
-def same(a: object, b: object) -> bool:
-    if isinstance(a, float) and isinstance(b, float):
-        return math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-9)
-    return a == b
 
 
 def test_fs_t7_panel_rows(store, record, tmp_path: Path) -> None:
