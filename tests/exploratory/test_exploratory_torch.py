@@ -13,6 +13,7 @@ import importlib.util
 import json
 import math
 import os
+import platform
 import random
 import subprocess
 import sys
@@ -412,7 +413,46 @@ def test_ex_t6_the_summary_applies_the_scorecard_functions(tmp_path: Path) -> No
         assert found["n_cells"] == len(keys)
 
 
+BOUNDS = ("lo", "hi", "lo_blocks_of_4", "hi_blocks_of_4")
+
+
+def on_the_run_platform(recorded: dict[str, str]) -> bool:
+    """This platform is the run's: the same system, machine and NumPy version (EXPLORATORY 5)."""
+    here = {"system": platform.platform(), "machine": platform.machine(), "numpy": np.__version__}
+    return all(recorded[key] == value for key, value in here.items())
+
+
+def equal(ours: Any, theirs: Any, path: tuple[str | int, ...], loose: bool) -> bool:
+    """==, except that with loose a bound of an entry of `comparisons` may differ by 1e-9 of the
+    larger magnitude: its last bits come from BLAS sums (EXPLORATORY 4)."""
+    bound = len(path) == 3 and path[0] == "comparisons" and path[2] in BOUNDS
+    if loose and bound and isinstance(ours, float) and isinstance(theirs, float):
+        return math.isclose(ours, theirs, rel_tol=1e-9, abs_tol=0.0)
+    return ours == theirs
+
+
+def differences(ours: Any, theirs: Any, path: tuple[str | int, ...], loose: bool) -> list[str]:
+    """Each path where the recomputed tables (ours) and the committed ones (theirs) differ, with
+    both values. A dict with other keys or a list of another length is one such path."""
+    if isinstance(ours, dict) and isinstance(theirs, dict) and ours.keys() == theirs.keys():
+        steps = [(key, ours[key], theirs[key]) for key in ours]
+    elif isinstance(ours, list) and isinstance(theirs, list) and len(ours) == len(theirs):
+        steps = [(index, *pair) for index, pair in enumerate(zip(ours, theirs, strict=True))]
+    elif equal(ours, theirs, path, loose):
+        return []
+    else:
+        where = "tables" + "".join(f"[{step!r}]" for step in path)
+        return [f"{where}: recomputed {ours!r}, committed {theirs!r}"]
+    found: list[str] = []
+    for step, one, other in steps:
+        found += differences(one, other, (*path, step), loose)
+    return found
+
+
 def test_ex_t7_the_committed_summary_equals_a_recomputation() -> None:
+    """The recomputed tables equal the committed ones, exactly on the run's platform. On another
+    platform the four bootstrap bounds of each entry of `comparisons` may differ by 1e-9 relative
+    and everything else is exact (EXPLORATORY 5)."""
     from asfiled import exploratory, report
     from asfiled.report_basic import read_csv
 
@@ -421,7 +461,10 @@ def test_ex_t7_the_committed_summary_equals_a_recomputation() -> None:
         assert sha256(REPORTS / name) == digest, name
     preregistered = report.read_records(REPORTS / "backtest_forecasts.csv")
     mine = report.read_records(REPORTS / exploratory.FORECASTS)
-    assert exploratory.summary_tables(preregistered, mine) == summary["tables"]
+    recomputed = exploratory.summary_tables(preregistered, mine)
+    loose = not on_the_run_platform(summary["run"]["platform"])
+    differing = differences(recomputed, summary["tables"], (), loose)
+    assert not differing, "\n".join(differing)
     assert summary["tables"]["sample"]["mlp_rows_lost"] == 0
     committed = read_csv(REPORTS / "backtest_overall.csv")
     assert committed

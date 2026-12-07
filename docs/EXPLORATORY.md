@@ -52,7 +52,7 @@ The command reads `data/panel/` (`panel_grid.csv` and `meta.json`, from `asfiled
 - `reports/exploratory_torch_backtest.csv`: one line per origin and company, burn-in and scored origins, with the columns of `reports/backtest_forecasts.csv` and the model `mlp`.
 - `reports/exploratory_torch_summary.json`: `run` (command, commit, time, seconds, platform, hashes of the files read and written) and `tables` (the measures of section 3).
 
-It is run twice; the second run writes into another folder (`--out`), and the CSV file and the `tables` part must be the same bytes. `uv sync --locked` afterwards removes torch again.
+It is run twice; the second run writes into another folder (`--out`), and the CSV file and the `tables` part must be the same bytes. The same bytes hold on one platform. The bootstrap bounds are means computed with BLAS matrix products, whose last bits depend on the BLAS library and the CPU, so another platform can print other last digits there (LOG 2026-12-07); EX-T7 allows for that and nothing else. `uv sync --locked` afterwards removes torch again.
 
 ## 5. Tests
 
@@ -66,5 +66,5 @@ It is run twice; the second run writes into another folder (`--out`), and the CS
 | EX-T4 | PL-T2 with `mlp`: features computed at T | P11 fails on the training rows that `mlp` is fitted on; with the leak off it holds |
 | EX-T5 | `walk.py`, `lock.py`, `score.py`, `report.py`, `panel.py`, `cli.py`, `dashboard.py` | none of them contains the words `exploratory`, `torch` or `mlp`; `report.MODELS` holds the five models |
 | EX-T6 | invented forecasts of the five models and of `mlp` | the five models' lines of the summary equal `report.overall_table`; the lines and the comparisons of `mlp` equal the scorecard and bootstrap functions applied directly |
-| EX-T7 | the committed files | the `tables` of the summary equal a recomputation from the two forecast files, the five models' lines equal `reports/backtest_overall.csv`, the hashes fit |
+| EX-T7 | the committed files | the `tables` of the summary equal a recomputation from the two forecast files; on another platform than the run's (`run.platform` with `system`, `machine` and `numpy` as `platform.platform()`, `platform.machine()` and `numpy.__version__` give them), the bounds `lo`, `hi`, `lo_blocks_of_4` and `hi_blocks_of_4` of each entry of `comparisons` may each differ by up to 1e-9 of the larger magnitude, and everything else is exact; the five models' lines equal `reports/backtest_overall.csv`, the hashes fit |
 | EX-T8 | the harness around the network, with a network that returns -100 | 499 training rows: no forecast; 500: one per row, each 0 with the note `floored`; the seed is the origin as YYYYMMDD |
