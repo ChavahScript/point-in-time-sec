@@ -90,6 +90,8 @@ jobs:
 
 Notes. GitHub sets `CI=true`. `fetch-depth: 0` fetches the whole history; with the default of one commit, BK-T4 would see nothing. The password is a throwaway for a container that lives for one job. The locale is C, as in SPEC 3.1, so that text order is the same. CI never calls SEC. `db migrate --test` applies `sql/core` files only if they exist.
 
+A second job, `exploratory` (added 2026-12-06), runs the tests EX-T1 to EX-T8 of the network added after pre-registration ([EXPLORATORY.md](EXPLORATORY.md)) with the same database service: `uv sync --locked --group exploratory` (torch, CPU wheels), `uv run --group exploratory asfiled db migrate --test`, then `env -u CI uv run --group exploratory pytest -q -m m5_1`. `CI` is removed for that one command because `conftest.py` deselects every marker that is not in `done.txt` when it is set, and `m5_1` is not a step. The job stops after 10 minutes. The job `test` does not install torch and does not run these tests.
+
 ## 5. Tests by step
 
 Each row is one test or one parametrised group. "Same" means equal as numbers, exactly. Millions are written as in SPEC and stored in dollars.
