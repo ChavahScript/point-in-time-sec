@@ -455,7 +455,7 @@ In full-store runs the oracle reads rows exported from `raw`, so it no longer ch
 | FS-T1 | P1 and P7 on random dates, uniform from 2011-06-30 to 2026-09-30, seed 20261130. Every answer is computed again from `raw.filing` and `raw.num` by SPEC 6 to 8 with the closed days of `reference/edgar_closed_days.csv`, never from `core.filing_clock`; P1 uses those known dates, and the store's answer must equal the one computed again | 1,000 dates, 20 random companies each |
 | FS-T2 | P2 on random dates, also `quarters` and `ttm` | 100 dates, 5 companies each |
 | FS-T3 | P8 on every `fy_minus_ytd3` row at 12 dates | all companies that were ever in a cohort |
-| FS-T4 | P11 on every training set the harness builds | 46 sets (8 burn-in, 36 scored, 2 live) |
+| FS-T4 | P11 on every training set the harness builds. The label of every training row and the features of its origin are computed again by the oracle from the raw rows, as in FS-T7, with the known dates of SPEC 7 and the closed days of `reference/edgar_closed_days.csv`, never from the panel's `label_known` or `features_known`; P11 uses those label dates, and each label and feature must equal the row's | 46 sets (8 burn-in, 36 scored, 2 live) |
 | FS-T5 | `as_of` and `quarters` timing for 300 companies | 5 dates; print p50 and max |
 | FS-T6 | as FS-T2, companies that were ever in a cohort | 150 dates, 5 companies each |
 | FS-T7 | features, scale, last quarter and label of panel rows, computed again from the oracle that gets only the filings known at the origin | 300 random rows of the grid panel |

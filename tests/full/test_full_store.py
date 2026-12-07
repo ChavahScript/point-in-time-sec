@@ -6,14 +6,18 @@ They read the main database and write reports/full_store.csv. Nothing else is ch
 from __future__ import annotations
 
 import datetime as dt
+import json
 import random
 import statistics
 import time
 from collections import defaultdict
+from collections.abc import Iterable
 from pathlib import Path
+from typing import Any
 
 import pytest
 import spec_support as s
+from panel_support import expected_features, same
 from spec_support import ROOT, D
 
 pytestmark = [pytest.mark.full_store, pytest.mark.m2_10]
@@ -244,9 +248,108 @@ def test_fs_t3_fourth_quarter_identity(store, record) -> None:
     assert misses == 0
 
 
+def on_grid(day: dt.date) -> bool:
+    """SPEC 19: the 10th of January, April, July or October."""
+    return day.day == 10 and day.month in (1, 4, 7, 10)
+
+
+def oracle_inputs(store, ciks: list[int]) -> tuple[dict[int, list], dict[int, list]]:
+    """The raw rows of some companies as the oracle's filings and facts (SPEC 12), by company."""
+    from asfiled.core import oracle
+
+    filings: dict[int, list] = defaultdict(list)
+    facts: dict[int, list] = defaultdict(list)
+    for adsh, cik, form, period, fye, filed, accepted in store.execute(
+        "select adsh, cik, form, period, fye, filed, accepted from raw.filing where cik = any(%s)",
+        (ciks,),
+    ):
+        filings[cik].append(
+            oracle.Filing(
+                adsh=adsh,
+                cik=cik,
+                form=form,
+                period=period,
+                fye=fye,
+                filed=filed,
+                accepted=accepted,
+            )
+        )
+    numbers = """
+        select f.cik, f.adsh, n.tag, n.ddate, n.qtrs, n.value
+          from raw.num n
+          join raw.filing f
+            on f.filing_id = n.filing_id
+         where f.cik = any(%s)
+    """
+    for cik, adsh, tag, ddate, qtrs, value in store.execute(numbers, (ciks,)):
+        if tag in s.ITEM_TAGS:
+            facts[cik].append(oracle.Fact(adsh=adsh, tag=tag, ddate=ddate, qtrs=qtrs, value=value))
+    return filings, facts
+
+
+def rows_again(
+    store, rows: Iterable[Any], through: dt.date, closed: frozenset[dt.date]
+) -> tuple[dict[tuple, tuple | None], dict[tuple, list]]:
+    """Label and differing features of panel rows, from the oracle on the raw rows (SPEC 19).
+
+    The label is the first value of the target that the quarters give on a known date up to the
+    end of the data; none if that date is not after the origin or the value is not above zero. The
+    features come from an oracle that holds only the filings known at the row's origin. Known
+    dates follow KA-1 to KA-4 with the given closed days. Both results are keyed by (origin, cik).
+    """
+    from asfiled.core import oracle
+
+    by_company: dict[int, list] = defaultdict(list)
+    for row in rows:
+        by_company[row.cik].append(row)
+    labels: dict[tuple, tuple | None] = {}
+    differences: dict[tuple, list] = {}
+    ciks = sorted(by_company)
+    for start in range(0, len(ciks), 50):
+        filings, facts = oracle_inputs(store, ciks[start : start + 50])
+        for cik in ciks[start : start + 50]:
+            clock = {f.adsh: s.known_date(f.accepted, f.filed, closed) for f in filings[cik]}
+            everything = oracle.Oracle(filings[cik], facts[cik], s.ITEM_TAGS, closed)
+            first: dict[dt.date, tuple[float, dt.date]] = {}
+            for day in sorted({day for day in clock.values() if day <= through}):
+                for q in everything.quarters(day, [cik]):
+                    if q.item == "revenue" and q.value is not None:
+                        first.setdefault(q.ddate, (float(q.value), day))
+            for row in by_company[cik]:
+                label = first.get(row.target_end)
+                if label is not None and (label[1] <= row.origin or label[0] <= 0):
+                    label = None
+                labels[row.origin, cik] = label
+                early = {adsh for adsh, day in clock.items() if day <= row.origin}
+                at_origin = oracle.Oracle(
+                    [f for f in filings[cik] if f.adsh in early],
+                    [f for f in facts[cik] if f.adsh in early],
+                    s.ITEM_TAGS,
+                    closed,
+                )
+                wanted = expected_features(
+                    s.oracle_quarters(at_origin.quarters(row.origin, [cik])),
+                    at_origin.as_of(row.origin, [cik]),
+                    cik,
+                )
+                differences[row.origin, cik] = [
+                    (name, value, getattr(row, name))
+                    for name, value in wanted.items()
+                    if not same(value, getattr(row, name))
+                ]
+    return labels, differences
+
+
 @pytest.mark.m3_6
-def test_fs_t4_training_sets(record) -> None:
-    """P11 on every training set that the harness builds on the real panel files."""
+def test_fs_t4_training_sets(store, record) -> None:
+    """P11 on every training set that the harness builds on the real panel files.
+
+    The label of every training row and the features of its origin are computed again by the
+    oracle from the raw rows (`rows_again`); the panel's columns label_known and features_known are
+    not used. A row counts against P11 in a set if its label computed again does not exist or
+    became known after the set's T. Every label and feature computed again must also equal the
+    row's.
+    """
     from asfiled import panel, walk
     from asfiled.config import load_config
 
@@ -254,23 +357,40 @@ def test_fs_t4_training_sets(record) -> None:
     path = panel.panel_file(config, D("2026-10-10"))
     if not path.exists():
         pytest.skip("the panel is not built yet (step 3.6)")
+    through = D(json.loads((panel.panel_dir(config) / "meta.json").read_text())["through"])
     rows = panel.read_panel(path)
     origins = panel.grid_origins(D("2016-01-10"), max(row.origin for row in rows))
-    extra = [D("2026-12-10"), D("2027-01-10")]
-    checked = late = late_features = off_grid = 0
-    for t in [*origins, *extra]:
-        train = walk.training_rows(rows, t, walk.Settings())
-        checked += bool(train)
+    sets = {
+        t: walk.training_rows(rows, t, walk.Settings())
+        for t in [*origins, D("2026-12-10"), D("2027-01-10")]
+    }
+    used = {(row.origin, row.cik): row for train in sets.values() for row in train}
+    labels, differences = rows_again(store, used.values(), through, reference_days())
+    late = off_grid = 0
+    for t, train in sets.items():
         for row in train:
-            late += row.label_known is None or row.label_known > t or row.origin >= t
-            late_features += row.features_known > row.origin
-            off_grid += not panel.is_grid(row.origin)
+            label = labels[row.origin, row.cik]
+            late += row.origin >= t or label is None or label[1] > t
+            off_grid += not on_grid(row.origin)
+    other_labels = sorted(
+        key
+        for key, row in used.items()
+        if labels[key] != (None if row.label is None else (row.label, row.label_known))
+    )
+    other_features = sorted(key for key, found in differences.items() if found)
+    for key in other_labels[:5]:
+        print(key, "label again", labels[key], "panel", used[key].label, used[key].label_known)
+    for key in other_features[:5]:
+        print(key, "feature, again, panel", differences[key])
+    checked = sum(bool(train) for train in sets.values())
     record("FS-T4", "training_sets", checked)
+    record("FS-T4", "rows", len(used))
     record("FS-T4", "labels_after_t", late)
-    record("FS-T4", "features_after_origin", late_features)
+    record("FS-T4", "labels_differ", len(other_labels))
+    record("FS-T4", "features_differ", len(other_features))
     record("FS-T4", "rows_off_grid", off_grid)
     assert checked == 46
-    assert (late, late_features, off_grid) == (0, 0, 0)
+    assert (late, len(other_labels), len(other_features), off_grid) == (0, 0, 0, 0)
 
 
 def test_fs_t5_timing(store, record) -> None:
