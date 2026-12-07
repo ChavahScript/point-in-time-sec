@@ -1,6 +1,6 @@
 # RESULTS
 
-All tables between `table` marks are made from the files of `reports/` by `uv run python scripts/results.py --write`; nothing in them is typed. `reports/runs.csv` holds the command, the commit, the time and the hash of each table that an `asfiled` command or `scripts/golden_report.py` wrote. `full_store.csv`, `golden_first_run.txt`, `feed2_first_run.csv`, `backtest_run.json` and the rehearsal file carry their commit inside. The row of `mutants.csv` in `runs.csv` is wrong: it names `asfiled backtest`, because the drill rewrote the file while the back-test ran and the back-test notes every table whose time changed; the drill itself does not write `runs.csv`. The file's own `commit` column (a7aae0a) is right (LOG, review of claims). Definitions and wording: [MEASUREMENT.md](MEASUREMENT.md). What does not match, with causes: [what-does-not-tie.md](what-does-not-tie.md).
+All tables between `table` marks are made from the files of `reports/` by `uv run python scripts/results.py --write`; nothing in them is typed. `reports/runs.csv` holds the command, the commit, the time and the hash of each table that an `asfiled` command or `scripts/golden_report.py` wrote. `full_store.csv`, `golden_first_run.txt`, `feed2_first_run.csv`, `backtest_run.json`, `exploratory_torch_summary.json` and the rehearsal file carry their commit inside. The row of `mutants.csv` in `runs.csv` is wrong: it names `asfiled backtest`, because the drill rewrote the file while the back-test ran and the back-test notes every table whose time changed; the drill itself does not write `runs.csv`. The file's own `commit` column (a7aae0a) is right (LOG, review of claims). Definitions and wording: [MEASUREMENT.md](MEASUREMENT.md). What does not match, with causes: [what-does-not-tie.md](what-does-not-tie.md).
 
 ## 1. Store
 
@@ -208,3 +208,54 @@ Only one comparison is the headline. Everything else is description; no sector, 
 ## 4. Live quarters
 
 Nothing is published yet. The early lock is planned for 2026-12-12 ([LOCK-CHECKLIST.md](LOCK-CHECKLIST.md)); scores follow on 2027-03-20 and 2027-04-17.
+
+## 5. Added after pre-registration
+
+`mlp`, a small feed-forward network fitted with PyTorch, was added on 2026-12-06, after the tables of section 3 had been read. It is exploratory. It is not one of the five models of [rules/PREREG.md](rules/PREREG.md), not in the tables of section 3, not in the headline and not in either lock. Its settings, its sample and the one comparison named in advance, the network against ridge, were committed in [EXPLORATORY.md](EXPLORATORY.md) (6bfc29a, with the tests in 71110ce) before its first run on real data; nothing was changed after its result was read. Because the settings were chosen after the results of section 3 were known, the numbers below are description, not a test fixed in advance.
+
+The network uses the panel, features, targets, origins, training rows, label dates and intervals of the five models. The five are printed next to it on the same rows; their lines equal those of section 3 (test EX-T7).
+
+<!-- table exploratory_run -->
+| What | Value |
+|---|---|
+| Command | `scripts/exploratory_torch.py --data-through 2026-12-01` |
+| Commit | 46cb97e88d61c75d08683b004e053c38421974b7 |
+| Data through | 2026-12-01 |
+| Finished (UTC), seconds | 2026-12-07T04:02:50+00:00, 27 |
+| Panel | db691a19196d2e81bebb1e995c0202323aec1586360b2b4442652379a4cf323b |
+| Pre-registered forecasts read | d8d7a77ab9828c784d70f8106b33ec223e9ba6eacf71833fd0df1da8a3ca1557 |
+| Forecasts of the network | 00c1ddbe6af49a52dd8fa2ad6e3a1b8c38e294a901b393677bfd4710f0af0b17 |
+| torch | 2.15.0 |
+<!-- end -->
+
+<!-- table exploratory_overall -->
+| Sample | Model | Rows | Companies | MASE | Median scaled error | Median relative error % | Win rate | Coverage | Mean scaled width | Fallbacks |
+|---|---|---|---|---|---|---|---|---|---|---|
+| all | last_year | 9,920 | 618 | 1.296 | 0.937 | 11.27 |  | 77.8% | 3.48 | 0 |
+| all | growth | 9,920 | 618 | 0.863 | 0.458 | 5.63 | 68.0% | 79.1% | 2.57 | 334 |
+| all | foster | 9,920 | 618 | 0.879 | 0.501 | 6.26 | 67.7% | 79.3% | 2.60 | 1,320 |
+| all | ridge | 9,920 | 618 | 0.803 | 0.461 | 5.85 | 71.0% | 79.7% | 2.31 | 43 |
+| all | trees | 9,920 | 618 | 0.785 | 0.430 | 5.37 | 71.9% | 79.3% | 2.26 | 24 |
+| all | mlp | 9,920 | 618 | 0.811 | 0.468 | 5.80 | 69.5% | 79.9% | 2.39 | 34 |
+| without_2020 | last_year | 8,835 | 615 | 1.235 | 0.914 | 11.09 |  | 79.5% | 3.48 | 0 |
+| without_2020 | growth | 8,835 | 615 | 0.785 | 0.434 | 5.38 | 68.9% | 81.1% | 2.56 | 272 |
+| without_2020 | foster | 8,835 | 615 | 0.793 | 0.472 | 5.95 | 68.8% | 81.2% | 2.59 | 1,084 |
+| without_2020 | ridge | 8,835 | 615 | 0.728 | 0.441 | 5.66 | 71.9% | 81.6% | 2.29 | 38 |
+| without_2020 | trees | 8,835 | 615 | 0.709 | 0.409 | 5.17 | 72.8% | 81.3% | 2.25 | 24 |
+| without_2020 | mlp | 8,835 | 615 | 0.737 | 0.443 | 5.58 | 70.2% | 81.7% | 2.38 | 30 |
+<!-- end -->
+
+<!-- table exploratory_comparison -->
+| Scaled error of the model minus that of mlp (above 0: mlp better) | Point | 95% interval, two-way | 95% interval, blocks of 4 |
+|---|---|---|---|
+| ridge | -0.007 | -0.020 to 0.005 | -0.022 to 0.006 |
+| last_year | 0.485 | 0.427 to 0.546 | 0.403 to 0.577 |
+<!-- end -->
+
+Interval coverage of the network, with the same two-way bootstrap:
+
+<!-- table exploratory_coverage -->
+| Model | Rows | Coverage (nominal 80%) | 95% interval | Mean scaled width |
+|---|---|---|---|---|
+| mlp | 9,920 | 79.9% | 76.3% to 83.2% | 2.39 |
+<!-- end -->

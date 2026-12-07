@@ -16,6 +16,7 @@ import sys
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "reports"
@@ -416,6 +417,106 @@ def r_check_table() -> str:
     return table((*header, "Largest relative difference"), lines)
 
 
+def exploratory() -> dict[str, Any]:
+    """The network added after pre-registration (docs/EXPLORATORY.md); not one of the five."""
+    path = REPORTS / "exploratory_torch_summary.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def exploratory_run_table() -> str:
+    summary = exploratory()
+    if not summary:
+        return "The exploratory network has not run.\n"
+    facts = summary["run"]
+    lines = [
+        ("Command", f"`{facts['command']}`"),
+        ("Commit", facts["commit"]),
+        ("Data through", facts["data_through"]),
+        ("Finished (UTC), seconds", f"{facts['finished']}, {facts['seconds']}"),
+        ("Panel", facts["panel"]["panel_grid.csv"]),
+        ("Pre-registered forecasts read", facts["files"]["backtest_forecasts.csv"]),
+        ("Forecasts of the network", facts["files"]["exploratory_torch_backtest.csv"]),
+        ("torch", facts["platform"]["torch"]),
+    ]
+    return table(("What", "Value"), lines)
+
+
+def exploratory_overall_table() -> str:
+    lines = [
+        (
+            row["sample"],
+            row["model"],
+            whole(row["rows"]),
+            whole(row["companies"]),
+            number(row["mase"], 3),
+            number(row["median_scaled_error"], 3),
+            number(row["median_relative_error"], 2),
+            "" if row["win_rate"] is None else percent(row["win_rate"]),
+            percent(row["coverage"]),
+            number(row["mean_width"], 2),
+            whole(row["fallback_rows"]),
+        )
+        for row in exploratory().get("tables", {}).get("overall", [])
+    ]
+    header = ("Sample", "Model", "Rows", "Companies", "MASE", "Median scaled error")
+    header += ("Median relative error %", "Win rate", "Coverage", "Mean scaled width", "Fallbacks")
+    return table(header, lines)
+
+
+def exploratory_comparison_table() -> str:
+    lines = [
+        (
+            row["against"],
+            number(row["point"], 3),
+            interval(row["lo"], row["hi"]),
+            interval(row["lo_blocks_of_4"], row["hi_blocks_of_4"]),
+        )
+        for row in exploratory().get("tables", {}).get("comparisons", [])
+    ]
+    header = ("Scaled error of the model minus that of mlp (above 0: mlp better)", "Point")
+    return table((*header, "95% interval, two-way", "95% interval, blocks of 4"), lines)
+
+
+def exploratory_coverage_table() -> str:
+    row = exploratory().get("tables", {}).get("coverage", {})
+    lines = []
+    if row.get("rows"):
+        lines.append(
+            (
+                row["model"],
+                whole(row["rows"]),
+                percent(row["coverage"]),
+                f"{percent(row['lo'])} to {percent(row['hi'])}",
+                number(row["mean_width"], 2),
+            )
+        )
+    header = ("Model", "Rows", "Coverage (nominal 80%)", "95% interval", "Mean scaled width")
+    return table(header, lines)
+
+
+def exploratory_line() -> str:
+    """One line for README, worded as docs/EXPLORATORY.md section 3 says."""
+    summary = exploratory()
+    if not summary:
+        return "The network of [docs/EXPLORATORY.md](docs/EXPLORATORY.md) has not run.\n"
+    tables = summary["tables"]
+    mase = {row["model"]: row["mase"] for row in tables["overall"] if row["sample"] == "all"}
+    (ridge,) = [row for row in tables["comparisons"] if row["against"] == "ridge"]
+    behind = [name for name in ("ridge", "last_year") if mase["mlp"] > mase[name]]
+    result = f"is behind {' and '.join(behind)}, with" if behind else "has"
+    zero = "; it is not separated from zero" if ridge["lo"] <= 0 <= ridge["hi"] else ""
+    return (
+        "Added after pre-registration, exploratory, and not part of the headline or of either "
+        f"lock: a small feed-forward network (PyTorch) {result} MASE {number(mase['mlp'], 3)} on "
+        f"the same {whole(tables['sample']['rows'])} company-quarters, against "
+        f"{number(mase['ridge'], 3)} for ridge and {number(mase['last_year'], 3)} for last_year. "
+        "The difference, the scaled error of ridge minus that of the network, is "
+        f"{number(ridge['point'], 3)} (95% interval {interval(ridge['lo'], ridge['hi'])}){zero}. "
+        f"`{summary['run']['command']}`; rules: [docs/EXPLORATORY.md](docs/EXPLORATORY.md); "
+        "tables: [docs/RESULTS.md](docs/RESULTS.md) section 5.\n"
+    )
+
+
 TABLES: dict[str, Callable[[], str]] = {
     "r_check": r_check_table,
     "store": store_table,
@@ -434,6 +535,11 @@ TABLES: dict[str, Callable[[], str]] = {
     "no_outcome": no_outcome_table,
     "cohorts": cohort_table,
     "run": run_table,
+    "exploratory_run": exploratory_run_table,
+    "exploratory_overall": exploratory_overall_table,
+    "exploratory_comparison": exploratory_comparison_table,
+    "exploratory_coverage": exploratory_coverage_table,
+    "exploratory_line": exploratory_line,
 }
 
 

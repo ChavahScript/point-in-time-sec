@@ -97,6 +97,10 @@ The store holds 64 quarterly files and the API filings of 2026-10-01 to 2026-12-
 
 MASE is the mean of the absolute error divided by the company's average seasonal change, so 1.0 is the in-sample error of the one-line rule. The primary model and the baseline were fixed before any data was loaded; nothing was tuned after the tables were read. The trees are ahead of ridge (0.785 against 0.803), and the one-line growth rule alone has 0.434 of ridge's 0.493 gain over last year. The 80% intervals of ridge covered 64.3% of the rows of 2020 and 93.0% of those of 2022 ([docs/RESULTS.md](docs/RESULTS.md) section 3). The run with data through 2026-12-10 follows before the early lock; it may only add outcomes (WF-8).
 
+<!-- table exploratory_line -->
+Added after pre-registration, exploratory, and not part of the headline or of either lock: a small feed-forward network (PyTorch) is behind ridge, with MASE 0.811 on the same 9,920 company-quarters, against 0.803 for ridge and 1.296 for last_year. The difference, the scaled error of ridge minus that of the network, is -0.007 (95% interval -0.020 to 0.005); it is not separated from zero. `scripts/exploratory_torch.py --data-through 2026-12-01`; rules: [docs/EXPLORATORY.md](docs/EXPLORATORY.md); tables: [docs/RESULTS.md](docs/RESULTS.md) section 5.
+<!-- end -->
+
 `asfiled score --release lock-2026-12` and `--release lock-2027-01`:
 
 | Live quarter | Early lock, information date 2026-12-10 (extra origin, not a back-test origin) | Lock like the back-test origins, information date 2027-01-10 |
