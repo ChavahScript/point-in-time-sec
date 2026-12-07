@@ -428,6 +428,7 @@ def exploratory_run_table() -> str:
     if not summary:
         return "The exploratory network has not run.\n"
     facts = summary["run"]
+    system = {key: value for key, value in facts["platform"].items() if key != "torch"}
     lines = [
         ("Command", f"`{facts['command']}`"),
         ("Commit", facts["commit"]),
@@ -436,6 +437,7 @@ def exploratory_run_table() -> str:
         ("Panel", facts["panel"]["panel_grid.csv"]),
         ("Pre-registered forecasts read", facts["files"]["backtest_forecasts.csv"]),
         ("Forecasts of the network", facts["files"]["exploratory_torch_backtest.csv"]),
+        ("Platform (`run.platform`)", ", ".join(f"{k} {v}" for k, v in system.items())),
         ("torch", facts["platform"]["torch"]),
     ]
     return table(("What", "Value"), lines)

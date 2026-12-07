@@ -211,9 +211,11 @@ Nothing is published yet. The early lock is planned for 2026-12-12 ([LOCK-CHECKL
 
 ## 5. Added after pre-registration
 
-`mlp`, a small feed-forward network fitted with PyTorch, was added on 2026-12-06, after the tables of section 3 had been read. It is exploratory. It is not one of the five models of [rules/PREREG.md](rules/PREREG.md), not in the tables of section 3, not in the headline and not in either lock. Its settings, its sample and the one comparison named in advance, the network against ridge, were committed in [EXPLORATORY.md](EXPLORATORY.md) (6bfc29a, with the tests in 71110ce) before its first run on real data; nothing was changed after its result was read. Because the settings were chosen after the results of section 3 were known, the numbers below are description, not a test fixed in advance.
+`mlp`, a small feed-forward network fitted with PyTorch, was added on 2026-12-06, after the tables of section 3 had been read. It is exploratory. It is not one of the five models of [rules/PREREG.md](rules/PREREG.md), not in the tables of section 3, not in the headline and not in either lock. Its settings, its sample and the one comparison named in advance, the network against ridge, were committed in [EXPLORATORY.md](EXPLORATORY.md) (6bfc29a, with the tests in 71110ce) before its first run on real data; none of these was changed after its result was read. Because the settings were chosen after the results of section 3 were known, the numbers below are description, not a test fixed in advance.
 
-The network uses the panel, features, targets, origins, training rows, label dates and intervals of the five models. The five are printed next to it on the same rows; their lines equal those of section 3 (test EX-T7).
+The network uses the panel, features, targets, origins, training rows and label dates of the five models, and their interval method: 80% split conformal intervals, here from the network's own residuals (`exploratory.add_intervals`, EXPLORATORY 2). The five are printed next to it on the same rows; their lines equal those of section 3 (test EX-T7). The network and its tests came from one session, and the tests were changed after a scratch copy of the module had been read and mistakes planted in it (71110ce); EX-T7 recomputes the network's lines with the module's own `summary_tables`, and only the five models' lines are checked against a file made before the network existed, `reports/backtest_overall.csv`.
+
+The run table names the platform of the run (`run.platform`). There the command ran twice with the same bytes (LOG 2026-12-06), and EX-T7 recomputes every table exactly. On a platform with another `system`, `machine` or `numpy`, EX-T7 lets the four bootstrap bounds of each comparison differ by up to 1e-9 of the larger magnitude, because their last bits depend on the BLAS library and the CPU (EXPLORATORY 4 and 5, since 5bbca36).
 
 <!-- table exploratory_run -->
 | What | Value |
@@ -225,6 +227,7 @@ The network uses the panel, features, targets, origins, training rows, label dat
 | Panel | db691a19196d2e81bebb1e995c0202323aec1586360b2b4442652379a4cf323b |
 | Pre-registered forecasts read | d8d7a77ab9828c784d70f8106b33ec223e9ba6eacf71833fd0df1da8a3ca1557 |
 | Forecasts of the network | 00c1ddbe6af49a52dd8fa2ad6e3a1b8c38e294a901b393677bfd4710f0af0b17 |
+| Platform (`run.platform`) | system macOS-26.2-arm64-arm-64bit-Mach-O, machine arm64, python 3.13.18, numpy 2.5.5, scipy 1.18.1, scikit-learn 1.9.1, OMP_NUM_THREADS 1 |
 | torch | 2.15.0 |
 <!-- end -->
 
