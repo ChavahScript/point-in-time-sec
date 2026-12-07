@@ -1,6 +1,6 @@
 # Public readiness check
 
-Checked 2026-12-06 on `main` (12 commits ahead of `origin/main`, tree clean before this file). The owner decides when the repository goes public; nothing here changes its visibility. Every check is "pass" or "fix". "Fix (done)" was made in the commit that added this file; "fix (owner)" waits for the owner. Commands can be run again as written.
+Checked 2026-12-06 on `main` (12 commits ahead of `origin/main`, tree clean before this file). The owner decides when the repository goes public; nothing here changes its visibility. Every check is "pass" or "fix". "Fix (done)" was made in the commit that added this file; "fix (owner)" waits for the owner. Commands can be run again as written. On 2026-12-07 rows 1b and 1d and the sizes of sections 3 and 6 were corrected, section 5 got a line on the ids of the two clone runs, and item 3 of section 8 was done (LOG).
 
 ## Summary
 
@@ -13,16 +13,16 @@ Checked 2026-12-06 on `main` (12 commits ahead of `origin/main`, tree clean befo
 | 5 | Broken links | pass; two stale commit ids and one wrong directory name fixed |
 | 6 | Files that should not be public | pass |
 | 7 | Licence and CI badge | licence pass; badge fix (owner) |
-| 8 | Wording that is out of date | fix (owner), three lines |
+| 8 | Wording that is out of date | fix (owner), two lines; the third was done on 2026-12-07 |
 
 ## 1. Personal data
 
 | Item | Command and result | Result |
 |---|---|---|
 | 1a. Author and committer names in history | `git log --format='%an <%ae>\|%cn <%ce>' \| sort \| uniq -c`: one identity on all 192 commits, a name and a GitHub `users.noreply.github.com` address. No personal address. | pass |
-| 1b. Trailers in messages | `git log --format=%B \| grep -ci 'co-authored'`: 0 on `main` and on `origin/main`. The words "claude" and "anthropic" occur in two subjects only as the file name `CLAUDE.md` (c9928cf) and in the commit-map subject (e41590b). | pass |
+| 1b. Trailers in messages | `git log --format=%B \| grep -ci 'co-authored'`: 0 on `main` and on `origin/main`. On 2026-12-07 no subject holds "claude" or "anthropic" (`git log --format=%s \| grep -ciE 'claude\|anthropic'`: 0) and no message holds "anthropic" (`git log --format=%B \| grep -ci anthropic`: 0). "claude" occurs only as the file name `CLAUDE.md`, in the message bodies of c9928cf and e41590b, which are on `origin/main`, and of 4796e2d and ebb82db, which are not pushed yet (`git log -i --grep=claude --format=%h`). | pass |
 | 1c. The real name in commits | The name on every commit is the owner's real name and is part of the pushed history. That is the owner's choice; a public repository shows it. If it should not show, only a rewrite of history (a decision of the owner, not made here) can change it. | owner decides |
-| 1d. E-mail addresses in tracked files | `git grep -nIE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}'`: only `Your Name your.address@example.com` (`.env.example:1`, `docs/SPEC.md:135`, `tests/spec/test_m2_1.py:86,227`, `tests/ingest/test_http.py:226`), `contact@test.invalid` and `t@test.invalid` in `tests/ingest/test_http.py:97,164,203,205,294`, `user@www.sec.gov` (`tests/ingest/test_http.py:172`, a URL test) and a package author in `site/plotly.min.js:3862`. All placeholders or third-party credits. | pass |
+| 1d. E-mail addresses in tracked files | `git grep -nIE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}' -- . ':!docs/PUBLIC-READINESS.md'` (this file quotes the addresses), 12 lines on 2026-12-07: only `Your Name your.address@example.com` (`.env.example:1`, `docs/SPEC.md:135`, `tests/spec/test_m2_1.py:86,227`, `tests/ingest/test_http.py:226`), `contact@test.invalid` and `t@test.invalid` in `tests/ingest/test_http.py:97,164,203,205` and `tests/spec/test_m2_1.py:294`, `user@www.sec.gov` (`tests/ingest/test_http.py:172`, a URL test) and a package author in `site/plotly.min.js:3862`. All placeholders or third-party credits. | pass |
 | 1e. Phone numbers | `git grep -nIE '\(?[0-9]{3}\)?[-. ][0-9]{3}[-. ][0-9]{4}'` outside `reports/`, `tests/fixtures/`, `site/`: none. The SEC fixture `tests/fixtures/fsds_2009q2/sub.txt` has the address and phone columns empty on all 22 rows; `tests/fixtures/golden_rows/sub.txt` has only 12 columns (no address, phone or EIN); the recorded API files in `tests/fixtures/api_recorded/` (4 files, under 9 KB) have no address or phone. | pass |
 | 1f. `pyproject.toml` authors | `pyproject.toml` has no `authors` table (lines 1 to 7: name, version, description, readme, license, python). `LICENSE:3` says "the Point-in-Time SEC Financials authors". | pass |
 | 1g. Home paths and the owner's name in files | `git grep -nI '/Users/' -- . ':!docs/PUBLIC-READINESS.md'` and `git grep -nIiF -f private/readiness-names.txt`, a list of the owner's names and account handle that the owner keeps in `private/`, which is never tracked: none on 2026-12-07, run with the same patterns kept outside the repository. The list is not written here: in a tracked file it would put the names into the repository, and the search would find its own cell. | pass |
@@ -45,7 +45,7 @@ Checked 2026-12-06 on `main` (12 commits ahead of `origin/main`, tree clean befo
 | Source and terms stated | `README.md:253-258` names SEC EDGAR, quotes the permission to copy, asks to cite, uses no seal or logo, states the 2 requests a second limit. `docs/DATA.md:29` holds the same with the URL. pass |
 | Raw SEC files not in the repository | `.gitignore` ignores `/data/` and `*.zip`; `manifest/fsds.csv` holds only names, hashes and counts. pass |
 | Committed copies of SEC data | `tests/fixtures/fsds_2009q2/` (22 filings), `tests/fixtures/golden_rows/` (19 companies, 12 items, 3.6 MB `num.txt`) and `tests/fixtures/msft_fy2017/`, `adbe_fy2025/`. SEC data is public; README says so at line 257. pass |
-| Third-party code in the tree | `site/plotly.min.js` (4.8 MB) carries its MIT licence header (lines 1-6) and a BSD-3 notice for `ieee754` (line 3810), so the licence text travels with the file. pass |
+| Third-party code in the tree | `site/plotly.min.js` (4.9 MB: 4,851,164 bytes, `wc -c site/plotly.min.js`) carries its MIT licence header (lines 1-6) and a BSD-3 notice for `ieee754` (line 3810), so the licence text travels with the file. pass |
 | Damodaran and Treasury data | `README.md:258` says those files are not copied; no file of either is tracked. pass |
 | No other vendor's data | Repository rule `CLAUDE.md:62`; `git ls-files` shows no price or vendor file. pass |
 
@@ -69,7 +69,7 @@ No number of README was found that disagrees with `reports/`.
 Command: a script over the 14 tracked `.md` files (outside code fences) tested every relative link and every `#anchor` against the files and headings: 0 broken. External links were not fetched (no network). Fixed in this commit, both in `README.md`:
 
 - Line 119: `cd as-filed` named a directory that does not exist after `git clone` of a repository called `point-in-time-sec`; now `cd point-in-time-sec`. The paths `$HOME/.local/share/as-filed` on line 120 are a data directory chosen by the project and stay.
-- Line 159: the commit ids `0207ce1` and `109bf07` are the ids from before the message edit of 2026-12-02 and do not exist on the remote. Now `603e6d7` and `3471438` (`docs/commit-map.csv`, rows 2 and 19). Other old ids in `LOG.md`, `docs/AGENT-WORKFLOW.md`, `docs/PLAN.md`, `docs/RESULTS.md` and `docs/what-does-not-tie.md` are explained by `LOG.md:153` and are left as they are (a reader maps them with `docs/commit-map.csv`); a note near the top of `docs/AGENT-WORKFLOW.md` would help (owner).
+- Line 159: the commit ids `0207ce1` and `109bf07` are the ids from before the message edit of 2026-12-02 and do not exist on the remote. Now `603e6d7` and `3471438` (`docs/commit-map.csv`, rows 2 and 19). Other old ids in `LOG.md`, `docs/AGENT-WORKFLOW.md`, `docs/PLAN.md`, `docs/RESULTS.md` and `docs/what-does-not-tie.md` are explained by `LOG.md:153` and are left as they are (a reader maps them with `docs/commit-map.csv`); a note near the top of `docs/AGENT-WORKFLOW.md` would help (owner). On 2026-12-07 the citations of the same two runs, and of CI run 46784256677, in `docs/PLAN.md` and `docs/AGENT-WORKFLOW.md` were changed to these ids too; `LOG.md` keeps the old ones.
 
 ## 6. Files that should not be public
 
@@ -77,7 +77,7 @@ Command: a script over the 14 tracked `.md` files (outside code fences) tested e
 |---|---|
 | `private/` untracked | `git ls-files private` is empty; ignored by `.gitignore:2`; never in history (1h). The folder holds personal notes, so it stays local. pass |
 | `data/` untracked | ignored by `.gitignore:16`; never in history. pass |
-| Large files | 228 tracked files, 30 MB in the tree, `.git` 11 MB. Largest: `reports/backtest_forecasts.csv` 10.4 MB, `site/plotly.min.js` 4.9 MB, `reports/quarters_misses.csv` 3.8 MB, `tests/fixtures/golden_rows/num.txt` 3.6 MB, `reports/exploratory_torch_backtest.csv` 3.0 MB. All below GitHub's 50 MB warning. No database dump, zip or parquet. pass |
+| Large files | On 2026-12-07: 229 tracked files (`git ls-files \| wc -l`), 31.2 MB in the tree (`git ls-files -z \| xargs -0 cat \| wc -c`), `.git` 12.2 MB (`du -sk .git`, which prints KiB). Largest (`git ls-files -z \| xargs -0 wc -c \| sort -rn \| head -6`, under the total): `reports/backtest_forecasts.csv` 10.4 MB, `site/plotly.min.js` 4.9 MB, `reports/quarters_misses.csv` 3.8 MB, `tests/fixtures/golden_rows/num.txt` 3.6 MB, `reports/exploratory_torch_backtest.csv` 3.0 MB. MB here is 1,000,000 bytes. All below GitHub's 50 MB warning. No database dump, zip or parquet. pass |
 | Working files | no `.xlsx`, `.twb`, `.hyper`, `.log`, `.DS_Store` tracked. pass |
 | Files that talk about agents | `CLAUDE.md` and `docs/AGENT-WORKFLOW.md` are tracked and say that coding agents worked here. The owner has said commit messages and code should not say who wrote them (`CLAUDE.md:72` and the style rule of section 4); these two files are the rules and the workflow themselves. | owner decides whether to keep them public |
 
@@ -93,7 +93,7 @@ Command: a script over the 14 tracked `.md` files (outside code fences) tested e
 
 1. `README.md:7` says "Status on 2026-12-01 ... the first back-test exist". Since then the exploratory network was added (line 100) and the lock is days away. Update on the day of the lock, not before: the lock commands must not meet a changed README by accident.
 2. `README.md:159` still says 1,296 tests; today the number is 1,336. The sentence is dated 2026-12-01 and is true as a record of that day.
-3. `docs/PLAN.md` section 11, last row, says the co-author line of two merge commits stays and history is not rewritten. The messages were edited on 2026-12-02 (`LOG.md:153`) and no commit of `main` has a co-author line today (check 1b). Update the row.
+3. `docs/PLAN.md` section 11, last row, listed the co-author line that two merge commits lacked as not done, because history is not rewritten. The messages were edited on 2026-12-02 (`LOG.md:153`) and no commit of `main` has a co-author line today (check 1b). Update the row. Done on 2026-12-07.
 
 ## Before going public
 
