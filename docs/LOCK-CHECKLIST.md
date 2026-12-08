@@ -68,13 +68,15 @@ OMP_NUM_THREADS=1 uv run asfiled backtest --data-through 2026-12-10
 shasum -a 256 -c data/first-run.sha256
 uv run python scripts/compare_backtests.py reports reports/backtest_2026-12-10
 uv run pytest -q -m m3_6
+uv run pytest -q -m m3_6 -k test_p10_a_random_small_stores --hypothesis-show-statistics
 uv run pytest -q -m full_store -k fs_t4
 uv run pytest -q
 ```
 
 - The first run on real data (data through 2026-12-01) keeps `reports/`; this run writes `reports/backtest_2026-12-10/`. `compare_backtests.py` must print 0 problems: same forecasts, only outcomes added (WF-8).
 - Every hash line must say OK (WF-5).
-- `uv run pytest -q -m m3_6` draws random stores for P10 (a). A draw whose store has no label known later than the next origin is discarded and replaced by another (decided by the owner on 2026-12-07, route A of PLAN 11; TESTING P10). The commands run as written: `.hypothesis/` stays as it is and no seed is fixed. A failure of `test_p10_a_random_small_stores` is a failing leak test (section 5).
+- `uv run pytest -q -m m3_6` draws random stores for P10 (a). A draw whose store has no label known later than the next origin is discarded, and Hypothesis draws again (decided by the owner on 2026-12-07, route A of PLAN 11: discard such a draw instead of failing on it; TESTING P10). The commands run as written: `.hypothesis/` stays as it is and no seed is fixed. A failure of `test_p10_a_random_small_stores` is a failing leak test (section 5).
+- Hypothesis does not promise a new draw for each discarded one: the test fails only if no draw is valid, so it can pass with fewer than 12 stores checked. The second `m3_6` command must print `1 passed`, and its statistics must show 12 passing test cases, summed over the phases it prints. Fewer than 12 counts as a failing leak test (owner, 2026-12-07; section 5).
 - `uv run pytest -q -m full_store -k fs_t4` must print `1 passed`. A skip, for example for a missing main database, panel or `reference/edgar_closed_days.csv`, is a failure on the lock day.
 - All tests green. Do not change code or settings after the tables have been read (PREREG).
 
@@ -119,7 +121,7 @@ Read the draft in the browser before the `--draft=false` line. Afterwards commit
 |---|---|
 | SEC answers 403 | stop for 10 minutes or longer, never route around it |
 | a leak test, WF-8 or the hash fails | no lock; LOG entry with the first failing line; January stays |
-| `test_p10_a_random_small_stores` fails | no lock, as for any leak test: only a draw without a late label is discarded (owner, 2026-12-07), every other failure counts. LOG entry with the draw that Hypothesis prints (seed, how); a later run that passes does not undo it |
+| `test_p10_a_random_small_stores` fails, or its statistics show fewer than 12 passing test cases | no lock, as for any leak test: only a draw without a late label is discarded (owner, 2026-12-07), every other failure counts, and so do fewer than 12 stores checked. LOG entry with the draw that Hypothesis prints (seed, how); a later run that passes does not undo it |
 | FS-T4 fails or is skipped | no lock, whatever it reports: other than 46 training sets, a label known after T, `features_known` after the origin, a label or feature that differs between the oracle and the panel (also without a late label), a row off the grid. It is a leak test; a difference is not explained away on the lock day (CLAUDE.md section 1: refuse instead of guess). LOG entry with the rows it prints; January stays |
 | a filing stays undecided | `skip` it with a note; its company is then excluded by `already_reported_filing` if the filing covers the target |
 | not published by 2026-12-13 23:59 | missed; no other date replaces it (EL-7); LOG entry, README line |
