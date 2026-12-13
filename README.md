@@ -4,7 +4,7 @@ Code name: As-Filed. The Python package and the CLI keep the name `asfiled`, and
 
 SEC financial statements exactly as they were known on any date, and what goes wrong when you ignore that.
 
-Status on 2026-12-01: the store, the tests, the leak table and the first back-test exist. Nothing has been locked yet: the early lock is planned for 2026-12-12. An [X] is a value that has not been measured.
+Status on 2026-12-13: the store, the tests, the leak table and the first back-test exist. There is no early lock. The back-test with data through 2026-12-10 failed WF-8 (`uv run python scripts/compare_backtests.py reports reports/backtest_2026-12-10`: 1,791 and 5,031 problems), so the lock with information date 2026-12-10 was missed, and no other date replaces it (SPEC EL-7). The next lock is 2027-01-10. An [X] is a value that has not been measured.
 
 ## What it is
 

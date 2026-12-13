@@ -1,5 +1,16 @@
 file,command,commit,finished_utc,rows,sha256
 reports/api_manual.csv,asfiled api load --through 2026-12-10,3ee5c22beb4d3afb8837f2e4e84f3afd8d526a7e-dirty,2026-12-13T23:02:21Z,14,8a0f14d65f2e30e111982d8e5cf988f0d0d3d5d654d437de3e3904eb93dd2dd3
+reports/backtest_2026-12-10/backtest_burn_in.csv,asfiled backtest --data-through 2026-12-10,0aad80fe18479cd7ba29748939cf24bb003c0183,2026-12-13T23:11:45Z,11070,95e8e24347b536a41a12dabbfed7c4d4823cf31bacfa9a6d7d496ddd00c98d57
+reports/backtest_2026-12-10/backtest_coverage.csv,asfiled backtest --data-through 2026-12-10,0aad80fe18479cd7ba29748939cf24bb003c0183,2026-12-13T23:11:45Z,5,1757bfc8c3ff42a2a105476336352cc9cf7b0a3bcc057fc1363ec065e1498fdd
+reports/backtest_2026-12-10/backtest_difference.csv,asfiled backtest --data-through 2026-12-10,0aad80fe18479cd7ba29748939cf24bb003c0183,2026-12-13T23:11:45Z,4,381f51f26f9730e8d4ae6391f4b363be859b4c4e3557aa93ad42bf9eb41e23b6
+reports/backtest_2026-12-10/backtest_fallbacks.csv,asfiled backtest --data-through 2026-12-10,0aad80fe18479cd7ba29748939cf24bb003c0183,2026-12-13T23:11:45Z,6,17d7660820c9923129a6123665c52b5a24a7e67df67220410e77cdc375d18004
+reports/backtest_2026-12-10/backtest_forecasts.csv,asfiled backtest --data-through 2026-12-10,0aad80fe18479cd7ba29748939cf24bb003c0183,2026-12-13T23:11:45Z,50825,bbbf75dd341fb9c9a0a4c6fbe0f5a2ff2d6c112712e0fca5d7db51418a76abfa
+reports/backtest_2026-12-10/backtest_no_outcome.csv,asfiled backtest --data-through 2026-12-10,0aad80fe18479cd7ba29748939cf24bb003c0183,2026-12-13T23:11:45Z,28,5f585ac89c1e1f8d353e1f30fa1254cf2e0be93f60fb38603c6b377e7a1edcec
+reports/backtest_2026-12-10/backtest_overall.csv,asfiled backtest --data-through 2026-12-10,0aad80fe18479cd7ba29748939cf24bb003c0183,2026-12-13T23:11:45Z,10,b612b7517ac8fafa9b830763825747838a1d72365ac2fa11a8934cfad59a370a
+reports/backtest_2026-12-10/backtest_samples.csv,asfiled backtest --data-through 2026-12-10,0aad80fe18479cd7ba29748939cf24bb003c0183,2026-12-13T23:11:45Z,5,ea4260d47b96d4db05ee7769fd5b31cdebed27593860eff1f9acd75334ae5830
+reports/backtest_2026-12-10/backtest_sector.csv,asfiled backtest --data-through 2026-12-10,0aad80fe18479cd7ba29748939cf24bb003c0183,2026-12-13T23:11:45Z,40,faaef0100dddf4214b4e44ed2f110b00f43000c4f81560f6eff716f33cbe34a0
+reports/backtest_2026-12-10/backtest_size.csv,asfiled backtest --data-through 2026-12-10,0aad80fe18479cd7ba29748939cf24bb003c0183,2026-12-13T23:11:45Z,15,fa535ece50faac38373623aeed30e83c774d14da8467d13e594048d2fb5663bc
+reports/backtest_2026-12-10/backtest_year.csv,asfiled backtest --data-through 2026-12-10,0aad80fe18479cd7ba29748939cf24bb003c0183,2026-12-13T23:11:45Z,45,2490930520e60b062ad436787521de4a81c36404da8f1217cc72cc2a93b329ff
 reports/backtest_burn_in.csv,asfiled backtest --data-through 2026-12-01,d4ac06f00d297b8bbb4014f98f7c55fe91bb9559,2026-12-01T23:28:58Z,11070,893a6b274bf7c71bdacc1cabef037875536413c7c0c0d1512938246a825ba150
 reports/backtest_coverage.csv,asfiled backtest --data-through 2026-12-01,d4ac06f00d297b8bbb4014f98f7c55fe91bb9559,2026-12-01T23:28:58Z,5,8a84153ac340e29cdf1a5052d5a7e72e218966936ec9cb51ec8cdacf3fbeae01
 reports/backtest_difference.csv,asfiled backtest --data-through 2026-12-01,d4ac06f00d297b8bbb4014f98f7c55fe91bb9559,2026-12-01T23:28:58Z,4,3a77a416ac437f9feccd55e607d1a401aa17eddcb3ec15184366dbdffb836057
@@ -41,7 +52,7 @@ reports/lag.csv,asfiled report lag,0a3dd20232f397ee303bc0dd3c11294e27c89c5f,2026
 reports/leak.csv,asfiled leak --d0 2012-01-31 --d1 2026-09-30,0a3dd20232f397ee303bc0dd3c11294e27c89c5f,2026-12-01T22:55:09Z,4,601a7c36e8fa44ef643319ed4668d676577a99f33b98651c9ff6a11bc3305a1d
 reports/leak_items.csv,asfiled leak --d0 2012-01-31 --d1 2026-09-30,0a3dd20232f397ee303bc0dd3c11294e27c89c5f,2026-12-01T22:55:09Z,12,e877ea6ec430773af14c51690201a5e2daf98210d7fc82f3c165f1ee4ebc2bf3
 reports/mutants.csv,asfiled backtest --data-through 2026-12-01,d4ac06f00d297b8bbb4014f98f7c55fe91bb9559,2026-12-01T23:28:58Z,11,77cefa0b3f504eff51431a40d68241bebc28b21e9e6e747c79734eb4fe89374b
-reports/panel_counts.csv,asfiled panel build --rehearse 2026-11-30,0cb1b7e5ece0cd5d3111d654d79455be43d4f5c2,2026-12-01T23:19:05Z,49,e1b994584b1dec30034a4e8a0196cfb01ef214530a4eabbc96781fb14de65641
+reports/panel_counts.csv,asfiled panel build,0aad80fe18479cd7ba29748939cf24bb003c0183,2026-12-13T23:04:57Z,50,1baac0f723e6bedeaca2c8765398db7505971000ac62b23590fb39267d6c8a57
 reports/quarters.csv,asfiled check quarters,751d6c90bb7fe74c90236cd74263f67706ebc03c,2026-12-02T00:34:51Z,75,a13ecc811fd60f772672688d5682dbcf66425b868d2652f1ef8e4cd55fae8591
 reports/quarters_misses.csv,asfiled check quarters,751d6c90bb7fe74c90236cd74263f67706ebc03c,2026-12-02T00:34:51Z,29307,f3a355ad09896512a88832a3de348ce3237d07e19b6fe8ef21f0341fe65f801c
 reports/quarters_q4.csv,asfiled check quarters,751d6c90bb7fe74c90236cd74263f67706ebc03c,2026-12-02T00:34:51Z,845,94eb3cef0ea3cb74db243033a8620e72fd22a924bbc55c567ee3db346280fbc9
