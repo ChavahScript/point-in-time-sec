@@ -1,5 +1,5 @@
 file,command,commit,finished_utc,rows,sha256
-reports/api_manual.csv,asfiled api load --through 2026-12-01,d4a38385b324e4a30b6dfcb9093b8378d8d8992f,2026-12-01T23:16:25Z,14,8a0f14d65f2e30e111982d8e5cf988f0d0d3d5d654d437de3e3904eb93dd2dd3
+reports/api_manual.csv,asfiled api load --through 2026-12-10,3ee5c22beb4d3afb8837f2e4e84f3afd8d526a7e-dirty,2026-12-13T23:02:21Z,14,8a0f14d65f2e30e111982d8e5cf988f0d0d3d5d654d437de3e3904eb93dd2dd3
 reports/backtest_burn_in.csv,asfiled backtest --data-through 2026-12-01,d4ac06f00d297b8bbb4014f98f7c55fe91bb9559,2026-12-01T23:28:58Z,11070,893a6b274bf7c71bdacc1cabef037875536413c7c0c0d1512938246a825ba150
 reports/backtest_coverage.csv,asfiled backtest --data-through 2026-12-01,d4ac06f00d297b8bbb4014f98f7c55fe91bb9559,2026-12-01T23:28:58Z,5,8a84153ac340e29cdf1a5052d5a7e72e218966936ec9cb51ec8cdacf3fbeae01
 reports/backtest_difference.csv,asfiled backtest --data-through 2026-12-01,d4ac06f00d297b8bbb4014f98f7c55fe91bb9559,2026-12-01T23:28:58Z,4,3a77a416ac437f9feccd55e607d1a401aa17eddcb3ec15184366dbdffb836057
