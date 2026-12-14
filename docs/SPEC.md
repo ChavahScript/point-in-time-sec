@@ -2,6 +2,8 @@
 
 Version 1.2, 2026-12-01. Drafted 2026-11-30, checked against sources and recomputed 2026-12-01 ([../LOG.md](../LOG.md)). This file says what must be true. What exists so far is in [../README.md](../README.md) and [../LOG.md](../LOG.md).
 
+Version 1.3, 2026-12-13. WF-8 and section 32 no. 33: between two back-tests that record other platforms, four values of `ridge` lines may differ by up to 1e-9 of the larger magnitude ([../LOG.md](../LOG.md) 2026-12-13). Nothing else changed.
+
 Other files: [PLAN.md](PLAN.md) (milestones), [DATA.md](DATA.md) (sources and terms), [TESTING.md](TESTING.md) (tests), [MEASUREMENT.md](MEASUREMENT.md) (results and wording), [AGENT-WORKFLOW.md](AGENT-WORKFLOW.md) (engineering workflow), [../CLAUDE.md](../CLAUDE.md) (repository rules).
 
 ## 0. How to read this file
@@ -1097,7 +1099,7 @@ Ridge grid: alpha in {0.1, 1, 10, 100, 1000}.
 - [WF-5] Two runs give the same file hash.
 - [WF-6] Models see the same rows. The common sample is the set of rows where all five models have a forecast and a label exists.
 - [WF-7] Training rows, tuning origins and calibration origins are always grid origins. A row or forecast of the extra origin never enters R(T), V or the calibration set of any origin, and never enters a back-test table. Adding or removing the extra origin changes no byte of any grid forecast.
-- [WF-8] A back-test with a later D gives the same forecasts for every (origin, cik, model) as one with an earlier D, for the origins of the earlier one; only outcomes are added. Each run writes D into its files. The first run on real data keeps its files; a later run writes into its own folder `reports/backtest_{D}/`.
+- [WF-8] A back-test with a later D gives the same forecasts for every (origin, cik, model) as one with an earlier D, for the origins of the earlier one; only outcomes are added. Each run writes D into its files. The first run on real data keeps its files; a later run writes into its own folder `reports/backtest_{D}/`. Same means equal as written in the files, in every field but the outcomes, with one exception (section 32, no. 33): if the `platform` that the two runs record in their `backtest_run.json` differs in `system`, `machine` or `numpy`, the `forecast`, `lo80`, `hi80` and `width` of a `ridge` line may each differ by up to 1e-9 of the larger magnitude. Every other model and every other field stays exact, and everything stays exact when both runs record the same platform or either records none.
 
 The primary model is `ridge` and the baseline is `last_year`. Both were chosen on 2026-11-30, before any data was loaded. All five are always printed.
 
@@ -1501,6 +1503,9 @@ A rule change to watch: on 2026-05-05 SEC proposed letting companies file semian
 | 30 | One rules file or one per lock | one, `docs/rules/PREREG.md` |
 | 31 | Filings decided on the manual list after a lock | loaded then; a published forecast is not recomputed (AP-12) |
 | 32 | Workbook and page | later milestones; the workbook is written by a script with live formulas |
+| 33 | WF-8 when the two runs record other platforms | `forecast`, `lo80`, `hi80` and `width` of `ridge` lines may differ by up to 1e-9 of the larger magnitude; every other model and field exact; one platform, or one not recorded, exact (decided on 2026-12-13, after that day's failure of WF-8; below) |
+
+No. 33, the reason. Decided by the owner on 2026-12-13, after the back-test with data through 2026-12-10 failed WF-8 and before any data of 2027 exists; it does not undo that failure, and the early lock stays missed (EL-7). The first run on real data (data through 2026-12-01) recorded macOS 26.2, the run with data through 2026-12-10 macOS 27.2.1, both arm64 with Python 3.13.18, numpy 2.5.5, scipy 1.18.1 and scikit-learn 1.9.1 (`platform` in `reports/backtest_run.json` and `reports/backtest_2026-12-10/backtest_run.json`). `uv run python scripts/compare_backtests.py reports reports/backtest_2026-12-10` at c48e6e3, before this rule: 1,791 problems in the burn-in and 5,031 in the forecasts, each a `forecast`, `lo80`, `hi80` or `width` of a `ridge` line (in 998 of 2,214 and 2,426 of 10,165 ridge lines), at most 1.66e-14 and 5.08e-14 relative; `last_year`, `growth`, `foster` and `trees` equal in every line, every setting equal. The panel built again from the store with outcomes through 2026-12-01 has the first run's SHA-256 (db691a19...). Its back-test on macOS 27.2.1 gives the same files with the code of c48e6e3 and with the code and `uv.lock` of 5d0fa64, which matched `reports/` in the WF-8 rehearsal of 2026-12-01; those files show the same 1,791 and 5,031 differences against `reports/` and 0 problems against `reports/backtest_2026-12-10`. Same code, lock and inputs thus give other last digits of ridge on the newer system. Ridge solves a linear system (section 21), and numpy's BLAS and LAPACK here are Apple's Accelerate (`numpy.show_config()`), which comes with macOS. The trees are fitted on the same training rows and stay exact, and so do the one-line rules. 1e-9 is the bound that EX-T7 allows for bootstrap bounds for the same kind of cause (EXPLORATORY 5), about 20,000 times today's largest difference; a ridge value off by 1e-6 relative still fails (WF-T7).
 
 ## 33. Glossary
 
