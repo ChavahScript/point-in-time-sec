@@ -27,9 +27,9 @@ Version 1.3, 2026-12-01. Definitions are in [SPEC.md](SPEC.md); this file says h
 | ME10 | days from quarter end to known_date, by filer status and year | median, 90th percentile | `asfiled report lag` | `reports/lag.csv` |
 | ME11 | first-reported revenue quarters later changed, and by how much | %, median % | `asfiled report restated` | `reports/restated.csv` |
 | ME12 | cohort sizes, refusals by reason | count | `asfiled cohort build` | `reports/cohort_counts.csv` |
-| ME13 | back-test accuracy, five models | section 5 | `asfiled backtest --data-through D` | `reports/backtest_*.csv` (first run, D = 2026-12-01), `reports/backtest_2026-12-10/` (from 2026-12-11) |
+| ME13 | back-test accuracy, five models | section 5 | `asfiled backtest --data-through D` | `reports/backtest_*.csv` (first run, D = 2026-12-01), `reports/backtest_2026-12-10/` (run on 2026-12-13; it failed WF-8, so there is no early lock) |
 | ME14 | interval coverage and width | %, scaled | `asfiled backtest` | `reports/backtest_coverage.csv` |
-| ME15 | live quarter, each lock by itself | section 5 | `asfiled score` | `reports/score-2026-12.csv`, `reports/score-2027-01.csv` |
+| ME15 | live quarter, each lock by itself | section 5 | `asfiled score` | `reports/score-2027-01.csv`; no `score-2026-12.csv`, because the early lock was missed (EL-7) |
 | ME16 | workbook (later): inputs, checks, recomputed cells | count | `asfiled workbook lint` | `reports/workbook.csv` |
 | ME17 | run times: load per quarter, as_of, quarters, back-test | seconds | printed by each command | `reports/timing.csv` |
 | ME18 | mutation drill: mutants tried, caught, first failing test | count | `scripts/mutation.py --write` | `reports/mutants.csv` |
@@ -119,19 +119,18 @@ By sector (8 rows), by size (3 rows), by year (9 rows): model columns as above, 
 
 ### 5.4 Live quarters
 
-One table per lock. The early lock is an extra origin and not one of the back-test origins; the numbers of 5.3 are not a baseline for it in the same sense as for the second lock (EL-9).
+One table, for the lock of 2027-01-10. The early lock, information date 2026-12-10, was missed on 2026-12-13: the back-test with data through 2026-12-10 failed WF-8, so `lock-2026-12` was not made, and no other date replaces it (EL-7). It has no column, and there is no row of (cik, target) pairs in both locks.
 
-| | Early lock, information date 2026-12-10 | Like-for-like lock, information date 2027-01-10 |
-|---|---|---|
-| Release, `publishedAt` (UTC), `isImmutable` | lock-2026-12, [X], [X] | lock-2027-01, [X], [X] |
-| Cohort, excluded by reason, forecast | [X], [X], [X] | [X], [X], [X] |
-| Forecasts whose quarter had not ended at publication | [X] | [X] |
-| Scored by 2027-03-20, by 2027-04-17, no outcome | [X], [X], [X] | [X], [X], [X] |
-| (cik, target) pairs that are in both locks | [X] | [X] |
+| | Like-for-like lock, information date 2027-01-10 |
+|---|---|
+| Release, `publishedAt` (UTC), `isImmutable` | lock-2027-01, [X], [X] |
+| Cohort, excluded by reason, forecast | [X], [X], [X] |
+| Forecasts whose quarter had not ended at publication | [X] |
+| Scored by 2027-03-20, by 2027-04-17, no outcome | [X], [X], [X] |
 
 | Model | MASE | Median relative error % | Win rate | Coverage % |
 |---|---|---|---|---|
-| five rows as in 5.3, once per lock | [X] | [X] | [X] | [X] |
+| five rows as in 5.3 | [X] | [X] | [X] | [X] |
 
 One paragraph each, per lock: the biggest miss and why; the sector that surprised; what the interval got wrong.
 
@@ -179,7 +178,7 @@ Timing numbers are taken on an idle Mac on power, the median of five runs, with 
 | the second feed disagrees on many values | classify 100 one by one | "[X]% agree; the rest fall into [X] causes." |
 | golden misses | list them | "[X] of 60 matched at the first run; [X] were transcription errors, [X] store errors, [X] specification errors." |
 | a lock was missed | say so | "The December lock was missed; the January lock stands by itself." or "The January lock was missed; the next quarter is locked on [X]." |
-| the two locks disagree | print both | "The December and the January forecasts of the same quarter differ by [X]; they are not independent." |
+| the two locks disagree | does not arise: the December lock was missed on 2026-12-13 (EL-7) | nothing |
 | an error is found after the lock | erratum release, score both | "Forecasts as published, and as corrected; the correction changed [X] values." |
 | the live quarter is bad | print it first | "In the one live quarter the error was [X] against [X]; the back-test said [X]." |
 
@@ -203,7 +202,7 @@ What not to do: drop the bad sector, move the start year, change the metric, add
 | a range of value under stated inputs | fair value, undervalued, price target | no price is used |
 | at day level | to the second | until CK-3 passes, and even then the rule is by day |
 | [X] companies that met a written rule | all US companies | cohort |
-| one live quarter, two locks that overlap | track record, two quarters | one draw and a later look at mostly the same quarter |
+| one live quarter, one lock | track record | one draw; the December lock was missed (EL-7) |
 
 ## 9. Checklist before a number leaves the repository
 

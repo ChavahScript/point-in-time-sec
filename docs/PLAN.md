@@ -7,8 +7,8 @@ Version 1.3, 2026-12-01. Requirements: [SPEC.md](SPEC.md). Tests: [TESTING.md](T
 | Milestone | Result | State |
 |---|---|---|
 | M2 Store, tests, CI | a store that answers as-of questions at day level, checked against an oracle and golden values, with a leak table | done on 2026-12-01; CI green on GitHub (run 46784256677) |
-| M3 Forecasts and two locks | back-test of five models, forecasts published before results, information dates 2026-12-10 and 2027-01-10 | back-test done (data through 2026-12-01); both locks open |
-| M4 README, mismatch page, scores | every number reproducible, scores of both locks | README and mismatch page done; scores open |
+| M3 Forecasts and two locks | back-test of five models, forecasts published before results, information dates 2026-12-10 and 2027-01-10 | back-test done (data through 2026-12-01); early lock missed on 2026-12-13 (WF-8 failed, EL-7); lock of 2027-01-10 open |
+| M4 README, mismatch page, scores | every number reproducible, scores of the lock of 2027-01-10 (the early lock was missed, 3.9) | README and mismatch page done; scores open |
 | M1 Workbook (later) | three-statement model and DCF, built by a script with live formulas | not started |
 | Page (later) | one Tableau Public page | not started |
 
@@ -16,7 +16,7 @@ Step numbers are kept because tests cite them as markers (`m2_3` is step 2.3). M
 
 Order rule: inside a milestone a step starts when the steps it uses are done. Steps that share no file may run in parallel. The SQL (2.3, 2.6, 2.9) and the oracle (2.4 and its quarters) are built in parallel and separately (OR-4).
 
-Fixed dates, from SPEC 27: information dates 2026-12-10 and 2027-01-10; publication limits 2026-12-13 23:59 and 2027-01-18 23:59; scores 2027-03-20 and 2027-04-17.
+Fixed dates, from SPEC 27: information dates 2026-12-10 and 2027-01-10; publication limits 2026-12-13 23:59 and 2027-01-18 23:59; scores 2027-03-20 and 2027-04-17. The early lock of 2026-12-10 was missed on 2026-12-13 (WF-8 failed, EL-7); the next lock, and the only one planned, is 2027-01-10.
 
 ## 2. Before the first step
 
@@ -57,6 +57,8 @@ Stop line: a public store with green CI that answers as-of questions at day leve
 
 ## 5. M3 Forecasts and two locks
 
+Two locks were planned. The early lock (3.9) was missed on 2026-12-13: the back-test with data through 2026-12-10 failed WF-8, so no lock was made, and no other date replaces it (SPEC EL-7, GN5; LOG 2026-12-13; section 11). The next lock, and the only one planned, is 3.10, information date 2027-01-10.
+
 - [x] 3.1 `docs/rules/PREREG.md` from SPEC 18 to 27, for the back-test and both locks. Done when: committed before any back-test on real data has run (BK-T4); pushing is the repository owner's act
 - [x] 3.2 `rules.py`. Done when: `m3_2` passes
 - [x] 3.3 `scorecard.py`. Done when: `m3_3` passes
@@ -64,13 +66,13 @@ Stop line: a public store with green CI that answers as-of questions at day leve
 - [x] 3.5 `ridge.py`. Done when: `m3_5` passes
 - [x] 3.6 Panel and harness; P10 and P11. Done when: `m3_6` passes, the planted leaks PL-T1 and PL-T2 and MU11 are caught
 - [ ] 3.7 Newest quarter: API loader, filings from 2026-10-01 through 2026-12-10. (Through 2026-12-01 done: 272 filings, 14 decided on the manual list, CK-10 0 missing.) Done when: `m3_7` passes and the manual list is empty or decided. It comes before the back-test, because the origin 2026-10-10 and its labels need these filings
-- [ ] 3.8 Back-test with data through 2026-12-10, run once, repeated once for the hash. (First run with data through 2026-12-01 done and repeated, 11 of 11 hashes equal; the run of 2026-12-11 may only add outcomes.) Done when: `m3_8` passes and `reports/backtest_*.csv` exist
-- [ ] 3.9 Early lock `lock-2026-12`, information date 2026-12-10 (SPEC 27.7). (Prepared: [LOCK-CHECKLIST.md](LOCK-CHECKLIST.md), rehearsal on 2026-11-30.) Done when: `m3_9` passes, the release is published by 2026-12-13 23:59 and verified, output saved in `reports/lock-2026-12.json`
+- [ ] 3.8 Back-test with data through 2026-12-10, run once, repeated once for the hash. (First run with data through 2026-12-01 done and repeated, 11 of 11 hashes equal. The run with data through 2026-12-10 was made on 2026-12-13 and repeated, 11 of 11 hashes equal, and failed WF-8 against the first run; its files are kept in `reports/backtest_2026-12-10/` (LOG 2026-12-13).) Done when: `m3_8` passes and `reports/backtest_*.csv` exist
+- [ ] 3.9 Early lock `lock-2026-12`, information date 2026-12-10 (SPEC 27.7). Missed on 2026-12-13, so this box stays open: the back-test with data through 2026-12-10 failed WF-8, no lock was made, and no other date replaces it (EL-7; LOG 2026-12-13; section 11). SPEC 32 no. 33 and PREREG 10, added afterwards, do not undo the miss. (Prepared: [LOCK-CHECKLIST.md](LOCK-CHECKLIST.md), rehearsal on 2026-11-30.) Done when: `m3_9` passes, the release is published by 2026-12-13 23:59 and verified, output saved in `reports/lock-2026-12.json`
 - [ ] 3.10 Like-for-like lock `lock-2027-01`, information date 2027-01-10: steps 3.7 and 3.8 again with data through 2027-01-10 (WF-8), then the lock. Done when: published by 2027-01-17 (hard stop 2027-01-18 23:59) and verified, output saved in `reports/lock-2027-01.json`
 
-Stop line after 3.9: five models were back-tested on what was known at 36 origins, with the rules written down first, and forecasts of the next unreported quarter for [X] companies were published on GitHub before the companies reported. This extra origin is reported on its own line. Accuracy of the live quarter is unknown until March 2027.
+Stop line after 3.9: five models were back-tested on what was known at 36 origins, with the rules written down first, and forecasts of the next unreported quarter for [X] companies were published on GitHub before the companies reported. This extra origin is reported on its own line. Accuracy of the live quarter is unknown until March 2027. Not reached: 3.9 was missed on 2026-12-13.
 
-Stop line after 3.10: the same for a second lock at a date that is like the back-test origins. The two locks overlap and are not two independent quarters.
+Stop line after 3.10: five models were back-tested on what was known at 36 origins, with the rules written down first, and forecasts of the next unreported quarter for [X] companies, at a date that is like the back-test origins, were published on GitHub before the companies reported. With the early lock missed (3.9), this is the one lock. Accuracy of the live quarter is unknown until March 2027.
 
 ## 6. M4 README, mismatch page, scores
 
@@ -171,3 +173,4 @@ What is out of the current scope, and to-dos that need a person. Cuts are added 
 | Labels after 2026-09-30 of companies outside the 2026-09-30 cohort | not fetched | SPEC AP-11 |
 | The row of `reports/mutants.csv` in `reports/runs.csv` (2026-12-01) | it names `asfiled backtest` and an older hash: `track_runs` notes every table whose time changed during a command, and `scripts/mutation.py` does not note its runs. A fix needs a test that fails first and a new drill (578 s) | LOG, review of claims |
 | Co-author line of two merge commits, e7aca51 and 7e1de0f (72daa03 and 8fcccca before 2026-12-02): git wrote their messages, so they lacked the co-author line that CLAUDE.md asked for until then (review of claims, 2026-12-01) | closed. On 2026-12-02 the messages of all commits were edited with `git filter-repo` (message text only; trees, dates and authors unchanged), and CLAUDE.md 6 now says no co-author line: `git log --format=%B \| grep -ci co-authored` gives 0 on `main` and on `origin/main` (2026-12-07). LOG records two rewrites of history: that edit, and on 2026-12-07 the owner's fold of four commits that had not been pushed | LOG 2026-12-01 (review of claims), 2026-12-02 and 2026-12-07; `docs/commit-map.csv` |
+| Early lock `lock-2026-12`, information date 2026-12-10 (2026-12-13) | missed: the back-test with data through 2026-12-10 failed WF-8 (`uv run python scripts/compare_backtests.py reports reports/backtest_2026-12-10` at c48e6e3: 1,791 and 5,031 problems), so no lock was made (EL-7, GN5), and no other date replaces it. SPEC 32 no. 33 and PREREG 10, added afterwards, do not undo the miss. The next lock is 2027-01-10 | 3.9, SPEC 27.7, LOG 2026-12-13 |

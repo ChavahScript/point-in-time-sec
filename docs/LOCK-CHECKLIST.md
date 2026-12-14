@@ -1,5 +1,11 @@
 # Checklist of the early lock, 2026-12-11 to 2026-12-13
 
+Note of 2026-12-13: the December lock run was not made. Section 2 and the back-test of section 3 ran on 2026-12-13, and `compare_backtests.py` in section 3 failed WF-8, so there was no lock: the early lock is missed, and no other date replaces it (SPEC EL-7; LOG 2026-12-13). SPEC 32 no. 33 and PREREG 10, added afterwards, do not undo that. The next lock is `lock-2027-01`, information date 2027-01-10. For it, sections 1 to 5 are used with the replacements of SPEC 27.5 and the dates of SPEC 27.2:
+
+- 2027-01-10 for 2026-12-10, `lock-2027-01` for `lock-2026-12`, `release/lock-2027-01` for `release/lock-2026-12`, and `reports/backtest_2027-01-10/` for `reports/backtest_2026-12-10/`.
+- Data and back-test from Monday 2027-01-11; publication target Saturday 2027-01-16; hard stop Monday 2027-01-18, 23:59 (a holiday, EDGAR closed). In section 4, `api fetch --through` the day of the exclusion check.
+- A lock not published by the hard stop is followed by `lock-2027-04`, information date 2027-04-10, which needs a dated section of PREREG (SPEC 27.2, PREREG 8).
+
 Version 1, 2026-12-01. The rules are in [SPEC.md](SPEC.md) 27 and 27.7 and in [rules/PREREG.md](rules/PREREG.md); this file only holds the commands in order. Times are New York times. Nothing here is automatic: each step is started by hand, and the publication needs the repository owner's account.
 
 What was tried before: the whole path up to publication, with the past date 2026-11-30 as a rehearsal (section 6). A rehearsal is made with `--dry-run`, is marked as one in its files, and is not published.
@@ -12,7 +18,7 @@ What was tried before: the whole path up to publication, with the past date 2026
 | Fetch starts | not before Friday 2026-12-11 (EL-2) |
 | Publication target | Saturday 2026-12-12 |
 | Hard stop | Sunday 2026-12-13, 23:59; `lock` refuses after it (EL-7) |
-| No lock at all | if a leak test fails (P10, P11, PL-T1, PL-T2, WF-T1 to WF-T6, FS-T4), if two runs differ, or if the manual list has an undecided filing that concerns a forecast company (GN5, AP-12). Any failure of FS-T4 counts, also a label or feature that differs between the oracle and the panel while no label is late, and so does a skip of FS-T4 on the lock day: it is a leak test, and a difference is not explained away (CLAUDE.md section 1: refuse instead of guess) |
+| No lock at all | if a leak test fails (P10, P11, PL-T1, PL-T2, WF-T1 to WF-T7, FS-T4), if two runs differ, or if the manual list has an undecided filing that concerns a forecast company (GN5, AP-12). Any failure of FS-T4 counts, also a label or feature that differs between the oracle and the panel while no label is late, and so does a skip of FS-T4 on the lock day: it is a leak test, and a difference is not explained away (CLAUDE.md section 1: refuse instead of guess) |
 
 EDGAR accepts nothing from Friday 22:00 to Monday 06:00, so an exclusion check on that weekend is complete.
 
@@ -73,12 +79,13 @@ uv run pytest -q -m full_store -k fs_t4
 uv run pytest -q
 ```
 
-- The first run on real data (data through 2026-12-01) keeps `reports/`; this run writes `reports/backtest_2026-12-10/`. `compare_backtests.py` must print 0 problems: same forecasts, only outcomes added (WF-8).
+- The first run on real data (data through 2026-12-01) keeps `reports/`; this run writes `reports/backtest_2026-12-10/`. `compare_backtests.py` must print 0 problems: same forecasts, only outcomes added (WF-8). When the two runs record other platforms, it also prints how many ridge values passed within 1e-9 and the largest difference; those are not problems (SPEC 32 no. 33, PREREG 10).
 - Every hash line must say OK (WF-5).
 - `uv run pytest -q -m m3_6` draws random stores for P10 (a). A draw whose store has no label known later than the next origin is discarded, and Hypothesis draws again (decided by the owner on 2026-12-07, route A of PLAN 11: discard such a draw instead of failing on it; TESTING P10). The commands run as written: `.hypothesis/` stays as it is and no seed is fixed. A failure of `test_p10_a_random_small_stores` is a failing leak test (section 5).
 - Hypothesis does not promise a new draw for each discarded one: the test fails only if no draw is valid, so it can pass with fewer than 12 stores checked. The second `m3_6` command must print `1 passed`, and its statistics must show 12 passing test cases, summed over the phases it prints. Fewer than 12 counts as a failing leak test (owner, 2026-12-07; section 5).
 - `uv run pytest -q -m full_store -k fs_t4` must print `1 passed`. A skip, for example for a missing main database, panel or `reference/edgar_closed_days.csv`, is a failure on the lock day.
 - All tests green. Do not change code or settings after the tables have been read (PREREG).
+- Do not update macOS or numpy between this back-test and the lock of section 4. `lock` makes the calibration forecasts again and compares them with this back-test exactly (`calibration_forecasts_equal_to_backtest`, section 4); the tolerance of SPEC 32 no. 33 does not apply there. The update of macOS from 26.2 to 27.2.1 changed the last digits of ridge (LOG 2026-12-13).
 
 Commit: `git add -- reports LOG.md`, message `data: add the back-test with data through 2026-12-10`. `git status` must be empty afterwards.
 

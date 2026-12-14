@@ -120,7 +120,7 @@ Posting: the page says data sets are updated quarterly and that filings after th
 
 ## 5. Newest quarter
 
-Filings accepted from 2026-10-01 on come from S3 and S4 for the cohort of 2026-09-30 only: 300 companies, two requests each, at least 0.5 s apart; 600 responses took 6 to 7 minutes on 2026-12-01. This is done twice: on 2026-12-11 for the early lock and after 2027-01-10 for the second lock. The first source of a filing stays (AP-10). Save each response compressed in `data/api/`, with SHA-256 and time in `manifest/api.csv` (cik, kind, sha256, bytes, fetched_at_utc). The responses are not committed.
+Filings accepted from 2026-10-01 on come from S3 and S4 for the cohort of 2026-09-30 only: 300 companies, two requests each, at least 0.5 s apart; 600 responses took 6 to 7 minutes on 2026-12-01. This was done on 2026-12-13 for the early lock, which was then missed because the back-test with data through 2026-12-10 failed WF-8 (EL-7; LOG 2026-12-13), and is done again after 2027-01-10 for the lock of 2027-01-10. The first source of a filing stays (AP-10). Save each response compressed in `data/api/`, with SHA-256 and time in `manifest/api.csv` (cik, kind, sha256, bytes, fetched_at_utc). The responses are not committed.
 
 ## 6. Checksums to record
 
@@ -184,14 +184,14 @@ The toy fixtures (`toy_a`, `toy_cal`, `leak_toy`, `msft_fy2017`, `adbe_fy2025`) 
 | 6 | settled 2026-12-01: companyfacts 0.30 to 5.7 MB, median 3.0 MB, 848 MB for 300 companies; submissions median 0.16 MB; 60 MB compressed on disk for all 600 responses | | |
 | 7 | whether openpyxl can write a data table that Excel accepts; same-sheet rule for its input cells; which program recalculates the workbook | try it | M1 |
 | 8 | which Tableau edition is free, can save to Tableau Public and runs on this Mac; its limits | the download page in a browser (it refused an automated read) | later |
-| 9 | "Enable release immutability" is shown for the repository | Settings, Releases | M3.9, before 2026-12-12 |
+| 9 | "Enable release immutability" is shown for the repository | Settings, Releases | M3.10, before 2027-01-16 (M3.9, the early lock, was missed on 2026-12-13) |
 | 10 | past fourth-quarter release dates of the three workbook candidates (only 2026 was read) | submissions feed | M1 |
 | 11 | settled 2026-12-01: Badger Meter's 10-K was accepted 2026-02-17 16:23:04; it fails rule 4 (184.0 million paid for businesses in 2025, total assets 816.4 million) and was replaced by Chipotle in SPEC 28.1. Still open: rule 4 for the three candidates. First look in the companyconcept API at PaymentsToAcquireBusinessesNetOfCashAcquired: Old Dominion has nothing after 2010, Medpace and Chipotle never used the tag | 10-K notes | M1 |
 | 12 | status of the SEC proposal of 2026-05-05 on semiannual reports | SEC page | before each lock |
 | 13 | Damodaran's January 2027 update (announced for early January); the workbook uses the January 2026 files | page | M1 |
 | 14 | the text of Foster (1977) was not read; the model is taken from its common description | a library, DOI 10.2308/tar-4493420 | M3.2 |
 | 15 | settled in part 2026-12-01: no row of the 64 files reached the `coreg` reject rule (0 of 187,269,387), so rows of co-registrants carry a segment or are not in the file | | |
-| 16 | `publishedAt` is set by GitHub when a draft is published (the API page read describes `created_at` only) | publish a test release in a private repository and look | M3.9 |
-| 18 | in part settled 2026-12-01: the daily indexes of 2026-10-01 to 2026-11-30 list 272 10-K and 10-Q filings of the cohort, all 272 are stored (CK-10). Still to do for 2026-12-10 | `check index` on 2026-12-11 | M3.9 |
+| 16 | `publishedAt` is set by GitHub when a draft is published (the API page read describes `created_at` only) | publish a test release in a private repository and look | M3.10 |
+| 18 | in part settled 2026-12-01: the daily indexes of 2026-10-01 to 2026-11-30 list 272 10-K and 10-Q filings of the cohort, all 272 are stored (CK-10). For 2026-12-10, run on 2026-12-13: it stopped at 2026-12-07 because SEC answered 403, so 2026-12-07 to 2026-12-10 are not checked against the daily index (LOG 2026-12-13); the early lock was missed. Still to do for 2027-01-10 | `check index` from 2027-01-11 | M3.10 |
 | 19 | settled 2026-12-01: 64 listings were read; two are committed in `tests/fixtures/daily_index` | | |
 | 17 | the Docker fallback of SPEC 3.1 (the daemon was off) | run it if Homebrew fails | M2.1 |

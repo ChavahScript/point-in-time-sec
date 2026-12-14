@@ -508,7 +508,7 @@ def exploratory_line() -> str:
     result = f"is behind {' and '.join(behind)}, with" if behind else "has"
     zero = "; it is not separated from zero" if ridge["lo"] <= 0 <= ridge["hi"] else ""
     return (
-        "Added after pre-registration, exploratory, and not part of the headline or of either "
+        "Added after pre-registration, exploratory, and not part of the headline or of a "
         f"lock: a small feed-forward network (PyTorch) {result} MASE {number(mase['mlp'], 3)} on "
         f"the same {whole(tables['sample']['rows'])} company-quarters, against "
         f"{number(mase['ridge'], 3)} for ridge and {number(mase['last_year'], 3)} for last_year. "

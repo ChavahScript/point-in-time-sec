@@ -156,7 +156,7 @@ Rerun and equal: the back-test of the committed panel (11 of 11 files); the pane
 | Headline fixed before any data | MEASUREMENT 4 at 60d1477 (15:57) names ridge against last_year; the first SEC file was fetched at 21:08 UTC (16:08 New York, `manifest/fsds.csv`) | done |
 | Rules committed before results | BK-T4: 2568561 is an ancestor of d4ac06f | done |
 | Back-test runs twice with the same bytes | `shasum -a 256 -c` over 11 files, c9f193c | done |
-| Forecasts published before results | `reports/lock-2026-12.json`, `reports/lock-2027-01.json` | planned; path tried on a past date (`reports/lock-rehearsal-2026-11-30.json`) |
+| Forecasts published before results | `reports/lock-2027-01.json` | planned; path tried on a past date (`reports/lock-rehearsal-2026-11-30.json`). The early lock was missed on 2026-12-13, because the back-test with data through 2026-12-10 failed WF-8 (EL-7), so `reports/lock-2026-12.json` will not exist |
 | Store builds twice with the same bytes | E2E-T1, E2E-T2 | done |
 | Fresh clone works | E2E-T3 in LOG: at 603e6d7, 1,296 passed in 160 s; again at 3471438 in the review of claims, 1,296 passed in 226 s | done; same machine and account (PLAN 4.4) |
 | CI on GitHub | `gh run list`: 46745338720, 46748322136, 46749910785, 46751439826 on early commits (1 test each: no step was in `done.txt` yet); 46784256677 on 3471438: 1,296 passed, 14 deselected, no skip, 376 s | done, all green |
