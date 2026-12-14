@@ -4,13 +4,13 @@ Code name: As-Filed. The Python package and the CLI keep the name `asfiled`, and
 
 SEC financial statements exactly as they were known on any date, and what goes wrong when you ignore that.
 
-Status on 2026-12-13: the store, the tests, the leak table and the first back-test exist. There is no early lock. The back-test with data through 2026-12-10 failed WF-8 (`uv run python scripts/compare_backtests.py reports reports/backtest_2026-12-10`: 1,791 and 5,031 problems), so the lock with information date 2026-12-10 was missed, and no other date replaces it (SPEC EL-7). The next lock is 2027-01-10. An [X] is a value that has not been measured.
+Status on 2026-12-13: the store, the tests, the leak table and the first back-test exist. There is no early lock. The back-test with data through 2026-12-10 failed WF-8 (`uv run python scripts/compare_backtests.py reports reports/backtest_2026-12-10` at c48e6e3: 1,791 and 5,031 problems; SPEC 32 no. 33, added afterwards, does not undo the miss), so the lock with information date 2026-12-10 was missed, and no other date replaces it (SPEC EL-7). The next lock is 2027-01-10. An [X] is a value that has not been measured.
 
 ## What it is
 
 1. A PostgreSQL store of numbers from 10-K and 10-Q filings. It answers one question: what had this company reported by the end of date T?
 2. A measurement of how often common shortcuts give a different answer: dating numbers by period end, adding 45 or 90 days, or using today's corrected values.
-3. Revenue forecasts for the next quarter of 300 US non-financial companies, to be published before the results and scored afterwards against one-line rules; a back-test over 36 past origins is done. Two locks: information dates 2026-12-10 and 2027-01-10.
+3. Revenue forecasts for the next quarter of 300 US non-financial companies, to be published before the results and scored afterwards against one-line rules; a back-test over 36 past origins is done. One lock, information date 2027-01-10: the early lock, information date 2026-12-10, was missed on 2026-12-13 because the back-test with data through 2026-12-10 failed WF-8 (SPEC EL-7).
 
 Later: a three-statement Excel model and DCF of one company with live formulas, and one Tableau Public page. They are in the [plan](docs/PLAN.md), not in this version.
 
@@ -35,7 +35,7 @@ flowchart LR
   C --> K["leak table"]
   C --> W["panel: company by origin"]
   W --> F["five forecasts<br/>walk-forward 2018-2026"]
-  F --> Q["two locked releases<br/>scored in March and April 2027"]
+  F --> Q["one locked release<br/>scored in March and April 2027"]
 ```
 
 The known-at rule in one line: the filing's acceptance time in New York, made conservative. Before 17:30 on an open day counts as that day. Anything else counts from the next open day. If SEC's filing date is later, that date counts.
@@ -95,21 +95,20 @@ The store holds 64 quarterly files and the API filings of 2026-10-01 to 2026-12-
 | growth | 0.434 | 0.368 to 0.499 | 0.345 to 0.528 |
 <!-- end -->
 
-MASE is the mean of the absolute error divided by the company's average seasonal change, so 1.0 is the in-sample error of the one-line rule. The primary model and the baseline were fixed before any data was loaded; nothing was tuned after the tables were read. The trees are ahead of ridge (0.785 against 0.803), and the one-line growth rule alone has 0.434 of ridge's 0.493 gain over last year. The 80% intervals of ridge covered 64.3% of the rows of 2020 and 93.0% of those of 2022 ([docs/RESULTS.md](docs/RESULTS.md) section 3). The run with data through 2026-12-10 follows before the early lock; it may only add outcomes (WF-8).
+MASE is the mean of the absolute error divided by the company's average seasonal change, so 1.0 is the in-sample error of the one-line rule. The primary model and the baseline were fixed before any data was loaded; nothing was tuned after the tables were read. The trees are ahead of ridge (0.785 against 0.803), and the one-line growth rule alone has 0.434 of ridge's 0.493 gain over last year. The 80% intervals of ridge covered 64.3% of the rows of 2020 and 93.0% of those of 2022 ([docs/RESULTS.md](docs/RESULTS.md) section 3). The run with data through 2026-12-10 failed WF-8, so there is no early lock (status line above).
 
 <!-- table exploratory_line -->
 Added after pre-registration, exploratory, and not part of the headline or of either lock: a small feed-forward network (PyTorch) is behind ridge, with MASE 0.811 on the same 9,920 company-quarters, against 0.803 for ridge and 1.296 for last_year. The difference, the scaled error of ridge minus that of the network, is -0.007 (95% interval -0.020 to 0.005); it is not separated from zero. `scripts/exploratory_torch.py --data-through 2026-12-01`; rules: [docs/EXPLORATORY.md](docs/EXPLORATORY.md); tables: [docs/RESULTS.md](docs/RESULTS.md) section 5.
 <!-- end -->
 
-`asfiled score --release lock-2026-12` and `--release lock-2027-01`:
+`asfiled score --release lock-2027-01`. There is no `lock-2026-12`: the early lock was missed on 2026-12-13, because the back-test with data through 2026-12-10 failed WF-8, and no other date replaces it (SPEC EL-7).
 
-| Live quarter | Early lock, information date 2026-12-10 (extra origin, not a back-test origin) | Lock like the back-test origins, information date 2027-01-10 |
-|---|---|---|
-| Release, published (GitHub time), immutable | `lock-2026-12`, [X], [X] | `lock-2027-01`, [X], [X] |
-| Companies forecast, excluded, scored | [X], [X], [X] | [X], [X], [X] |
-| MASE ridge, MASE last year | [X], [X] | [X], [X] |
-| 80% interval coverage | [X]% | [X]% |
-| Company and quarter pairs in both | [X] | [X] |
+| Live quarter | Lock like the back-test origins, information date 2027-01-10 |
+|---|---|
+| Release, published (GitHub time), immutable | `lock-2027-01`, [X], [X] |
+| Companies forecast, excluded, scored | [X], [X], [X] |
+| MASE ridge, MASE last year | [X], [X] |
+| 80% interval coverage | [X]% |
 
 ## Quick start
 
@@ -212,7 +211,7 @@ Result: 904 cells compared, 0 differ (`reports/r_check.csv`). The counts of the 
 - 11.9% to 14.5% of the filings of each year from 2019 on, and 27.3% to 29.6% in 2011 to 2017, have no revenue item (`reports/tags.csv`): the filer has no revenue or uses a tag outside the list, for example `SalesRevenueGoodsNet` alone (up to 473 filings a quarter until 2019q2 and none in the counted quarters after it, `reports/tags_goods_only.csv`) or a utility's own revenue tag.
 - Days, not minutes. A filing accepted at or after 17:30 New York time counts from the next business day. A filing that began before 17:30 and was accepted after it is dated one day late.
 - No prices, no returns, no trading strategy.
-- The first lock (2026-12-10) is an extra origin. It is not one of the back-test origins and is reported on its own line. The second one (2027-01-10) is like them. Both look at mostly the same quarter.
+- There is one lock, information date 2027-01-10, like the back-test origins. The early lock (2026-12-10, an extra origin) was missed on 2026-12-13, because the back-test with data through 2026-12-10 failed WF-8 (SPEC EL-7).
 - One live quarter is one draw. The back-test over 36 quarterly origins is the evidence about accuracy. The locked release only shows that the live forecasts came first.
 - 80% intervals are measured for coverage. Nothing is guaranteed.
 - Nothing here is investment advice, and no share price is used.
