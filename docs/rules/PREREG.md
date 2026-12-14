@@ -147,3 +147,19 @@ The two locks forecast the same quarter of most companies. They are scored in tw
 A release holds `forecasts.csv` (info_date, cik, name, sector, size_group, last_known_quarter_end, target_quarter_end, target_fy, target_fq, model, point_usd, lo80_usd, hi80_usd, scale_usd, last_year_usd, n_train, setting), `cohort_2026-09-30.csv`, `exclusions.csv` (cik, name, reason, accession, accepted_new_york), `prereg.md` (a copy of this file), `backtest.csv`, `manifest.json` and `SHA256SUMS`.
 
 Two runs give the same bytes of the forecasts and tables. The manifest and `backtest_run.json` also hold times and commands.
+
+## 10. WF-8 between two platforms (2026-12-13)
+
+Added on 2026-12-13. Sections 1 to 9 are not edited.
+
+The rule, copied word for word from SPEC section 32, no. 33: "`forecast`, `lo80`, `hi80` and `width` of `ridge` lines may differ by up to 1e-9 of the larger magnitude; every other model and field exact; one platform, or one not recorded, exact". WF-8 (SPEC 23) says when, also word for word: "if the `platform` that the two runs record in their `backtest_run.json` differs in `system`, `machine` or `numpy`, the `forecast`, `lo80`, `hi80` and `width` of a `ridge` line may each differ by up to 1e-9 of the larger magnitude. Every other model and every other field stays exact, and everything stays exact when both runs record the same platform or either records none."
+
+WF-8 in sections 2 and 8 is read with this rule: the same forecasts for the same origins in section 2, and WF-8 among the leak tests of section 8. "Two runs give the same bytes" in section 9 means two runs on one platform.
+
+The reason. Decided by the owner on 2026-12-13, after the back-test with data through 2026-12-10 failed WF-8 by at most 5.08e-14 relative after an update of macOS from 26.2 to 27.2.1, and before any data of 2027 exists. The first run on real data (data through 2026-12-01, in `reports/`) recorded macOS 26.2, the run with data through 2026-12-10 macOS 27.2.1; both recorded arm64, Python 3.13.18 and numpy 2.5.5. `uv run python scripts/compare_backtests.py reports reports/backtest_2026-12-10` at c48e6e3 found 1,791 problems in the burn-in and 5,031 in the forecasts. Each was a `forecast`, `lo80`, `hi80` or `width` of a `ridge` line, at most 1.66e-14 and 5.08e-14 relative; `last_year`, `growth`, `foster` and `trees` were equal in every line. The same code, `uv.lock` and inputs give the same differences on macOS 27.2.1. Ridge solves a linear system, and numpy's BLAS and LAPACK here are Apple's Accelerate, which comes with macOS. 1e-9 is the bound that EX-T7 allows for bootstrap bounds for the same kind of cause; a ridge value off by 1e-6 relative still fails (WF-T7). Commands and counts: SPEC 32 no. 33 and LOG.md of 2026-12-13.
+
+What this section does not change:
+
+- It does not undo the missed early lock. The early lock was missed on 2026-12-13, because WF-8 failed; by SPEC EL-7 no other date replaces it. `lock-2026-12` is not made. The next lock is `lock-2027-01` (section 8).
+- It changes no forecast, interval or setting. It changes what `scripts/compare_backtests.py` counts as the same (69b4f67), not the code that makes the forecasts.
+- The failed run stays in `reports/backtest_2026-12-10/`, as committed in c48e6e3 (line 5 of this file: a result made under the old rule stays in `reports/`).

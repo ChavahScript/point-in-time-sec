@@ -295,3 +295,8 @@ Also log, as they happen: a changed default (SPEC section 32), a CHECK that was 
 - Disclosed: one session wrote both `scripts/compare_backtests.py`'s WF-8 rule and its tests (WF-T7) in 69b4f67 (CLAUDE.md 2). The review's own planted cases (15) and script mutants (5) stand in part for an independent test writer; all behaved as the rule says
 - Disclosed: while writing FS-T7's checks, a grep whose path filter failed showed that session two docstring lines of `src/asfiled/walk.py` (the f1 to f22 and f1 to f25 column layouts). Nothing else of `src/` or `sql/` was read; the layout was already in FS-T4's committed test (6bac58b) and follows SPEC 19, and FS-T7's expected side moved over unchanged (CLAUDE.md 2)
 - Open: PREREG sections 2, 8 and 9 still read WF-8 as exact; the owner decides on a dated PREREG section before the back-test with data through 2027-01-10
+
+## 2026-12-13 PREREG section 10: WF-8 between two platforms
+
+- Decided by the owner on 2026-12-13, for the open point of the review entry above: PREREG gets a dated section 10, as its line 5 allows; sections 1 to 9 are not edited. Section 10 copies the rule of SPEC 32 no. 33 and the exception of WF-8 word for word, says that WF-8 in PREREG 2 and 8 is read with it and that "same bytes" in PREREG 9 means one platform, gives the reason (macOS 26.2 to 27.2.1, at most 5.08e-14 relative, before any data of 2027), and says that it does not undo the missed early lock (EL-7), changes no forecast, and that the failed run stays in `reports/backtest_2026-12-10/`
+- Ran: `uv run pytest -q tests/models/test_lock.py`: 15 passed (`test_committed_rules_file`: the file names only 2026-12-10 and 2027-01-10; section 10 does not use the phrase that `lock.named_dates` reads)
