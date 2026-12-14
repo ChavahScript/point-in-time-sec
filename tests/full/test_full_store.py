@@ -17,7 +17,7 @@ from typing import Any
 
 import pytest
 import spec_support as s
-from panel_support import expected_features, same
+from panel_support import CODES, expected_codes, expected_features, same
 from spec_support import ROOT, D
 
 pytestmark = [pytest.mark.full_store, pytest.mark.m2_10]
@@ -251,58 +251,6 @@ def test_fs_t3_fourth_quarter_identity(store, record) -> None:
 def on_grid(day: dt.date) -> bool:
     """SPEC 19: the 10th of January, April, July or October."""
     return day.day == 10 and day.month in (1, 4, 7, 10)
-
-
-# SPEC 18: sectors by SIC code, first match wins; services_other takes every other code. The
-# order is that of f11 to f18 (SPEC 19).
-SECTORS = (
-    ("health", ((2833, 2836), (3841, 3851), (8000, 8099), (8731, 8731))),
-    ("technology", ((3570, 3579), (3660, 3699), (7370, 7379))),
-    ("mining_construction", ((1000, 1799),)),
-    ("manufacturing_nondurable", ((2000, 3199),)),
-    ("manufacturing_durable", ((3200, 3999),)),
-    ("transport_utilities", ((4000, 4999),)),
-    ("trade", ((5000, 5999),)),
-    ("services_other", ()),
-)
-CODES = tuple(f"f{number}" for number in range(11, 26))
-MONTHS = {f"{month:02d}" for month in range(1, 13)}
-
-
-def sector_of(sic: int) -> str:
-    """SPEC 18: the first sector whose ranges hold the SIC code."""
-    for name, ranges in SECTORS:
-        if any(low <= sic <= high for low, high in ranges):
-            return name
-    return "services_other"
-
-
-def cohort_date(origin: dt.date) -> dt.date:
-    """SPEC 18: the latest cohort date, 30 September of 2014 to 2026, on or before the origin."""
-    year = min(origin.year - (origin < dt.date(origin.year, 9, 30)), 2026)
-    assert year >= 2014, f"no cohort is in force at {origin}"
-    return dt.date(year, 9, 30)
-
-
-def expected_codes(
-    filings: list[tuple], origin: dt.date, wanted: dict[str, Any]
-) -> dict[str, float]:
-    """f11 to f25 of a row (SPEC 19) from the raw filings of its company, known at the origin.
-
-    `filings` holds (known_date, accepted, adsh, sic, fye) of each filing; the latest is the last
-    in that order. f11 to f18: the sector of the SIC code of the latest filing known at the
-    cohort date in force at the origin (SPEC 18, EL-6, SPEC 32 no. 24). f19 to f22: the fiscal
-    quarter of the target by FC-2, with the year end month of FC-1 at the origin. f23 to f25: 1
-    if f6, f7, f8 is missing. `wanted` holds the target end and f6 to f8 computed again.
-    """
-    sic = max(f for f in filings if f[0] <= cohort_date(origin))[3]
-    fye = max(f for f in filings if f[0] <= origin and (f[4] or "")[:2] in MONTHS)[4]
-    quarter = {3: 1, 6: 2, 9: 3, 0: 4}.get((wanted["target_end"].month - int(fye[:2])) % 12)
-    sector = sector_of(sic)
-    values = [float(name == sector) for name, _ in SECTORS]
-    values += [float(quarter == number) for number in (1, 2, 3, 4)]
-    values += [float(wanted[name] is None) for name in ("f6", "f7", "f8")]
-    return dict(zip(CODES, values, strict=True))
 
 
 def oracle_inputs(store, ciks: list[int]) -> tuple[dict[int, list], dict[int, list]]:
