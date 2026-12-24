@@ -1,5 +1,7 @@
 # Point-in-Time SEC Financials
 
+[![ci](https://github.com/ChavahScript/point-in-time-sec/actions/workflows/ci.yml/badge.svg)](https://github.com/ChavahScript/point-in-time-sec/actions/workflows/ci.yml)
+
 Code name: As-Filed. The Python package and the CLI keep the name `asfiled`, and the documents use As-Filed.
 
 SEC financial statements exactly as they were known on any date, and what goes wrong when you ignore that.
@@ -18,7 +20,7 @@ Later: a three-statement Excel model and DCF of one company with live formulas, 
 
 A number in a filing has two dates: the period it describes and the day it became public. A table of today's numbers keyed by period end mixes them up. Any test built on such a table uses information nobody had.
 
-Example. Microsoft's fourth quarter of fiscal 2017 can be derived as year minus nine months. On 2018-05-15 the latest known year was 89,950 million (10-K of 2017-08-02) and the latest known nine months were 70,966 million (restated in the 10-Q of 2018-04-26). The difference, 18,984, is a number Microsoft never reported. The number known on that day was 23,317. [docs/SPEC.md](docs/SPEC.md) section 10.2 has the filings.
+Example. Microsoft's fourth quarter of fiscal 2017 can be derived as year minus nine months. On 2018-05-15 the latest known year was 89,950 million (10-K of 2017-08-02) and the latest known nine months were 70,966 million (restated in the 10-Q of 2018-04-26). The difference, 18,984, is a number Microsoft never reported. The number known on that day was 23,317. [docs/SPEC.md](docs/SPEC.md) section 10.2 has the filings; the four numbers are those of the fixture `tests/fixtures/msft_fy2017/`.
 
 ## How it works
 
